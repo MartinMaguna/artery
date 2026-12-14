@@ -8,7 +8,7 @@ service cloud.firestore {
 
     // UID de la cuenta de Google de Martín (lo muestra /poesia/acrostico/moderar/ al entrar).
     function esModerador() {
-      return request.auth != null && request.auth.uid in ['REEMPLAZAR_POR_UID'];
+      return request.auth != null && request.auth.uid in ['N92BtrSvsVSPpk5IFl9GK1JZYOS2'];
     }
 
     function textoValido(t, patron) {
