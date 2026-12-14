@@ -1,0 +1,25 @@
+---
+/** Encabezado de una página de sección: número, título y texto de portada (de la colección "secciones"). */
+import { obtenerSecciones, numero } from '../lib/secciones';
+
+interface Props {
+  /** id de la sección (nombre del archivo en src/content/secciones/) */
+  seccion: string;
+  /** Título visual distinto del nombre (por ejemplo P0ES1A); el nombre real queda para lectores de pantalla */
+  tituloVisual?: string;
+}
+const { seccion, tituloVisual } = Astro.props;
+const secciones = await obtenerSecciones();
+const i = secciones.findIndex((s) => s.id === seccion);
+const s = secciones[i];
+if (!s) throw new Error(`No existe la sección "${seccion}" en src/content/secciones/`);
+---
+<header class="encabezado">
+  <p class="etiqueta">Sección {numero(i + 1)}</p>
+  <h1 class="titulo-seccion">
+    {tituloVisual ? <><span aria-hidden="true">{tituloVisual}</span><span class="sr-only">{s.data.titulo}</span></> : s.data.titulo}
+  </h1>
+  <span class="filete" aria-hidden="true"></span>
+  <p class="bajada">{s.data.resumen}</p>
+  <slot />
+</header>

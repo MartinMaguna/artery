@@ -1,0 +1,63 @@
+---
+// Página automática de una sección creada desde el gestor (sin "ruta" propia): portada y piezas.
+import Base from '../../layouts/Base.astro';
+import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
+import { getCollection } from 'astro:content';
+import { obtenerSecciones } from '../../lib/secciones';
+import { comprobarSeccion } from '../../lib/rutas-reservadas';
+
+export async function getStaticPaths() {
+  const secciones = (await obtenerSecciones()).filter((s) => !s.data.ruta);
+  secciones.forEach((s) => comprobarSeccion(s.id));
+  return secciones.map((s) => ({ params: { seccion: s.id }, props: { seccion: s } }));
+}
+
+const { seccion } = Astro.props;
+const piezas = (await getCollection('piezas', ({ data }) => data.estado === 'publicado' && data.seccion.id === seccion.id))
+  .sort((a, b) => a.data.orden - b.data.orden || (b.data.fecha?.getTime() ?? 0) - (a.data.fecha?.getTime() ?? 0));
+---
+<Base titulo={seccion.data.titulo} descripcion={seccion.data.resumen}>
+  {seccion.data.imagen && (
+    <div class="seccion__portada sobre-oscuro">
+      <img src={seccion.data.imagen} alt={seccion.data.alt} />
+    </div>
+  )}
+  <EncabezadoSeccion seccion={seccion.id} />
+  <div class="contenedor">
+    {piezas.length ? (
+      <ul class="tarjetas">
+        {piezas.map(({ id, data }) => (
+          <li>
+            <article class="tarjeta">
+              {data.imagen && <div class="tarjeta__visual"><img src={data.imagen} alt={data.alt} loading="lazy" decoding="async" /></div>}
+              {data.fecha && <p class="etiqueta"><time datetime={data.fecha.toISOString().slice(0, 10)}>{data.fecha.toLocaleDateString('es-UY', { year: 'numeric', month: 'long', timeZone: 'UTC' })}</time></p>}
+              <h2>{data.titulo}</h2>
+              <p>{data.resumen}</p>
+              <a class="boton" href={`/${seccion.id}/${id}/`}>Ver<span class="sr-only">: {data.titulo}</span></a>
+            </article>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="seccion__vacia sobre-oscuro">
+        <p class="etiqueta">Próximamente</p>
+        <p>Esta sección está en preparación.</p>
+        <a class="boton" href="/">Volver al inicio</a>
+      </div>
+    )}
+  </div>
+</Base>
+
+<style>
+  .seccion__portada { aspect-ratio: 21 / 9; max-height: 60dvh; overflow: hidden; }
+  .seccion__portada img { width: 100%; height: 100%; object-fit: cover; }
+  .seccion__vacia {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    padding: clamp(2rem, 6vw, 4rem);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    margin-bottom: var(--espacio-seccion);
+  }
+</style>

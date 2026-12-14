@@ -1,0 +1,83 @@
+---
+/**
+ * Recorrido de la página de inicio: un bloque oscuro numerado por sección (01, 02…),
+ * con su texto de portada y, si la tiene, su imagen a la derecha.
+ */
+import { getCollection } from 'astro:content';
+import { obtenerSecciones, urlSeccion, numero } from '../lib/secciones';
+
+const secciones = (await obtenerSecciones()).filter((s) => s.data.en_inicio);
+const piezas = await getCollection('piezas', ({ data }) => data.estado === 'publicado');
+const vacia = (id: string, ruta?: string) => !ruta && !piezas.some((p) => p.data.seccion.id === id);
+---
+<section class="recorrido" aria-labelledby="titulo-recorrido">
+  <h2 id="titulo-recorrido" class="sr-only">Secciones</h2>
+  {secciones.map((s, i) => (
+    <article class:list={['recorrido__bloque', 'sobre-oscuro', { 'recorrido__bloque--imagen': s.data.imagen }]} aria-labelledby={`seccion-${s.id}`}>
+      <div class="recorrido__texto">
+        <p class="recorrido__numero numero"><span class="sr-only">Sección </span>{numero(i + 1)}</p>
+        <span class="filete" aria-hidden="true"></span>
+        <h3 id={`seccion-${s.id}`} class="recorrido__titulo">{s.data.titulo}</h3>
+        <p class="bajada">{s.data.resumen}</p>
+        {vacia(s.id, s.data.ruta) && <p class="etiqueta">Próximamente</p>}
+        <a class="boton" href={urlSeccion(s)}>Entrar<span class="sr-only"> a {s.data.titulo}</span></a>
+      </div>
+      {s.data.imagen ? (
+        <div class="recorrido__imagen"><img src={s.data.imagen} alt={s.data.alt} loading="lazy" decoding="async" /></div>
+      ) : (
+        <p class="recorrido__fantasma" aria-hidden="true">{numero(i + 1)}</p>
+      )}
+    </article>
+  ))}
+</section>
+
+<style>
+  .recorrido {
+    display: grid;
+    gap: clamp(1rem, 3vw, 2rem);
+    max-width: calc(var(--ancho-max) + 2 * var(--espacio));
+    margin-inline: auto;
+    padding: var(--espacio);
+  }
+  .recorrido__bloque {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+    min-height: min(70dvh, 36rem);
+    padding: clamp(2rem, 6vw, 4.5rem);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    overflow: hidden;
+  }
+  @media (min-width: 48rem) {
+    .recorrido__bloque { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  }
+  .recorrido__texto { position: relative; z-index: 1; display: grid; gap: 1rem; justify-items: start; }
+  .recorrido__numero { color: var(--sobre-oscuro-suave); }
+  .recorrido__titulo {
+    font-size: clamp(2.5rem, 10vw, 5rem);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .recorrido__texto .boton { margin-top: 0.5rem; }
+  .recorrido__imagen {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radio);
+    overflow: hidden;
+  }
+  .recorrido__imagen img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.3); }
+  .recorrido__fantasma {
+    position: absolute;
+    right: clamp(1rem, 4vw, 3rem);
+    bottom: -0.15em;
+    font-size: clamp(8rem, 30vw, 18rem);
+    font-weight: 700;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--linea-oscura);
+    user-select: none;
+  }
+</style>

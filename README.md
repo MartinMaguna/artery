@@ -6,7 +6,10 @@ periodismo de datos y creación computacional. Sitio publicado en **https://arte
 - **Ensayos**: pensamiento crítico e investigación.
 - **Poesía**: poesía expandida, interactiva y participativa (Poéticas Transfronterizas, Acróstico, Poesía sin Tierra).
 - **Posdata**: poesía basada en datos.
+- **Música**: sonido, composición y escucha.
 - **Pulso**: sobre el proyecto.
+
+Las secciones se crean y ordenan desde el gestor; el diseño está documentado en `docs/design-system.md`.
 
 ## Cómo está hecho
 
