@@ -20,7 +20,7 @@ const { obra, anterior, siguiente, posicion, total } = Astro.props;
 const { data } = obra;
 const motores = {
   'video-intervenido': { libs: ['https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js'], script: '/js/obras/video-intervenido.js' },
-  'hydra-imagen': { libs: ['https://cdn.jsdelivr.net/npm/hydra-synth@1.4.0/dist/hydra-synth.js'], script: '/js/obras/hydra-imagen.js' },
+  'hydra-imagen': { conEval: true, libs: ['https://cdn.jsdelivr.net/npm/hydra-synth@1.4.0/dist/hydra-synth.js'], script: '/js/obras/hydra-imagen.js' },
 };
 const motor = motores[data.motor];
 const config = {
@@ -33,7 +33,7 @@ const config = {
 };
 const url = (id: string) => `/poesia/${id}/`;
 ---
-<Base titulo={data.titulo} descripcion={data.resumen}>
+<Base titulo={data.titulo} descripcion={data.resumen} conEval={'conEval' in motor}>
   <article class="obra">
     <header class="obra__cabecera">
       <p class="obra__seccion">

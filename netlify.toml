@@ -11,12 +11,16 @@
   NODE_VERSION = "24"
 
 # Encabezados de seguridad que no alteran el funcionamiento de las obras.
-# La Content-Security-Policy llega en la Etapa 7, cuando estén ordenadas las librerías por CDN.
+# Etapa 7: CSP en dos capas (ver comentario abajo y src/lib/seguridad.ts).
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    # Política mínima para todo el sitio (incluye /admin y las páginas viejas de public/).
+    # Las páginas de Astro suman una política completa con <meta> (src/lib/seguridad.ts).
+    Content-Security-Policy = "object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+    Permissions-Policy = "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()"
 
 # El gestor de contenidos no se indexa en buscadores.
 [[headers]]
