@@ -1,0 +1,80 @@
+# Controles de calidad en cada PR (Etapa 7).
+# Si algo falla, el PR muestra la cruz roja y el detalle en la pestaña "Checks".
+name: Calidad
+
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calidad-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build y enlaces internos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build (valida también el contenido contra los esquemas)
+        run: npm run build
+      - name: Enlaces internos
+        run: npm run verificar:enlaces
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 3
+
+  accesibilidad:
+    name: Accesibilidad (axe, WCAG 2.2 AA)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Servir el sitio
+        run: |
+          npx astro preview --port 4321 &
+          npx --yes wait-on@8 --timeout 60000 http://localhost:4321/
+      - name: pa11y-ci
+        run: npx --yes pa11y-ci@4 --config .pa11yci.json
+
+  lighthouse:
+    name: Lighthouse
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Lighthouse CI
+        run: npx --yes @lhci/cli@0.17.0 autorun
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: lighthouse
+          retention-days: 14

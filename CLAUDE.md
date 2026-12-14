@@ -82,6 +82,13 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
   solo con el OK explícito de Martín para cada cambio, y `firestore.rules` queda igual a lo publicado.
 - Ningún secreto en el repo (`.env` está ignorado).
 
+## Calidad y seguridad (Etapa 7)
+- Cada PR corre `.github/workflows/calidad.yml`: build + enlaces internos (`npm run verificar:enlaces`),
+  axe con pa11y-ci (`.pa11yci.json`) y Lighthouse (`lighthouserc.json`, accesibilidad ≥ 95 bloquea). No unir con controles en rojo.
+- Página nueva → sumarla a `.pa11yci.json`.
+- CSP de las páginas de Astro en `src/lib/seguridad.ts` (meta). Origen externo nuevo → agregarlo ahí.
+  `unsafe-eval` solo en obras con Hydra (`conEval`). Política mínima global y `Permissions-Policy` en `netlify.toml`.
+
 ## Comandos
 - `npm run dev`     → servidor de desarrollo (http://localhost:4321)
 - `npm run build`   → build de producción en `dist/`

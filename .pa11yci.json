@@ -1,0 +1,26 @@
+{
+  "defaults": {
+    "standard": "WCAG2AA",
+    "runners": ["axe"],
+    "timeout": 60000,
+    "wait": 3000,
+    "chromeLaunchConfig": { "args": ["--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"] }
+  },
+  "urls": [
+    "http://localhost:4321/",
+    "http://localhost:4321/ensayos/",
+    "http://localhost:4321/ensayos/copiar-pegar-crear/",
+    "http://localhost:4321/ensayos/arte-electronico-digital/",
+    "http://localhost:4321/ensayos/literatura-electronica/",
+    "http://localhost:4321/poesia/",
+    "http://localhost:4321/poesia/poeticas-transfronterizas/",
+    "http://localhost:4321/poesia/poesia-sin-tierra/rompendo-o-silencio/",
+    "http://localhost:4321/poesia/poesia-sin-tierra/gosto-gozo-e-fervor/",
+    "http://localhost:4321/poesia/poesia-sin-tierra/maos-que-transformam-o-mundo/",
+    "http://localhost:4321/poesia/acrostico/",
+    "http://localhost:4321/poesia/acrostico/moderar/",
+    "http://localhost:4321/poesia/acrostico/proyeccion/",
+    "http://localhost:4321/posdata/",
+    "http://localhost:4321/pulso/"
+  ]
+}
