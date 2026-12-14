@@ -14,7 +14,7 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - **Pulso**: sobre el proyecto (`/pulso/`).
 - **Laboratorio** (futuro): instalaciones interactivas y experiencias participativas (envíos por QR, proyección en vivo).
 
-## Estado actual (Etapa 3 hecha)
+## Estado actual (Etapa 4 hecha)
 - Astro 7 (estático). `npm run build` genera `dist/`, que es lo que publica Netlify (`netlify.toml`, Node 24).
 - `src/`: layout único (`layouts/Base.astro`: cabecera, menú accesible, saltar al contenido, pie),
   componente `Portada.astro` (obra p5 a pantalla completa con botón de pausa), estilos mobile first
@@ -26,6 +26,11 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
   - `poesia/*.md`: tarjeta de cada obra (las obras interactivas siguen en `public/poesia/`).
   - `paginas/pulso.md`: versos del poema de Pulso.
   - Los campos cortos aceptan Markdown en línea (`src/lib/markdown.ts`).
+  - Campos opcionales vacíos (`""` o `null`, como los guarda el CMS) se tratan como ausentes.
+- Gestor: Sveltia CMS en `public/admin/` (`config.yml` refleja `content.config.ts`: **si cambia un campo, cambiar ambos**).
+  Backend GitHub sobre `main`, login con GitHub vía OAuth de Netlify, `publish_mode: editorial_workflow`
+  (cada edición es un PR `cms/...` con Deploy Preview). Imágenes nuevas en `public/asset/subidas/`.
+  Guía de uso y configuración: `docs/gestor-de-contenidos.md`.
 - `public/`: todo lo anterior a Astro, publicado tal cual y con sus URL de siempre: obras (`ensayos/`, `poesia/`),
   medios (`asset/`), sketches de portada (`pages/*.js`), borradores (`laboratorio/borradores/`) y los
   `style.css`/`script.js` que usan las obras viejas. No editar el HTML viejo salvo para arreglos puntuales.
@@ -41,7 +46,6 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
   cuando cambien, actualizar `firestore.rules` para que siga reflejando producción.
 
 ## Hacia dónde va
-- Astro (estático) + Sveltia CMS en `/admin` (backend GitHub, edita `src/content/**`).
 - Firestore solo para la participación del público, con configuración única en `src/lib/firebase.ts` y reglas en `firestore.rules`.
 - Medios pesados (video, audio, 3D) en Cloudinary, fuera del repositorio.
 - Python/Pandas solo en `datos/`, fuera del sitio; el sitio consume los CSV/JSON resultantes.
@@ -50,7 +54,9 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 ## Ramas y deploy
 - `main` = producción (arteria.uy). Nunca se commitea directo.
 - `develop` = integración y pruebas (branch deploy de Netlify).
-- `feat/<nombre>` = cada cambio; PR hacia `develop` → revisar el Deploy Preview → PR de `develop` a `main`.
+- `feat/<nombre>` = cada cambio de código; PR hacia `develop` → revisar el Deploy Preview → PR de `develop` a `main`.
+- `cms/...` = ramas que crea el gestor para cada edición de contenido; sus PR van directo a `main`.
+  Si `develop` está atrasada, traer `main` a `develop` antes de seguir con código.
 - Commits en español.
 
 ## Reglas

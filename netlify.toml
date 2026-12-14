@@ -18,6 +18,12 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
+# El gestor de contenidos no se indexa en buscadores.
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 # ---------------------------------------------------------------------------
 # Rutas movidas o eliminadas (301 hacia su nuevo lugar), con y sin ".html".
 # Etapa 2: las secciones pasan de /pages/*.html a URL limpias.
