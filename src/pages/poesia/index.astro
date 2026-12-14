@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Portada from '../../components/Portada.astro';
+import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
 import { getCollection } from 'astro:content';
 
 const obras = (await getCollection('poesia', ({ data }) => data.estado === 'publicado'))
@@ -17,8 +18,8 @@ const obras = (await getCollection('poesia', ({ data }) => data.estado === 'publ
     sketch="/pages/sketch-portada-poesia.js"
     descripcion="Letras de la palabra P0ES1A aparecen y se desvanecen sobre fondo negro, con una flecha que invita a bajar."
   />
+  <EncabezadoSeccion seccion="poesia" tituloVisual="P0ES1A" />
   <div class="contenedor">
-    <h1 class="titulo-seccion"><span aria-hidden="true">P0ES1A</span><span class="sr-only">Poesía</span></h1>
     <ul class="tarjetas">
       {obras.map((o) => (
         <li>

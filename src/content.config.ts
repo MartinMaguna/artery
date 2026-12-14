@@ -3,7 +3,7 @@
 // Si cambia un campo acá, cambiarlo también en config.yml.
 // Los esquemas validan cada archivo en el build: si falta un campo obligatorio
 // (por ejemplo, el texto alternativo de una imagen), el build falla y avisa.
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -119,4 +119,54 @@ const paginas = defineCollection({
   }),
 });
 
-export const collections = { ensayos, poesia, obras, paginas };
+/** Secciones del sitio: arman el menú y el recorrido de la página de inicio, en este orden. */
+const secciones = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/secciones' }),
+  schema: z
+    .object({
+      titulo: z.string(),
+      /** Texto de portada: se ve en el inicio y arriba de la página de la sección */
+      resumen: z.string().min(20),
+      orden: z.number().default(100),
+      en_menu: z.boolean().default(true),
+      en_inicio: z.boolean().default(true),
+      /** Para las secciones con páginas propias (Ensayos, Poesía, Posdata, Pulso). Vacío = página automática con sus piezas. */
+      ruta: opcional(z.string().regex(/^\/.*\/$/, 'La ruta empieza y termina con /, por ejemplo /ensayos/')),
+      imagen: opcional(z.string()),
+      alt: opcional(z.string()),
+      estado,
+    })
+    .refine((s) => !s.imagen || (s.alt ?? '').trim().length > 0, {
+      message: 'La imagen de la sección necesita su texto alternativo (alt).',
+    }),
+});
+
+/** Piezas de las secciones creadas desde el gestor (por ejemplo, Música). */
+const piezas = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/piezas' }),
+  schema: z
+    .object({
+      titulo: z.string(),
+      seccion: reference('secciones'),
+      resumen: z.string().min(20),
+      fecha: opcional(z.coerce.date()),
+      orden: z.number().default(100),
+      imagen: opcional(z.string()),
+      alt: opcional(z.string()),
+      /** Archivo de audio (en public/) */
+      audio: opcional(z.string()),
+      /** Archivo de video (en public/) */
+      video: opcional(z.string()),
+      /** Transcripción o letra del audio o video */
+      transcripcion: opcional(z.string()),
+      /** Enlace externo (Bandcamp, YouTube, otro sitio) */
+      enlace: opcional(z.string().url()),
+      enlace_texto: opcional(z.string()),
+      estado,
+    })
+    .refine((p) => !p.imagen || (p.alt ?? '').trim().length > 0, {
+      message: 'La imagen de la pieza necesita su texto alternativo (alt).',
+    }),
+});
+
+export const collections = { ensayos, poesia, obras, paginas, secciones, piezas };

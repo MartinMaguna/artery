@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Portada from '../../components/Portada.astro';
+import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
 import { getCollection } from 'astro:content';
 
 const ensayos = (await getCollection('ensayos', ({ data }) => data.estado === 'publicado'))
@@ -16,8 +17,8 @@ const ensayos = (await getCollection('ensayos', ({ data }) => data.estado === 'p
     sketch="/pages/sketch-portadasss-ensayos.js"
     descripcion="La palabra ENSAYOS sobre fondo negro, con barras orgánicas en movimiento; por momentos se codifica como 3N54Y05."
   />
+  <EncabezadoSeccion seccion="ensayos" />
   <div class="contenedor">
-    <h1 class="titulo-seccion">ENSAYOS</h1>
     <ul class="tarjetas">
       {ensayos.map(({ id, data }) => (
         <li>

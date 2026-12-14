@@ -82,6 +82,12 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
   solo con el OK explícito de Martín para cada cambio, y `firestore.rules` queda igual a lo publicado.
 - Ningún secreto en el repo (`.env` está ignorado).
 
+## Design system y secciones
+- Estilos y tokens en `src/styles/base.css`; guía en `docs/design-system.md`. Jost en todo el sitio, fondo claro
+  y bloques oscuros (`.sobre-oscuro`). No escribir colores ni tamaños sueltos: usar los tokens.
+- Menú, pie y recorrido del inicio salen de `src/content/secciones/`. Secciones sin `ruta` → páginas automáticas
+  `src/pages/[seccion]/` con sus piezas (`src/content/piezas/`). Sección nueva → sumar su URL a `scripts/paginas.json`.
+
 ## Calidad y seguridad (Etapa 7)
 - Cada PR corre `.github/workflows/calidad.yml`: build + enlaces internos (`npm run verificar:enlaces`),
   axe (`scripts/accesibilidad.cjs` sobre `scripts/paginas.json`) y Lighthouse (`lighthouserc.json`, accesibilidad ≥ 95 bloquea). No unir con controles en rojo.

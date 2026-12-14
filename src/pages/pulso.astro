@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Portada from '../components/Portada.astro';
+import EncabezadoSeccion from '../components/EncabezadoSeccion.astro';
 import { getEntry } from 'astro:content';
 
 const pulso = await getEntry('paginas', 'pulso');
@@ -18,8 +19,8 @@ const ultimoVerso = pulso.data.verso_final ?? '';
     sketch="/pages/sketch-portada-about.js"
     descripcion="Un cero dibujado con puntos blancos sobre fondo negro, que se deforma al pasar el puntero; con el teclado se puede cambiar el carácter dibujado."
   />
+  <EncabezadoSeccion seccion="pulso" />
   <div class="contenedor">
-    <h1 class="titulo-seccion">PULSO</h1>
     <section class="pulso" aria-label="Poema Pulso">
       <button class="pulso__boton" type="button">Pulsar</button>
       <div class="pulso__poema" aria-live="polite"></div>

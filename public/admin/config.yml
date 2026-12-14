@@ -261,10 +261,113 @@ collections:
         preview_path: 'poesia/poesia-sin-tierra/maos-que-transformam-o-mundo/'
         fields: *campos_obra
 
+  # ------------------------------------------------------------------ SECCIONES
+  # Arman el menú y el recorrido de la página de inicio. Una sección nueva sin "ruta"
+  # tiene página automática en /<nombre>/ con sus piezas (colección "Piezas").
+  - name: secciones
+    label: Secciones
+    label_singular: Sección
+    description: Secciones del menú y de la página de inicio. Ordenalas con el campo «Orden». Una sección nueva aparece en el menú, en el inicio y con su página en /nombre-de-la-seccion/.
+    folder: src/content/secciones
+    create: true
+    delete: false
+    extension: md
+    format: frontmatter
+    slug: '{{slug}}'
+    identifier_field: titulo
+    summary: '{{orden}} · {{titulo}} — {{estado}}'
+    sortable_fields: [orden, titulo]
+    fields:
+      - { name: titulo, label: Nombre, widget: string, hint: 'Así se ve en el menú, por ejemplo «Música».' }
+      - name: resumen
+        label: Texto de portada
+        widget: text
+        hint: Se ve en el recorrido del inicio y arriba de la página de la sección. Mínimo 20 caracteres.
+        pattern: ['^[\s\S]{20,}$', 'El texto necesita al menos 20 caracteres.']
+      - { name: orden, label: Orden, widget: number, value_type: int, default: 100, hint: '1 = primera en el menú.' }
+      - { name: en_menu, label: Mostrar en el menú, widget: boolean, default: true }
+      - { name: en_inicio, label: Mostrar en la página de inicio, widget: boolean, default: true }
+      - { name: imagen, label: Imagen de portada, widget: image, required: false, hint: Opcional. Se ve a la derecha del bloque en el inicio y arriba de la página de la sección. }
+      - name: alt
+        label: Texto alternativo de la imagen
+        widget: string
+        required: false
+        hint: Obligatorio si hay imagen. Describila en una oración.
+      - name: ruta
+        label: Ruta de página propia (avanzado)
+        widget: string
+        required: false
+        hint: 'Dejalo vacío en las secciones nuevas. Solo lo usan las secciones con página hecha a medida (/ensayos/, /poesia/, /posdata/, /pulso/).'
+      - name: estado
+        label: Estado
+        widget: select
+        options:
+          - { label: Borrador (no se publica), value: borrador }
+          - { label: Publicado, value: publicado }
+        default: borrador
+
+  # ------------------------------------------------------------------ PIEZAS
+  - name: piezas
+    label: Piezas
+    label_singular: Pieza
+    description: Contenido de las secciones creadas desde el gestor (por ejemplo, Música). Cada pieza se ve como tarjeta en su sección y tiene su página.
+    folder: src/content/piezas
+    create: true
+    extension: md
+    format: frontmatter
+    slug: '{{slug}}'
+    identifier_field: titulo
+    summary: '{{seccion}} · {{titulo}} — {{estado}}'
+    sortable_fields: [orden, titulo, fecha]
+    preview_path: '{{seccion}}/{{slug}}/'
+    fields:
+      - { name: titulo, label: Título, widget: string }
+      - name: seccion
+        label: Sección
+        widget: relation
+        collection: secciones
+        value_field: '{{slug}}'
+        search_fields: [titulo]
+        display_fields: [titulo]
+        hint: Solo funcionan las secciones sin «ruta de página propia» (por ejemplo, Música).
+      - name: resumen
+        label: Resumen
+        widget: text
+        hint: Se ve en la tarjeta y sirve de descripción para buscadores. Mínimo 20 caracteres.
+        pattern: ['^[\s\S]{20,}$', 'El resumen necesita al menos 20 caracteres.']
+      - { name: fecha, label: Fecha, widget: datetime, required: false, time_format: false, format: 'YYYY-MM-DD' }
+      - { name: imagen, label: Imagen, widget: image, required: false }
+      - { name: alt, label: Texto alternativo de la imagen, widget: string, required: false, hint: Obligatorio si hay imagen. }
+      - { name: audio, label: Audio, widget: file, required: false, hint: 'Archivo .mp3 o .m4a. Si es pesado, mejor un enlace externo.' }
+      - { name: video, label: Video, widget: file, required: false }
+      - { name: transcripcion, label: Transcripción o letra, widget: text, required: false, hint: Necesaria si hay audio o video con voz. }
+      - { name: enlace, label: Enlace externo, widget: string, required: false, hint: 'Dirección completa, por ejemplo https://bandcamp.com/…' }
+      - { name: enlace_texto, label: Texto del enlace, widget: string, required: false, hint: 'Por ejemplo «Escuchar en Bandcamp».' }
+      - { name: orden, label: Orden, widget: number, value_type: int, default: 100 }
+      - { name: body, label: Texto, widget: markdown, required: false }
+      - name: estado
+        label: Estado
+        widget: select
+        options:
+          - { label: Borrador (no se publica), value: borrador }
+          - { label: Publicado, value: publicado }
+        default: borrador
+
   # ------------------------------------------------------------------ PÁGINAS
   - name: paginas
     label: Páginas
     files:
+      - name: inicio
+        label: Inicio
+        file: src/content/paginas/inicio.md
+        preview_path: ''
+        fields:
+          - { name: titulo, label: Título (se ve debajo de la obra de portada), widget: string }
+          - name: descripcion
+            label: Texto de presentación
+            widget: text
+            hint: Se ve en el inicio y sirve de descripción para buscadores. Mínimo 40 caracteres.
+            pattern: ['^[\s\S]{40,}$', 'La descripción necesita al menos 40 caracteres.']
       - name: pulso
         label: Pulso
         file: src/content/paginas/pulso.md

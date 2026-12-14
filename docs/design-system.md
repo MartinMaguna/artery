@@ -1,0 +1,61 @@
+# Design system de ARTERIA
+
+Inspirado en dos referencias: una portada clara, aireada y con foto partida, y una landing oscura con
+mayúsculas espaciadas y secciones numeradas. ARTERIA las combina: **fondo claro para leer**, **bloques
+oscuros con gradiente** para portadas y el recorrido de secciones, y **una sola familia tipográfica**.
+
+Todo está en `src/styles/base.css` (tokens en `:root`). Los componentes de Astro usan esos tokens:
+no escribir colores ni tamaños sueltos.
+
+## Color
+
+| Token | Valor | Uso | Contraste |
+|---|---|---|---|
+| `--fondo` | `#f3f3f2` | Fondo general | — |
+| `--superficie` | `#ffffff` | Tarjetas | — |
+| `--tinta` | `#111111` | Titulares, botones | 17,9:1 |
+| `--texto` | `#2a2a2a` | Texto corrido | 13,4:1 |
+| `--texto-suave` | `#575757` | Bajadas, etiquetas | 6,5:1 |
+| `--linea` | `#d6d6d4` | Bordes y filetes | — |
+| `--oscuro` / `--oscuro-2` | `#1c1d20` / `#2b2d32` | Bloques oscuros (`--gradiente-oscuro`), pie, menú del celular | — |
+| `--sobre-oscuro` | `#ececec` | Texto sobre oscuro | 11,7:1 |
+| `--sobre-oscuro-suave` | `#a8aab0` | Texto secundario sobre oscuro | 5,9:1 (peor caso) |
+| `--foco` | `#ffbf47` | Contorno de foco del teclado | — |
+
+Para un bloque oscuro alcanza con la clase `.sobre-oscuro`: aplica el gradiente y ajusta títulos, etiquetas,
+bajadas y botones.
+
+## Tipografía
+
+**Jost** (variable, libre), geométrica, en todo el sitio. Excepción: el libro del Acróstico usa Crimson Pro.
+
+| Token | Uso |
+|---|---|
+| `--t-h1` `clamp(2.5rem, 9vw, 4.5rem)` | Títulos de sección (`.titulo-seccion`, en mayúsculas) |
+| `--t-h2` `clamp(1.75rem, 5vw, 2.5rem)` | Subtítulos |
+| `--t-h3` `1.25rem` | Título de tarjeta |
+| `--t-texto` `1.0625rem`, interlineado 1,7 | Texto corrido |
+| `--t-etiqueta` `0.75rem`, mayúsculas, `--espaciado-mayus` 0,22em | Menú, etiquetas, botones |
+
+## Componentes
+
+- **Cabecera**: logo `ARTERIA` en mayúsculas espaciadas; menú en mayúsculas chicas. En el celular, botón de
+  tres líneas que abre un panel oscuro a pantalla completa con las secciones numeradas (el resto de la página
+  queda inerte; Escape, el botón o un enlace lo cierran).
+- **Encabezado de sección** (`EncabezadoSeccion.astro`): «Sección 0N», título en mayúsculas, filete y bajada.
+- **Recorrido** (`Recorrido.astro`): en el inicio, un bloque oscuro por sección con número, título grande,
+  texto de portada y botón; a la derecha la imagen de la sección o su número en contorno.
+- **Tarjetas** (`.tarjetas` / `.tarjeta`): una por fila en el celular, dos en tablet, tres en escritorio.
+  Imagen 3:2 arriba, etiqueta, título, resumen y botón.
+- **Botón** (`.boton`): píldora negra en mayúsculas espaciadas; `.boton--claro` es la versión con contorno.
+  Sobre oscuro se invierte solo.
+- **Piezas de texto**: `.etiqueta`, `.numero`, `.filete` (línea corta de 2,5rem).
+- **Pausa** (`.pausa`): píldora sobre las obras generativas.
+
+## Secciones administrables
+
+El menú, el pie y el recorrido del inicio salen de `src/content/secciones/` (gestor → **Secciones**).
+- Las secciones con **ruta** (Ensayos, Poesía, Posdata, Pulso) tienen página hecha a medida.
+- Las secciones **sin ruta** (Música y las que se creen) tienen página automática en `/<nombre>/` con sus
+  **Piezas** (gestor → Piezas) como tarjetas, y cada pieza su página `/<sección>/<pieza>/`.
+- Sin piezas, la sección muestra «Próximamente».

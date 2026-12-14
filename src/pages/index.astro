@@ -1,16 +1,32 @@
 ---
 import Base from '../layouts/Base.astro';
 import Portada from '../components/Portada.astro';
+import Recorrido from '../components/Recorrido.astro';
+import { getEntry } from 'astro:content';
+
+const inicio = (await getEntry('paginas', 'inicio'))!;
 ---
-<Base
-  titulo="ARTERIA"
-  descripcion="ARTERIA es un laboratorio de arte electrónico-digital de Uruguay: ensayos, poesía expandida y Posdata, poesía basada en datos."
-  conP5
->
-  <h1 class="sr-only">ARTERIA, laboratorio de arte electrónico-digital</h1>
+<Base titulo="ARTERIA" descripcion={inicio.data.descripcion} conP5>
   <Portada
     id="art-generativo"
     sketch="/js/inicio-generativo.js"
     descripcion="Obra generativa: cientos de trazos blancos finos avanzan sobre fondo negro siguiendo un campo de ruido y se desvían hacia el puntero o el dedo, tejiendo una trama que se acumula con el tiempo."
   />
+
+  <header class="encabezado inicio__intro">
+    <p class="etiqueta">ARTERIA · Uruguay</p>
+    <h1 class="inicio__titulo">{inicio.data.titulo}</h1>
+    <span class="filete" aria-hidden="true"></span>
+    <p class="bajada">{inicio.data.descripcion}</p>
+  </header>
+
+  <Recorrido />
 </Base>
+
+<style>
+  .inicio__titulo {
+    max-width: 18ch;
+    font-size: var(--t-h1);
+    letter-spacing: -0.01em;
+  }
+</style>
