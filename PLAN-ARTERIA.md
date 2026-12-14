@@ -201,7 +201,7 @@ Cada etapa se hace en su propia rama `feat/...`, abre un Pull Request hacia `dev
 | **2. Base Astro** ✅ | Inicializar Astro, crear `Base.astro` (encabezado, menú y pie únicos), los tokens de diseño y el CSS mobile first; copiar las obras actuales a `public/obras-legado/` y configurar las redirecciones. | Mismo sitio, ahora construido con Astro, y Lighthouse de accesibilidad ≥ 95 en móvil. |
 | **3. Contenido a Markdown** ✅ | Definir las colecciones y sus esquemas, migrar ensayos (desde sus JSON y HTML), poemas, la línea de tiempo de Posdata y Pulso, y completar `alt` y `meta description`. | Todo el texto vive en `src/content/` y ninguna página repite código. |
 | **4. CMS** ✅ | Instalar Sveltia CMS en `/admin`, escribir `config.yml` a partir de los esquemas, configurar el login con GitHub, el flujo editorial (borrador → revisión → publicado) y la vista previa. | Martín crea un poema desde el celular y aparece en un preview tras un PR. |
-| **5. Obras accesibles** | Migrar cada obra a `src/obras/` con un componente `Obra` (título, descripción, pausa, movimiento reducido, teclado, tacto). Empezar por la línea de tiempo de Posdata y *Acróstico*. | Cada obra pasa axe y funciona con teclado. |
+| **5. Obras accesibles** ✅ | Migrar cada obra a `src/obras/` con un componente `Obra` (título, descripción, pausa, movimiento reducido, teclado, tacto). Empezar por la línea de tiempo de Posdata y *Acróstico*. | Cada obra pasa axe y funciona con teclado. |
 | **6. Participación segura** | Centralizar Firebase en `src/lib/firebase.ts`, aplicar reglas versionadas, moderación (`pendiente`/`aprobado`), App Check y una vista `/laboratorio/<sesion>/proyeccion` en pantalla completa. | Envío desde el celular → moderación → aparece en la proyección. |
 | **7. Calidad continua** | GitHub Actions con build, axe/Pa11y, Lighthouse CI y verificación de enlaces en cada PR, y un `README.md` actualizado. | Ningún PR rompe accesibilidad ni rendimiento sin aviso. |
 | **Futuro** | Atlas o Firestore para el archivo histórico, sonificación con Tone.js, carga de CSV en Posdata y sesiones con QR. | Se decide en su momento. |
@@ -282,6 +282,6 @@ Secciones:
 - [ ] En Netlify: confirmar qué sitio publica `arteria.uy` y activar **Deploy Previews** y **Branch deploys** para `develop`.
 - [x] En Firebase (proyecto `arteria-62901`): versionar las reglas y aplicar el nivel 1 (hecho el 14/12/2026).
 - [ ] En Google Cloud: restringir la API key de Firebase a `arteria.uy` y `*.netlify.app`.
-- [ ] En GitHub y Netlify: crear la OAuth App del CMS y cargarla en Netlify (pasos en `docs/gestor-de-contenidos.md`).
+- [x] En GitHub y Netlify: crear la OAuth App del CMS y cargarla en Netlify (hecho el 14/12/2026).
 - [ ] En Cloudinary (u otro servicio): crear la cuenta para los medios pesados (Etapa 1).
 - [ ] Revisar y aprobar cada Deploy Preview antes de pasar a `main`.

@@ -74,6 +74,40 @@ const poesia = defineCollection({
   }),
 });
 
+/**
+ * Obras interactivas con audio y visuales (Poéticas Transfronterizas, Poesía sin Tierra…).
+ * Cada archivo genera /poesia/<ruta-del-archivo>/. El «motor» es el script de public/js/obras/
+ * que dibuja la obra a partir de estos datos.
+ */
+const obras = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/obras' }),
+  schema: z.object({
+    titulo: z.string(),
+    /** Nombre de la serie a la que pertenece (agrupa y ordena los poemas) */
+    serie: opcional(z.string()),
+    orden: z.number().default(100),
+    estado,
+    resumen: z.string().min(40),
+    /** Ficha técnica: autoría, origen, año, lectura, visuales… */
+    ficha: lista(z.object({ etiqueta: z.string(), valor: z.string() })),
+    motor: z.enum(['video-intervenido', 'hydra-imagen']),
+    audio: opcional(z.string()),
+    audio_en_bucle: z.boolean().default(false),
+    videos: lista(z.string()),
+    /** bucle: un video que se repite · secuencia: uno tras otro al azar · intervalo: cambia cada N segundos */
+    modo_video: z.enum(['bucle', 'secuencia', 'intervalo']).default('bucle'),
+    intervalo_segundos: z.number().default(10),
+    imagen: opcional(z.string()),
+    /** Qué se ve y se escucha, para quien no puede verlo u oírlo */
+    descripcion: z.string().min(20),
+    /** Texto del poema tal como se escucha */
+    transcripcion: opcional(z.string()),
+    /** Código de idioma de la transcripción (es, pt…) */
+    idioma: z.string().default('es'),
+    traduccion: opcional(z.string()),
+  }),
+});
+
 const paginas = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/paginas' }),
   schema: z.object({
@@ -85,4 +119,4 @@ const paginas = defineCollection({
   }),
 });
 
-export const collections = { ensayos, poesia, paginas };
+export const collections = { ensayos, poesia, obras, paginas };

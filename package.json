@@ -10,6 +10,7 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@fontsource/crimson-pro": "^5.3.1",
     "@fontsource/special-elite": "^5.3.1",
     "astro": "^7.5.1",
     "marked": "^18.4.1"

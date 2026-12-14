@@ -166,6 +166,101 @@ collections:
           - { label: Publicado, value: publicado }
         default: borrador
 
+  # ------------------------------------------------------------------ OBRAS INTERACTIVAS
+  # Una entrada por obra: el motor (código) ya existe; desde acá se editan textos, ficha y medios.
+  # Una obra nueva con otro motor se agrega con Claude Code (public/js/obras/ y src/content/obras/).
+  - name: obras
+    label: Obras interactivas
+    label_singular: Obra
+    description: Textos, ficha, transcripción y medios de las obras con audio y visuales.
+    files:
+      - name: poeticas-transfronterizas
+        label: Poéticas Transfronterizas
+        file: src/content/obras/poeticas-transfronterizas.md
+        preview_path: 'poesia/poeticas-transfronterizas/'
+        fields: &campos_obra
+          - { name: titulo, label: Título, widget: string }
+          - { name: serie, label: Serie, widget: string, required: false, hint: 'Agrupa poemas de una misma obra (ej.: Poesía sin Tierra).' }
+          - { name: orden, label: Orden en la serie, widget: number, value_type: int, default: 100 }
+          - name: estado
+            label: Estado
+            widget: select
+            options:
+              - { label: Borrador (no se publica), value: borrador }
+              - { label: Publicado, value: publicado }
+            default: publicado
+          - name: resumen
+            label: Resumen
+            widget: text
+            hint: Aparece bajo el título y en buscadores. Mínimo 40 caracteres.
+            pattern: ['^[\s\S]{40,}$', 'El resumen necesita al menos 40 caracteres.']
+          - name: ficha
+            label: Ficha
+            label_singular: Dato
+            widget: list
+            required: false
+            summary: '{{fields.etiqueta}}: {{fields.valor}}'
+            fields:
+              - { name: etiqueta, label: Etiqueta, widget: string, hint: 'Ej.: Autoría, Origen, Año, Lectura, Visuales' }
+              - { name: valor, label: Valor, widget: string }
+          - name: descripcion
+            label: Qué se ve y se escucha
+            widget: text
+            hint: Descripción para quien no puede ver u oír la obra. Mínimo 20 caracteres.
+            pattern: ['^[\s\S]{20,}$', 'La descripción necesita al menos 20 caracteres.']
+          - name: transcripcion
+            label: Texto del poema (transcripción)
+            widget: text
+            required: false
+            hint: El poema tal como se escucha, respetando los saltos de línea. Si queda vacío, se muestra «Transcripción en preparación».
+          - name: idioma
+            label: Idioma de la transcripción
+            widget: select
+            options:
+              - { label: Español, value: es }
+              - { label: Portugués, value: pt }
+              - { label: Inglés, value: en }
+            default: es
+          - { name: traduccion, label: Traducción al español, widget: text, required: false }
+          - name: motor
+            label: Motor (técnico)
+            widget: select
+            options:
+              - { label: Video intervenido (p5.js), value: video-intervenido }
+              - { label: Imagen con Hydra, value: hydra-imagen }
+          - { name: audio, label: Audio, widget: file, required: false }
+          - { name: audio_en_bucle, label: Repetir el audio, widget: boolean, default: false }
+          - name: videos
+            label: Videos
+            widget: list
+            required: false
+            field: { name: video, label: Video, widget: file }
+          - name: modo_video
+            label: Modo de los videos
+            widget: select
+            options:
+              - { label: Un video en bucle, value: bucle }
+              - { label: Uno tras otro al azar, value: secuencia }
+              - { label: Cambian cada N segundos, value: intervalo }
+            default: bucle
+          - { name: intervalo_segundos, label: Segundos entre cambios, widget: number, value_type: int, default: 10 }
+          - { name: imagen, label: Imagen (motor Hydra), widget: image, required: false }
+      - name: rompendo-o-silencio
+        label: 'Poesía sin Tierra 1 · Rompendo o silêncio'
+        file: src/content/obras/poesia-sin-tierra/rompendo-o-silencio.md
+        preview_path: 'poesia/poesia-sin-tierra/rompendo-o-silencio/'
+        fields: *campos_obra
+      - name: gosto-gozo-e-fervor
+        label: 'Poesía sin Tierra 2 · Gosto, gozo e fervor'
+        file: src/content/obras/poesia-sin-tierra/gosto-gozo-e-fervor.md
+        preview_path: 'poesia/poesia-sin-tierra/gosto-gozo-e-fervor/'
+        fields: *campos_obra
+      - name: maos-que-transformam-o-mundo
+        label: 'Poesía sin Tierra 3 · Mãos que transformam o mundo'
+        file: src/content/obras/poesia-sin-tierra/maos-que-transformam-o-mundo.md
+        preview_path: 'poesia/poesia-sin-tierra/maos-que-transformam-o-mundo/'
+        fields: *campos_obra
+
   # ------------------------------------------------------------------ PÁGINAS
   - name: paginas
     label: Páginas
