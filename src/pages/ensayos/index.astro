@@ -1,34 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Portada from '../../components/Portada.astro';
+import { getCollection } from 'astro:content';
 
-// Etapa 3: estos datos pasan a src/content/ensayos y se editan desde el CMS.
-const ensayos = [
-  {
-    titulo: 'Copiar, pegar, crear',
-    resumen:
-      'Crear ya no significa necesariamente inventar desde cero: copiar, reorganizar y contextualizar se convierte en un acto creativo en sí mismo. Artistas, escritores y curadores dialogan con archivos, obras y fragmentos culturales preexistentes, explorando cómo la selección, la remezcla y la administración de información puede dar lugar a producciones únicas.',
-    href: '/ensayos/copiar-pegar-crear.html',
-    visual: 'copiar-pegar-container',
-    descripcionVisual: 'Ilustración generativa animada que acompaña el ensayo Copiar, pegar, crear.',
-  },
-  {
-    titulo: 'Arte Electrónico-Digital',
-    resumen:
-      'El Arte Electrónico-Digital, o New Media Art, constituye un terreno amplio y diverso que abarca todas las prácticas artísticas que utilizan tecnologías digitales o electrónicas como medio de creación, exhibición o interacción. Su aparición se sitúa a mediados del siglo XX, en paralelo con la expansión de la informática, los medios electrónicos y, posteriormente, Internet y las tecnologías digitales.',
-    href: '/ensayos/ensayo-electronico-digital.html',
-    visual: 'torres-garcia-container',
-    descripcionVisual: 'Retícula generativa animada de celdas, en diálogo con el universalismo constructivo de Torres García.',
-  },
-  {
-    titulo: 'Literatura Electrónica',
-    resumen:
-      'La literatura electrónica emerge como una forma de creación nacida en lo digital, donde el lenguaje poético dialoga con la programación, la imagen y el sonido. Más que una versión informatizada del libro, es un territorio híbrido en el que leer y escribir se transforman en actos interactivos, performáticos y sensoriales.',
-    href: '/ensayos/ensayo-literatura-electronica.html',
-    visual: 'literatura-electronica-container',
-    descripcionVisual: 'Ilustración generativa animada que acompaña el ensayo Literatura Electrónica.',
-  },
-];
+const ensayos = (await getCollection('ensayos', ({ data }) => data.estado === 'publicado'))
+  .sort((a, b) => a.data.orden - b.data.orden);
 ---
 <Base
   titulo="Ensayos"
@@ -43,13 +19,15 @@ const ensayos = [
   <div class="contenedor">
     <h1 class="titulo-seccion">ENSAYOS</h1>
     <ul class="tarjetas">
-      {ensayos.map((e) => (
+      {ensayos.map(({ id, data }) => (
         <li>
           <article class="tarjeta">
-            <div class="tarjeta__visual" id={e.visual} role="img" aria-label={e.descripcionVisual}></div>
-            <h2>{e.titulo}</h2>
-            <p>{e.resumen}</p>
-            <a class="boton" href={e.href}>Leer<span class="sr-only">: {e.titulo}</span></a>
+            {data.visual && (
+              <div class="tarjeta__visual" id={data.visual.contenedor} role="img" aria-label={data.visual.descripcion}></div>
+            )}
+            <h2>{data.titulo}</h2>
+            <p>{data.resumen}</p>
+            <a class="boton" href={`/ensayos/${id}/`}>Leer<span class="sr-only">: {data.titulo}</span></a>
           </article>
         </li>
       ))}

@@ -14,12 +14,18 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - **Pulso**: sobre el proyecto (`/pulso/`).
 - **Laboratorio** (futuro): instalaciones interactivas y experiencias participativas (envíos por QR, proyección en vivo).
 
-## Estado actual (Etapa 2 hecha)
+## Estado actual (Etapa 3 hecha)
 - Astro 7 (estático). `npm run build` genera `dist/`, que es lo que publica Netlify (`netlify.toml`, Node 24).
 - `src/`: layout único (`layouts/Base.astro`: cabecera, menú accesible, saltar al contenido, pie),
   componente `Portada.astro` (obra p5 a pantalla completa con botón de pausa), estilos mobile first
   en `styles/base.css` (tokens en `:root`), y las páginas `/`, `/ensayos/`, `/poesia/`, `/posdata/`, `/pulso/`.
-  Las listas de ensayos, obras y versos todavía están dentro de las páginas: pasan a `src/content/` en la Etapa 3.
+- `src/content/` (esquemas en `src/content.config.ts`; el build falla si falta un campo obligatorio):
+  - `ensayos/*.md`: un ensayo por archivo. Cuerpo = texto; frontmatter = título, resumen, orden, estado
+    (`borrador` no se publica), `visual` (obra p5 de portada), `linea_tiempo.hitos`, `categorias`, `referencias`.
+    Página: `src/pages/ensayos/[slug].astro` → `/ensayos/<archivo>/`. Con línea de tiempo y categorías, pestañas ARIA.
+  - `poesia/*.md`: tarjeta de cada obra (las obras interactivas siguen en `public/poesia/`).
+  - `paginas/pulso.md`: versos del poema de Pulso.
+  - Los campos cortos aceptan Markdown en línea (`src/lib/markdown.ts`).
 - `public/`: todo lo anterior a Astro, publicado tal cual y con sus URL de siempre: obras (`ensayos/`, `poesia/`),
   medios (`asset/`), sketches de portada (`pages/*.js`), borradores (`laboratorio/borradores/`) y los
   `style.css`/`script.js` que usan las obras viejas. No editar el HTML viejo salvo para arreglos puntuales.
@@ -53,7 +59,7 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
   `alt` obligatorio, transcripción para audio y subtítulos para video.
 - Toda obra interactiva tiene título, descripción textual, botón de pausa, respeto a `prefers-reduced-motion`
   y manejo con teclado y tacto. Ningún contenido existe solo dentro de un canvas.
-- Contenido editorial en Markdown (desde la Etapa 3); nunca texto editorial dentro de código.
+- Contenido editorial en Markdown en `src/content/`; nunca texto editorial dentro de código.
 - Participación del público: solo crear documentos validados, leer solo lo aprobado, moderación por defecto.
 - No romper URL publicadas: toda ruta movida lleva su redirección 301 en `netlify.toml`.
 - Antes de borrar o renombrar archivos, mostrar la lista exacta y pedir confirmación.

@@ -1,28 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Portada from '../../components/Portada.astro';
+import { getCollection } from 'astro:content';
 
-// Etapa 3: estos datos pasan a src/content/poesia y se editan desde el CMS.
-const obras = [
-  {
-    titulo: 'Poéticas Transfronterizas',
-    href: '/poesia/poema-transfronterizo.html',
-    imagen: '/asset/poeticas-transfronterizas-portada.png',
-    alt: 'Portada de la obra Poéticas Transfronterizas',
-  },
-  {
-    titulo: 'Acróstico | Un Poema en Movimiento',
-    href: '/poesia/acrostico/poema-acrostico.html',
-    imagen: '/asset/acrostico-portada.png',
-    alt: 'Portada de la obra Acróstico, un poema en movimiento',
-  },
-  {
-    titulo: 'Poesía sin Tierra',
-    href: '/poesia/poema-sintierra.html',
-    imagen: '/asset/PoesiaSinTierra.png',
-    alt: 'Portada de la obra Poesía sin Tierra',
-  },
-];
+const obras = (await getCollection('poesia', ({ data }) => data.estado === 'publicado'))
+  .sort((a, b) => a.data.orden - b.data.orden)
+  .map(({ data }) => ({ titulo: data.titulo, href: data.enlace, imagen: data.imagen, alt: data.alt }));
 ---
 <Base
   titulo="Poesía"

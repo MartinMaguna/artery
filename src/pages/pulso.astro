@@ -1,31 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import Portada from '../components/Portada.astro';
+import { getEntry } from 'astro:content';
 
-// Etapa 3: los versos pasan a src/content/paginas/pulso.md y se editan desde el CMS.
-const versos = [
-  'flujo de datos',
-  'textos, imágenes, sonidos',
-  'código, música, vídeos',
-  'archivos sensibles',
-  'arteria en la red de redes',
-  'ideas, conceptos, procesos',
-  'algorítmos',
-  'dossier genético, acopio sensible',
-  'vemödalen, hastío',
-  'estética de la complejidad',
-  'caos, cosmos',
-  'urdimbre, colmena',
-  'textos y textiles',
-  'bordado tecno-poético colectivo',
-  'filigrana de estaño',
-  'arte, cuerpo, red',
-  'una arteria que pulsa',
-];
+const pulso = await getEntry('paginas', 'pulso');
+if (!pulso) throw new Error('Falta src/content/paginas/pulso.md');
+const versos = pulso.data.versos ?? [];
+const ultimoVerso = pulso.data.verso_final ?? '';
 ---
 <Base
-  titulo="Pulso"
-  descripcion="Pulso: el latido de ARTERIA. Un poema que se arma al azar cada vez que se pulsa: flujo de datos, archivos sensibles, una arteria que pulsa."
+  titulo={pulso.data.titulo}
+  descripcion={pulso.data.descripcion}
   conP5
 >
   <Portada
@@ -42,11 +27,10 @@ const versos = [
   </div>
 </Base>
 
-<script define:vars={{ versos }}>
+<script define:vars={{ versos, ultimoVerso }}>
   const seccion = document.querySelector('.pulso');
   const boton = seccion.querySelector('.pulso__boton');
   const poema = seccion.querySelector('.pulso__poema');
-  const ultimoVerso = 'p0es1a';
 
   const elegir = (lista, n) => [...lista].sort(() => 0.5 - Math.random()).slice(0, n);
 

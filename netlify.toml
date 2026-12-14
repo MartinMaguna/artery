@@ -21,6 +21,7 @@
 # ---------------------------------------------------------------------------
 # Rutas movidas o eliminadas (301 hacia su nuevo lugar), con y sin ".html".
 # Etapa 2: las secciones pasan de /pages/*.html a URL limpias.
+# Etapa 3: los ensayos pasan a /ensayos/<nombre>/.
 # Etapa 1: borradores movidos a /laboratorio/borradores/.
 # ---------------------------------------------------------------------------
 [[redirects]]
@@ -61,6 +62,42 @@
 [[redirects]]
   from = "/pages/about"
   to = "/pulso/"
+  status = 301
+
+# Etapa 3: los ensayos se generan desde src/content/ensayos con URL /ensayos/<nombre>/.
+[[redirects]]
+  from = "/ensayos/copiar-pegar-crear.html"
+  to = "/ensayos/copiar-pegar-crear/"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/ensayo-electronico-digital.html"
+  to = "/ensayos/arte-electronico-digital/"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/ensayo-electronico-digital"
+  to = "/ensayos/arte-electronico-digital/"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/ensayo-literatura-electronica.html"
+  to = "/ensayos/literatura-electronica/"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/ensayo-literatura-electronica"
+  to = "/ensayos/literatura-electronica/"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/ensayo-estetica-dato.html"
+  to = "/laboratorio/borradores/ensayos/ensayo-estetica-dato.html"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/ensayo-estetica-dato"
+  to = "/laboratorio/borradores/ensayos/ensayo-estetica-dato.html"
   status = 301
 
 [[redirects]]
