@@ -1,0 +1,34 @@
+# Configuración de Netlify para arteria.uy
+# Etapa 0: versiona lo que ya estaba en el panel, sin cambiar lo que se ve en el sitio.
+# El sitio sigue siendo estático y se publica desde la raíz del repositorio.
+# (El panel tiene activado "Pretty URLs": /pages/poesia.html también responde como /pages/poesia.)
+
+[build]
+  publish = "."
+
+# Encabezados de seguridad que no alteran el funcionamiento de las obras.
+# La Content-Security-Policy completa llega en la Etapa 2, cuando estén ordenadas las librerías por CDN.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Documentación interna y configuración del editor: no se publican.
+[[redirects]]
+  from = "/CLAUDE.md"
+  to = "/no-encontrado"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/PLAN-ARTERIA.md"
+  to = "/no-encontrado"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.vscode/*"
+  to = "/no-encontrado"
+  status = 404
+  force = true
