@@ -79,6 +79,8 @@ La página `prueba/` envía otra forma de documento y quedaría rechazada, pero 
 
 ## Nivel 2: Etapa 6 (moderación)
 
+> Implementado en la Etapa 6 con algunos cambios (sin App Check por ahora; aprobación de los versos anteriores desde el panel, sin script). Ver `docs/etapa-6-moderacion.md`.
+
 Requiere cambiar la obra, por eso se hace junto con la Etapa 6:
 
 - Cada envío nuevo se guarda con `estado: 'pendiente'`. Solo se permite crearlo así.
