@@ -28,6 +28,24 @@
   force = true
 
 [[redirects]]
+  from = "/docs/*"
+  to = "/no-encontrado"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/firestore.rules"
+  to = "/no-encontrado"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/firebase.json"
+  to = "/no-encontrado"
+  status = 404
+  force = true
+
+[[redirects]]
   from = "/.vscode/*"
   to = "/no-encontrado"
   status = 404

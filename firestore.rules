@@ -1,0 +1,11 @@
+// Reglas de Firestore EN PRODUCCIÓN (proyecto arteria-62901), copiadas de la consola el 14/12/2026.
+// Este archivo refleja lo que está aplicado hoy: no es una propuesta.
+// ATENCIÓN: permiten que cualquiera lea, cree, modifique y borre versos. Ver docs/firestore-reglas-propuesta.md
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /versosUPM/{docId} {
+      allow read, write: if true;
+    }
+  }
+}
