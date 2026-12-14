@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import Portada from '../components/Portada.astro';
+import { getEntry } from 'astro:content';
+
+const pulso = await getEntry('paginas', 'pulso');
+if (!pulso) throw new Error('Falta src/content/paginas/pulso.md');
+const versos = pulso.data.versos ?? [];
+const ultimoVerso = pulso.data.verso_final ?? '';
+---
+<Base
+  titulo={pulso.data.titulo}
+  descripcion={pulso.data.descripcion}
+  conP5
+>
+  <Portada
+    id="sketchPortadaAbout"
+    sketch="/pages/sketch-portada-about.js"
+    descripcion="Un cero dibujado con puntos blancos sobre fondo negro, que se deforma al pasar el puntero; con el teclado se puede cambiar el carácter dibujado."
+  />
+  <div class="contenedor">
+    <h1 class="titulo-seccion">PULSO</h1>
+    <section class="pulso" aria-label="Poema Pulso">
+      <button class="pulso__boton" type="button">Pulsar</button>
+      <div class="pulso__poema" aria-live="polite"></div>
+    </section>
+  </div>
+</Base>
+
+<script define:vars={{ versos, ultimoVerso }}>
+  const seccion = document.querySelector('.pulso');
+  const boton = seccion.querySelector('.pulso__boton');
+  const poema = seccion.querySelector('.pulso__poema');
+
+  const elegir = (lista, n) => [...lista].sort(() => 0.5 - Math.random()).slice(0, n);
+
+  boton.addEventListener('click', () => {
+    const teniaFoco = document.activeElement === boton;
+    const final = ['<>', ...elegir(versos, 5), ultimoVerso, '</>'];
+
+    poema.textContent = '';
+    poema.classList.remove('pulso__poema--fundido');
+    boton.hidden = true;
+
+    final.forEach((verso, i) => {
+      const p = document.createElement('p');
+      p.textContent = verso;
+      p.className = 'pulso__verso';
+      poema.appendChild(p);
+      setTimeout(() => p.classList.add('pulso__verso--visible'), i * 300);
+    });
+
+    setTimeout(() => poema.classList.add('pulso__poema--fundido'), 8000);
+    setTimeout(() => {
+      poema.textContent = '';
+      poema.classList.remove('pulso__poema--fundido');
+      boton.hidden = false;
+      if (teniaFoco) boton.focus();
+    }, 10000);
+  });
+</script>
+
+<style>
+  .pulso {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 24rem;
+    text-align: center;
+    font-family: 'Courier New', ui-monospace, monospace;
+    font-size: clamp(1.15rem, 4vw, 1.5rem);
+    line-height: 1.5;
+    color: var(--tinta);
+  }
+  .pulso__boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 7.5rem;
+    height: 7.5rem;
+    margin: 1.25rem auto;
+    border: 0;
+    border-radius: 50%;
+    background: var(--negro);
+    color: var(--blanco);
+    font: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    animation: latido 2s infinite;
+  }
+  .pulso__boton[hidden] { display: none; }
+  @keyframes latido {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  .pulso__poema { transition: opacity 2s ease; }
+  .pulso__poema--fundido { opacity: 0; }
+  .pulso__poema :global(.pulso__verso) {
+    margin: 0.3rem 0;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+  .pulso__poema :global(.pulso__verso--visible) { opacity: 1; }
+</style>

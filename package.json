@@ -1,27 +1,17 @@
 {
-  "name": "acrostico-poetico",
-  "version": "1.0.0",
-  "description": "Aplicación web para crear poesía visual colaborativa",
-  "main": "backend/acrostico-server.js",
+  "name": "arteria",
+  "version": "0.2.0",
+  "private": true,
+  "description": "ARTERIA, laboratorio de arte electrónico-digital (arteria.uy)",
+  "type": "module",
   "scripts": {
-    "start": "node backend/acrostico-server.js",
-    "dev": "nodemon backend/acrostico-server.js"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
   },
-  "keywords": [
-    "poesia",
-    "colaborativa",
-    "acrostico"
-  ],
-  "author": "",
-  "license": "MIT",
   "dependencies": {
-    "body-parser": "^1.20.2",
-    "cors": "^2.8.5",
-    "express": "^4.18.2",
-    "firebase": "^11.7.3",
-    "rita": "^3.1.3"
-  },
-  "devDependencies": {
-    "nodemon": "^3.0.1"
+    "@fontsource/special-elite": "^5.3.1",
+    "astro": "^7.5.1",
+    "marked": "^18.4.1"
   }
 }

@@ -1,0 +1,191 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Portada from '../../components/Portada.astro';
+import LineaTiempo from '../../components/LineaTiempo.astro';
+import { enLinea } from '../../lib/markdown';
+
+export async function getStaticPaths() {
+  const ensayos = await getCollection('ensayos', ({ data }) => data.estado === 'publicado');
+  return ensayos.map((ensayo) => ({ params: { slug: ensayo.id }, props: { ensayo } }));
+}
+
+const { ensayo } = Astro.props;
+const { data } = ensayo;
+const { Content } = await render(ensayo);
+const hayPestanas = Boolean(data.linea_tiempo && data.categorias?.length);
+---
+<Base titulo={data.titulo} descripcion={data.resumen} conP5={Boolean(data.visual?.sketch)}>
+  {data.visual?.sketch && (
+    <Portada id={data.visual.contenedor} sketch={data.visual.sketch} descripcion={data.visual.descripcion} />
+  )}
+
+  <article class="ensayo">
+    <header class="ensayo__cabecera">
+      <p class="ensayo__seccion"><a href="/ensayos/">Ensayos</a></p>
+      <h1>{data.titulo}</h1>
+      {data.autoria && <p class="ensayo__autoria">{data.autoria}</p>}
+    </header>
+
+    <div class="ensayo__texto">
+      <Content />
+    </div>
+
+    {hayPestanas ? (
+      <section class="pestanas" aria-label="Línea de tiempo y categorías">
+        <div class="pestanas__lista" role="tablist" hidden>
+          <button type="button" role="tab" id="tab-linea" aria-controls="panel-linea" aria-selected="true">
+            {data.linea_tiempo!.titulo}
+          </button>
+          <button type="button" role="tab" id="tab-categorias" aria-controls="panel-categorias" aria-selected="false" tabindex="-1">
+            Categorías
+          </button>
+        </div>
+        <div id="panel-linea" role="tabpanel" aria-labelledby="tab-linea" tabindex="0">
+          <LineaTiempo titulo={data.linea_tiempo!.titulo} hitos={data.linea_tiempo!.hitos} />
+        </div>
+        <div id="panel-categorias" role="tabpanel" aria-labelledby="tab-categorias" tabindex="0">
+          <h2>Categorías</h2>
+          <dl class="categorias">
+            {data.categorias!.map((c) => (
+              <div class="categorias__item">
+                <dt>{c.nombre}</dt>
+                <dd set:html={enLinea(c.descripcion)} />
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    ) : (
+      data.linea_tiempo && <LineaTiempo titulo={data.linea_tiempo.titulo} hitos={data.linea_tiempo.hitos} />
+    )}
+
+    {data.referencias.length > 0 && (
+      <section class="referencias" aria-labelledby="titulo-referencias">
+        <h2 id="titulo-referencias">Referencias</h2>
+        <ul>
+          {data.referencias.map((r) => <li set:html={enLinea(r)} />)}
+        </ul>
+      </section>
+    )}
+
+    <p class="ensayo__volver"><a class="boton" href="/ensayos/">Volver a Ensayos</a></p>
+  </article>
+</Base>
+
+{hayPestanas && (
+  <script>
+    // Pestañas accesibles (patrón ARIA tabs). Sin JavaScript se ven ambos paneles.
+    const lista = document.querySelector<HTMLElement>('.pestanas__lista');
+    if (lista) {
+      const tabs = [...lista.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const paneles = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')!)!);
+      const elegir = (i: number, foco = false) => {
+        tabs.forEach((t, j) => {
+          const activa = i === j;
+          t.setAttribute('aria-selected', String(activa));
+          t.tabIndex = activa ? 0 : -1;
+          paneles[j].hidden = !activa;
+          // El título del panel ya lo da la pestaña
+          paneles[j].querySelector('h2')?.classList.add('sr-only');
+        });
+        if (foco) tabs[i].focus();
+      };
+      lista.hidden = false;
+      elegir(0);
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => elegir(i));
+        t.addEventListener('keydown', (e) => {
+          const n = tabs.length;
+          if (e.key === 'ArrowRight') elegir((i + 1) % n, true);
+          else if (e.key === 'ArrowLeft') elegir((i - 1 + n) % n, true);
+          else if (e.key === 'Home') elegir(0, true);
+          else if (e.key === 'End') elegir(n - 1, true);
+          else return;
+          e.preventDefault();
+        });
+      });
+    }
+  </script>
+)}
+
+<style>
+  .ensayo {
+    max-width: 44rem;
+    margin-inline: auto;
+    padding: var(--espacio);
+  }
+  .ensayo__cabecera { margin-block: 1.5rem 2rem; }
+  .ensayo__seccion {
+    font-size: 0.875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .ensayo__seccion a { color: var(--texto-suave); }
+  .ensayo h1 {
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: clamp(2rem, 7vw, 3rem);
+    line-height: 1.15;
+    color: var(--tinta);
+    margin-top: 0.5rem;
+  }
+  .ensayo__autoria { margin-top: 0.75rem; color: var(--texto-suave); }
+
+  .ensayo__texto :global(p),
+  .ensayo__texto :global(ul),
+  .ensayo__texto :global(blockquote) { margin-bottom: 1.25rem; }
+  .ensayo__texto :global(ul) { padding-left: 1.25rem; }
+  .ensayo__texto :global(li) { margin-bottom: 0.5rem; }
+  .ensayo__texto :global(blockquote) {
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--negro);
+    background: var(--tarjeta);
+    font-style: italic;
+  }
+  .ensayo__texto :global(h2),
+  .ensayo__texto :global(h3) { margin-block: 2rem 1rem; line-height: 1.3; color: var(--tinta); }
+
+  .ensayo h2 {
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: 1.75rem;
+    color: var(--tinta);
+    margin-block: 3rem 1.25rem;
+  }
+
+  .pestanas__lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 3rem;
+  }
+  .pestanas__lista[hidden] { display: none; }
+  .pestanas__lista [role='tab'] {
+    min-height: var(--tactil);
+    padding: 0.5rem 1.25rem;
+    border: 2px solid var(--negro);
+    border-radius: var(--radio);
+    background: var(--tarjeta);
+    color: var(--negro);
+    font: inherit;
+    cursor: pointer;
+  }
+  .pestanas__lista [role='tab'][aria-selected='true'] { background: var(--negro); color: var(--blanco); }
+  [role='tabpanel'] { margin-top: 1.5rem; }
+
+  .categorias { display: grid; gap: 1rem; }
+  .categorias__item {
+    padding: 1rem;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+  }
+  .categorias dt { font-weight: 700; color: var(--tinta); margin-bottom: 0.25rem; }
+  .categorias dd { color: var(--texto-suave); }
+
+  .referencias ul { padding-left: 1.25rem; }
+  .referencias li { margin-bottom: 0.75rem; overflow-wrap: anywhere; }
+  .ensayo__volver { margin-top: 3rem; }
+  .ensayo__volver .boton { display: inline-flex; }
+</style>

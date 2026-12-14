@@ -1,0 +1,232 @@
+# Configuración de Netlify para arteria.uy
+# Desde la Etapa 2 el sitio se compila con Astro: las páginas de sección salen de src/
+# y todo lo que está en public/ (obras, medios, scripts) se publica tal cual con su URL de siempre.
+# El panel tiene activadas las "Pretty URLs": /x.html también responde como /x.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Encabezados de seguridad que no alteran el funcionamiento de las obras.
+# La Content-Security-Policy llega en la Etapa 7, cuando estén ordenadas las librerías por CDN.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# El gestor de contenidos no se indexa en buscadores.
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# ---------------------------------------------------------------------------
+# Rutas movidas o eliminadas (301 hacia su nuevo lugar), con y sin ".html".
+# Etapa 2: las secciones pasan de /pages/*.html a URL limpias.
+# Etapa 3: los ensayos pasan a /ensayos/<nombre>/.
+# Etapa 1: borradores movidos a /laboratorio/borradores/.
+# ---------------------------------------------------------------------------
+[[redirects]]
+  from = "/pages/ensayos.html"
+  to = "/ensayos/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/ensayos"
+  to = "/ensayos/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/poesia.html"
+  to = "/poesia/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/poesia"
+  to = "/poesia/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/posdata.html"
+  to = "/posdata/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/posdata"
+  to = "/posdata/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/about.html"
+  to = "/pulso/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/about"
+  to = "/pulso/"
+  status = 301
+
+# Etapa 3: los ensayos se generan desde src/content/ensayos con URL /ensayos/<nombre>/.
+[[redirects]]
+  from = "/ensayos/copiar-pegar-crear.html"
+  to = "/ensayos/copiar-pegar-crear/"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/ensayo-electronico-digital.html"
+  to = "/ensayos/arte-electronico-digital/"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/ensayo-electronico-digital"
+  to = "/ensayos/arte-electronico-digital/"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/ensayo-literatura-electronica.html"
+  to = "/ensayos/literatura-electronica/"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/ensayo-literatura-electronica"
+  to = "/ensayos/literatura-electronica/"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/ensayo-estetica-dato.html"
+  to = "/laboratorio/borradores/ensayos/ensayo-estetica-dato.html"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/ensayo-estetica-dato"
+  to = "/laboratorio/borradores/ensayos/ensayo-estetica-dato.html"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/idea.html"
+  to = "/ensayos/"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/idea"
+  to = "/ensayos/"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/musica.html"
+  to = "/ensayos/"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/musica"
+  to = "/ensayos/"
+  status = 301
+
+[[redirects]]
+  from = "/prueba/prueba.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/prueba/prueba"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/poema-criptograma.html"
+  to = "/laboratorio/borradores/criptograma/poema-criptograma.html"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/poema-criptograma"
+  to = "/laboratorio/borradores/criptograma/poema-criptograma.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/posdata-fungarium.html"
+  to = "/laboratorio/borradores/fungarium/posdata-fungarium.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/posdata-fungarium"
+  to = "/laboratorio/borradores/fungarium/posdata-fungarium.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/posdata-herbario.html"
+  to = "/laboratorio/borradores/herbario-arte/posdata-herbario.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/posdata-herbario"
+  to = "/laboratorio/borradores/herbario-arte/posdata-herbario.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/posdata-arte.html"
+  to = "/laboratorio/borradores/herbario-arte/posdata-arte.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/posdata-arte"
+  to = "/laboratorio/borradores/herbario-arte/posdata-arte.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/estetica-dato.html"
+  to = "/laboratorio/borradores/estetica-dato/estetica-dato.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/estetica-dato"
+  to = "/laboratorio/borradores/estetica-dato/estetica-dato.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/rita.html"
+  to = "/laboratorio/borradores/rita/rita.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/rita"
+  to = "/laboratorio/borradores/rita/rita.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/hydra.html"
+  to = "/laboratorio/borradores/hydra/hydra.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/hydra"
+  to = "/laboratorio/borradores/hydra/hydra.html"
+  status = 301
+
+[[redirects]]
+  from = "/shader/shader.html"
+  to = "/laboratorio/borradores/shader/shader.html"
+  status = 301
+
+[[redirects]]
+  from = "/shader/shader"
+  to = "/laboratorio/borradores/shader/shader.html"
+  status = 301
+
+[[redirects]]
+  from = "/three.js/cubo.html"
+  to = "/laboratorio/borradores/three-cubo/cubo.html"
+  status = 301
+
+[[redirects]]
+  from = "/three.js/cubo"
+  to = "/laboratorio/borradores/three-cubo/cubo.html"
+  status = 301
+
+[[redirects]]
+  from = "/z%20lottie/*"
+  to = "/laboratorio/borradores/lottie/:splat"
+  status = 301

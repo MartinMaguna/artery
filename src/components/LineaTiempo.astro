@@ -1,0 +1,75 @@
+---
+import { enLinea, enBloque } from '../lib/markdown';
+
+interface Hito {
+  fecha: string;
+  titulo: string;
+  subtitulo?: string;
+  texto?: string;
+  imagen?: string;
+  alt?: string;
+}
+interface Props {
+  titulo: string;
+  hitos: Hito[];
+}
+const { titulo, hitos } = Astro.props;
+---
+<section class="linea" aria-label={titulo}>
+  <h2>{titulo}</h2>
+  <ol class="linea__lista">
+    {hitos.map((h) => (
+      <li class="linea__hito">
+        <p class="linea__fecha">{h.fecha}</p>
+        <h3 class="linea__titulo">{h.titulo}</h3>
+        {h.subtitulo && <p class="linea__subtitulo" set:html={enLinea(h.subtitulo)} />}
+        {h.imagen && <img src={h.imagen} alt={h.alt ?? ''} loading="lazy" decoding="async" />}
+        {h.texto && <div class="linea__texto" set:html={enBloque(h.texto)} />}
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .linea h2 {
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: 1.75rem;
+    color: var(--tinta);
+    margin-block: 3rem 1.25rem;
+  }
+  .linea__lista {
+    list-style: none;
+    padding: 0 0 0 1.5rem;
+    border-left: 3px solid var(--borde);
+  }
+  .linea__hito {
+    position: relative;
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+  }
+  .linea__hito::before {
+    content: '';
+    position: absolute;
+    top: 1.25rem;
+    left: calc(-1.5rem - 10px);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--negro);
+    box-shadow: 0 0 0 3px var(--papel);
+  }
+  .linea__fecha {
+    font-family: var(--fuente-titulo);
+    font-size: 1rem;
+    color: var(--texto-suave);
+  }
+  .linea__titulo { font-size: 1.15rem; line-height: 1.35; color: var(--tinta); }
+  .linea__subtitulo { margin-top: 0.25rem; color: var(--texto); }
+  .linea__hito img { margin-top: 0.75rem; border-radius: var(--radio); }
+  .linea__texto { margin-top: 0.5rem; color: var(--texto-suave); }
+  .linea__texto :global(p + p) { margin-top: 0.75rem; }
+</style>
