@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Portada from '../components/Portada.astro';
+---
+<Base
+  titulo="ARTERIA"
+  descripcion="ARTERIA es un laboratorio de arte electrónico-digital de Uruguay: ensayos, poesía expandida y Posdata, poesía basada en datos."
+  conP5
+>
+  <h1 class="sr-only">ARTERIA, laboratorio de arte electrónico-digital</h1>
+  <Portada
+    id="art-generativo"
+    sketch="/js/inicio-generativo.js"
+    descripcion="Obra generativa: cientos de trazos blancos finos avanzan sobre fondo negro siguiendo un campo de ruido y se desvían hacia el puntero o el dedo, tejiendo una trama que se acumula con el tiempo."
+  />
+</Base>

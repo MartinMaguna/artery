@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords" content="">
+    <meta name="description" content="">
+    <title>ARTERIA - Fungarium</title>
+    <link rel="shortcut icon" href="/asset/arteria_logo.png" type="image/x-icon">
+    <link rel="stylesheet" href="/style.css">
+
+    <script src="/script.js" defer></script>
+
+    <!-- Cargar Three.js y los loaders desde CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <a href="/index.html">
+                <h1>ARTERIA</h1>
+            </a>
+        </div>
+        <nav>
+            <button id="menu-toggle" aria-label="Abrir menú" aria-expanded="false"
+                aria-controls="menu-list">&#9776;</button>
+            <ul id="menu-list">
+                <li><a href="/pages/ensayos.html">ENSAYOS</a></li>
+                <li><a href="/pages/poesia.html">POESIA</a></li>
+                <li><a href="/pages/posdata.html">POSDATA</a></li>
+                <li><a href="/pages/about.html">PULSO</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section id="art-generativo" aria-label="Obra de arte generativa">
+            <!-- Aquí se insertará la obra generativa con three.js -->
+            <div id="sketch-container"></div>
+        </section>
+
+
+        <h1>Fungarium</h1>
+        <p>Un espacio para la creación y el intercambio de ideas sobre arte, ciencia y tecnología.</p>
+        <p>En este espacio, exploramos la intersección entre el arte y la ciencia, utilizando la tecnología como medio
+            para crear experiencias únicas e innovadoras.</p>
+
+    </main>
+
+    <footer>
+        <p>ARTERIA</p>
+        <p>Laboratorio de Arte Electrónico-Digital</p>
+    </footer>
+
+
+    <script src="/laboratorio/borradores/fungarium/posdata-fungarium.js"></script>
+</body>
+
+</html>

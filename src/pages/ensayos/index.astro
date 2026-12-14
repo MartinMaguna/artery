@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import Portada from '../../components/Portada.astro';
+import { getCollection } from 'astro:content';
+
+const ensayos = (await getCollection('ensayos', ({ data }) => data.estado === 'publicado'))
+  .sort((a, b) => a.data.orden - b.data.orden);
+---
+<Base
+  titulo="Ensayos"
+  descripcion="Ensayos de ARTERIA: pensamiento crítico e investigación sobre arte electrónico-digital, literatura electrónica y prácticas de apropiación."
+  conP5
+>
+  <Portada
+    id="sketchPortadaEnsayos"
+    sketch="/pages/sketch-portadasss-ensayos.js"
+    descripcion="La palabra ENSAYOS sobre fondo negro, con barras orgánicas en movimiento; por momentos se codifica como 3N54Y05."
+  />
+  <div class="contenedor">
+    <h1 class="titulo-seccion">ENSAYOS</h1>
+    <ul class="tarjetas">
+      {ensayos.map(({ id, data }) => (
+        <li>
+          <article class="tarjeta">
+            {data.visual && (
+              <div class="tarjeta__visual" id={data.visual.contenedor} role="img" aria-label={data.visual.descripcion}></div>
+            )}
+            <h2>{data.titulo}</h2>
+            <p>{data.resumen}</p>
+            <a class="boton" href={`/ensayos/${id}/`}>Leer<span class="sr-only">: {data.titulo}</span></a>
+          </article>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

@@ -1,0 +1,190 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+#
+# Gestor de contenidos de ARTERIA (Sveltia CMS) en https://arteria.uy/admin/
+# Los campos reflejan los esquemas de src/content.config.ts: si cambia uno, cambiar el otro.
+# Documentación: https://sveltiacms.app/docs
+
+backend:
+  name: github
+  repo: MartinMaguna/artery
+  branch: main
+  # Inicio de sesión con GitHub mediante el proveedor OAuth de Netlify (sin base_url: es el predeterminado).
+  # También queda disponible «Iniciar sesión con token».
+  site_domain: arteria.uy
+  commit_messages:
+    create: 'Contenido: crea {{collection}} «{{slug}}»'
+    update: 'Contenido: actualiza {{collection}} «{{slug}}»'
+    delete: 'Contenido: borra {{collection}} «{{slug}}»'
+    uploadMedia: 'Medios: sube {{path}}'
+    deleteMedia: 'Medios: borra {{path}}'
+
+# Flujo editorial: cada cambio es un Pull Request con su Deploy Preview.
+# Borrador → En revisión → Listo; «Publicar» lo une a main y sale en arteria.uy.
+publish_mode: editorial_workflow
+
+logo:
+  src: /asset/arteria_logo.png
+
+site_url: https://arteria.uy
+display_url: https://arteria.uy
+
+media_folder: public/asset/subidas
+public_folder: /asset/subidas
+
+collections:
+  # ------------------------------------------------------------------ ENSAYOS
+  - name: ensayos
+    label: Ensayos
+    label_singular: Ensayo
+    description: Pensamiento crítico e investigación. Cada ensayo se publica en /ensayos/<nombre>/.
+    folder: src/content/ensayos
+    create: true
+    extension: md
+    format: frontmatter
+    slug: '{{slug}}'
+    identifier_field: titulo
+    summary: '{{titulo}} — {{estado}}'
+    sortable_fields: [orden, titulo]
+    preview_path: 'ensayos/{{slug}}/'
+    fields:
+      - { name: titulo, label: Título, widget: string }
+      - name: resumen
+        label: Resumen
+        widget: text
+        hint: Se usa en la tarjeta de la sección Ensayos y como descripción para buscadores y redes. Mínimo 40 caracteres.
+        pattern: ['^[\s\S]{40,}$', 'El resumen necesita al menos 40 caracteres.']
+      - { name: fecha, label: Fecha, widget: datetime, required: false }
+      - { name: autoria, label: Autoría, widget: string, required: false }
+      - name: orden
+        label: Orden
+        widget: number
+        value_type: int
+        default: 100
+        hint: Posición en la sección (menor = primero).
+      - name: estado
+        label: Estado
+        widget: select
+        options:
+          - { label: Borrador (no se publica), value: borrador }
+          - { label: Publicado, value: publicado }
+        default: borrador
+      - name: body
+        label: Texto del ensayo
+        widget: markdown
+      - name: visual
+        label: Obra de portada (p5.js)
+        widget: object
+        required: false
+        collapsed: true
+        hint: Opcional y técnico. La obra debe estar en public/ y montarse en el contenedor indicado.
+        fields:
+          - { name: contenedor, label: Id del contenedor, widget: string }
+          - { name: sketch, label: Ruta del sketch, widget: string, required: false, hint: 'Ejemplo: /ensayos/portada_ensayo_literatura.js' }
+          - name: descripcion
+            label: Descripción de la obra
+            widget: text
+            hint: Qué muestra la obra, para quien no puede verla (lectores de pantalla). Mínimo 10 caracteres.
+      - name: linea_tiempo
+        label: Línea de tiempo
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - { name: titulo, label: Título de la sección, widget: string, default: Línea de tiempo }
+          - name: hitos
+            label: Hitos
+            label_singular: Hito
+            widget: list
+            summary: '{{fields.fecha}} | {{fields.titulo}}'
+            collapsed: true
+            fields:
+              - { name: fecha, label: Fecha o período, widget: string, hint: 'Ejemplo: 1950–1953' }
+              - { name: titulo, label: Título, widget: string }
+              - { name: subtitulo, label: Subtítulo, widget: string, required: false, hint: 'Admite *cursiva*.' }
+              - { name: texto, label: Texto, widget: text, required: false, hint: 'Admite *cursiva*, **negrita** y [enlaces](https://...).' }
+              - { name: imagen, label: Imagen, widget: image, required: false }
+              - name: alt
+                label: Texto alternativo de la imagen
+                widget: string
+                required: false
+                hint: Obligatorio si hay imagen. Describí lo que se ve, en una oración.
+      - name: categorias
+        label: Categorías
+        label_singular: Categoría
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.nombre}}'
+        hint: Si el ensayo tiene línea de tiempo y categorías, se muestran en pestañas.
+        fields:
+          - { name: nombre, label: Nombre, widget: string }
+          - { name: descripcion, label: Descripción, widget: text }
+      - name: referencias
+        label: Referencias
+        label_singular: Referencia
+        widget: list
+        required: false
+        field: { name: referencia, label: Referencia, widget: text, hint: 'Formato APA. Admite *cursiva* y enlaces.' }
+
+  # ------------------------------------------------------------------ POESÍA
+  - name: poesia
+    label: Poesía
+    label_singular: Obra
+    description: Tarjetas de la sección Poesía. Las obras interactivas en sí viven en public/poesia/.
+    folder: src/content/poesia
+    create: true
+    extension: md
+    format: frontmatter
+    slug: '{{slug}}'
+    identifier_field: titulo
+    summary: '{{titulo}} — {{estado}}'
+    sortable_fields: [orden, titulo]
+    fields:
+      - { name: titulo, label: Título, widget: string }
+      - { name: resumen, label: Resumen, widget: text, required: false }
+      - name: tipo
+        label: Tipo
+        widget: select
+        options:
+          - { label: Texto, value: texto }
+          - { label: Interactiva, value: interactiva }
+          - { label: Participativa, value: participativa }
+        default: interactiva
+      - { name: enlace, label: Enlace a la obra, widget: string, hint: 'Ejemplo: /poesia/poema-sintierra.html' }
+      - { name: imagen, label: Imagen de la tarjeta, widget: image }
+      - name: alt
+        label: Texto alternativo de la imagen
+        widget: string
+        hint: Describí la imagen en una oración (mínimo 5 caracteres).
+        pattern: ['^.{5,}$', 'El texto alternativo necesita al menos 5 caracteres.']
+      - { name: orden, label: Orden, widget: number, value_type: int, default: 100 }
+      - name: estado
+        label: Estado
+        widget: select
+        options:
+          - { label: Borrador (no se publica), value: borrador }
+          - { label: Publicado, value: publicado }
+        default: borrador
+
+  # ------------------------------------------------------------------ PÁGINAS
+  - name: paginas
+    label: Páginas
+    files:
+      - name: pulso
+        label: Pulso
+        file: src/content/paginas/pulso.md
+        preview_path: 'pulso/'
+        fields:
+          - { name: titulo, label: Título, widget: string }
+          - name: descripcion
+            label: Descripción
+            widget: text
+            hint: Para buscadores y redes. Mínimo 40 caracteres.
+            pattern: ['^[\s\S]{40,}$', 'La descripción necesita al menos 40 caracteres.']
+          - name: versos
+            label: Versos
+            label_singular: Verso
+            widget: list
+            hint: Cada vez que se pulsa, el poema elige 5 versos al azar.
+            field: { name: verso, label: Verso, widget: string }
+          - { name: verso_final, label: Verso final, widget: string, hint: Cierra siempre el poema. }

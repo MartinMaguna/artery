@@ -1,0 +1,78 @@
+# ARTERIA — contexto permanente para Claude Code
+
+El plan completo, con la auditoría y las etapas, está en `PLAN-ARTERIA.md`. Leelo antes de empezar cualquier etapa.
+
+## Identidad
+ARTERIA (arteria.uy) es un laboratorio de arte electrónico-digital de Uruguay: revista cultural independiente,
+laboratorio de humanidades digitales, periodismo de datos y creación computacional.
+
+- **Ensayos**: pensamiento crítico e investigación (literatura electrónica, arte electrónico, estética del dato, apropiación).
+- **Poesía**: creación literaria y poesía expandida, interactiva y participativa (Poéticas Transfronterizas, Acróstico, Poesía sin Tierra).
+- **Posdata**: poesía basada en datos. Una pata racional (ciencia de datos, estadística, periodismo de datos,
+  visualización, datos abiertos) y otra sensible (poesía, arte generativo, sonificación, narrativas experimentales).
+  No solo conocer la realidad a través de los datos, sino también sentirla, interrogarla y resignificarla.
+- **Pulso**: sobre el proyecto (`/pulso/`).
+- **Laboratorio** (futuro): instalaciones interactivas y experiencias participativas (envíos por QR, proyección en vivo).
+
+## Estado actual (Etapa 4 hecha)
+- Astro 7 (estático). `npm run build` genera `dist/`, que es lo que publica Netlify (`netlify.toml`, Node 24).
+- `src/`: layout único (`layouts/Base.astro`: cabecera, menú accesible, saltar al contenido, pie),
+  componente `Portada.astro` (obra p5 a pantalla completa con botón de pausa), estilos mobile first
+  en `styles/base.css` (tokens en `:root`), y las páginas `/`, `/ensayos/`, `/poesia/`, `/posdata/`, `/pulso/`.
+- `src/content/` (esquemas en `src/content.config.ts`; el build falla si falta un campo obligatorio):
+  - `ensayos/*.md`: un ensayo por archivo. Cuerpo = texto; frontmatter = título, resumen, orden, estado
+    (`borrador` no se publica), `visual` (obra p5 de portada), `linea_tiempo.hitos`, `categorias`, `referencias`.
+    Página: `src/pages/ensayos/[slug].astro` → `/ensayos/<archivo>/`. Con línea de tiempo y categorías, pestañas ARIA.
+  - `poesia/*.md`: tarjeta de cada obra (las obras interactivas siguen en `public/poesia/`).
+  - `paginas/pulso.md`: versos del poema de Pulso.
+  - Los campos cortos aceptan Markdown en línea (`src/lib/markdown.ts`).
+  - Campos opcionales vacíos (`""` o `null`, como los guarda el CMS) se tratan como ausentes.
+- Gestor: Sveltia CMS en `public/admin/` (`config.yml` refleja `content.config.ts`: **si cambia un campo, cambiar ambos**).
+  Backend GitHub sobre `main`, login con GitHub vía OAuth de Netlify, `publish_mode: editorial_workflow`
+  (cada edición es un PR `cms/...` con Deploy Preview). Imágenes nuevas en `public/asset/subidas/`.
+  Guía de uso y configuración: `docs/gestor-de-contenidos.md`.
+- `public/`: todo lo anterior a Astro, publicado tal cual y con sus URL de siempre: obras (`ensayos/`, `poesia/`),
+  medios (`asset/`), sketches de portada (`pages/*.js`), borradores (`laboratorio/borradores/`) y los
+  `style.css`/`script.js` que usan las obras viejas. No editar el HTML viejo salvo para arreglos puntuales.
+- `public/js/obras.js`: se carga tras p5.js; registra las instancias de p5 para pausarlas (botones `[data-pausa]`)
+  y las detiene a los 3 s con `prefers-reduced-motion`. Las páginas que usan p5 llevan `<Base conP5>`.
+- Las URL viejas (`/pages/*.html`, borradores movidos) redirigen con 301 desde `netlify.toml`.
+- Medios que no usaba ninguna página: copiados fuera del repo en `Downloads/arteria-medios-archivo/`
+  (máquina de Martín) y quitados del repo. Inventario en `docs/etapa-1-limpieza.md`.
+- Firestore solo en `public/poesia/acrostico/` (colección `versosUPM`, proyecto `arteria-62901`).
+  `firestore.rules` refleja las reglas EN PRODUCCIÓN (nivel 1 desde el 14/12/2026: lectura pública,
+  creación validada, sin modificar ni borrar).
+  Diagnóstico y propuesta en `docs/firestore-reglas-propuesta.md`. Las reglas las aplica Martín desde la consola;
+  cuando cambien, actualizar `firestore.rules` para que siga reflejando producción.
+
+## Hacia dónde va
+- Firestore solo para la participación del público, con configuración única en `src/lib/firebase.ts` y reglas en `firestore.rules`.
+- Medios pesados (video, audio, 3D) en Cloudinary, fuera del repositorio.
+- Python/Pandas solo en `datos/`, fuera del sitio; el sitio consume los CSV/JSON resultantes.
+- Librerías de obras (p5.js, Hydra, Three.js, RiTa, D3, Tone.js) cargadas solo en la página que las usa, con versión fija.
+
+## Ramas y deploy
+- `main` = producción (arteria.uy). Nunca se commitea directo.
+- `develop` = integración y pruebas (branch deploy de Netlify).
+- `feat/<nombre>` = cada cambio de código; PR hacia `develop` → revisar el Deploy Preview → PR de `develop` a `main`.
+- `cms/...` = ramas que crea el gestor para cada edición de contenido; sus PR van directo a `main`.
+  Si `develop` está atrasada, traer `main` a `develop` antes de seguir con código.
+- Commits en español.
+
+## Reglas
+- Mobile first: CSS con `min-width` desde 320 px, áreas táctiles de al menos 44 px, canvas con `dvh` y pausa fuera de pantalla.
+- WCAG 2.2 AA: un `h1` por página, landmarks, «Saltar al contenido», foco visible, contraste ≥ 4,5:1,
+  `alt` obligatorio, transcripción para audio y subtítulos para video.
+- Toda obra interactiva tiene título, descripción textual, botón de pausa, respeto a `prefers-reduced-motion`
+  y manejo con teclado y tacto. Ningún contenido existe solo dentro de un canvas.
+- Contenido editorial en Markdown en `src/content/`; nunca texto editorial dentro de código.
+- Participación del público: solo crear documentos validados, leer solo lo aprobado, moderación por defecto.
+- No romper URL publicadas: toda ruta movida lleva su redirección 301 en `netlify.toml`.
+- Antes de borrar o renombrar archivos, mostrar la lista exacta y pedir confirmación.
+- Nunca tocar datos ni reglas de Firestore en producción: proponer el cambio y lo aplica Martín.
+- Ningún secreto en el repo (`.env` está ignorado).
+
+## Comandos
+- `npm run dev`     → servidor de desarrollo (http://localhost:4321)
+- `npm run build`   → build de producción en `dist/`
+- `npm run preview` → sirve `dist/` en local (las redirecciones de Netlify no aplican en local)

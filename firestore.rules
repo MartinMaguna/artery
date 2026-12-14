@@ -1,0 +1,33 @@
+// Reglas de Firestore EN PRODUCCIÓN (proyecto arteria-62901).
+// Nivel 1 aplicado por Martín desde la consola el 14/12/2026 y verificado:
+//   - borrar devuelve 403; leer y crear versos desde la obra funciona.
+// Este archivo refleja lo aplicado: si se cambian las reglas en la consola, actualizarlo.
+// Próximo paso (Etapa 6): moderación. Ver docs/firestore-reglas-propuesta.md
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function textoValido(t, patron) {
+      return t is string && t.size() > 0 && t.size() <= 120 && t.matches(patron);
+    }
+
+    function versoValido(d) {
+      return d.keys().hasOnly(['versoCompleto', 'palabras', 'timestamp'])
+        && d.keys().hasAll(['versoCompleto', 'palabras', 'timestamp'])
+        && d.palabras is map
+        && d.palabras.keys().hasOnly(['U', 'P', 'M'])
+        && d.palabras.keys().hasAll(['U', 'P', 'M'])
+        && textoValido(d.palabras.U, '[UÚ].*')
+        && textoValido(d.palabras.P, 'P.*')
+        && textoValido(d.palabras.M, 'M.*')
+        && d.versoCompleto == d.palabras.U + ' ' + d.palabras.P + ' ' + d.palabras.M
+        && d.timestamp == request.time;
+    }
+
+    match /versosUPM/{docId} {
+      allow read: if true;
+      allow create: if versoValido(request.resource.data);
+      allow update, delete: if false;
+    }
+  }
+}
