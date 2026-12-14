@@ -14,7 +14,7 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - **Pulso**: sobre el proyecto (`/pulso/`).
 - **Laboratorio** (futuro): instalaciones interactivas y experiencias participativas (envíos por QR, proyección en vivo).
 
-## Estado actual (Etapa 6 en curso: moderación del Acróstico)
+## Estado actual (Etapa 6 hecha)
 - Astro 7 (estático). `npm run build` genera `dist/`, que es lo que publica Netlify (`netlify.toml`, Node 24).
 - `src/`: layout único (`layouts/Base.astro`: cabecera, menú accesible, saltar al contenido, pie),
   componente `Portada.astro` (obra p5 a pantalla completa con botón de pausa), estilos mobile first
@@ -48,11 +48,10 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - Medios que no usaba ninguna página: copiados fuera del repo en `Downloads/arteria-medios-archivo/`
   (máquina de Martín) y quitados del repo. Inventario en `docs/etapa-1-limpieza.md`.
 - Firestore solo en Acróstico (colección `versosUPM`, proyecto `arteria-62901`), con configuración única en
-  `src/lib/firebase.ts` (paquete npm `firebase`, sin CDN). Reglas por aplicar de la Etapa 6 en `reglas/`.
-  `firestore.rules` refleja las reglas EN PRODUCCIÓN (nivel 1 desde el 14/12/2026: lectura pública,
-  creación validada, sin modificar ni borrar).
-  Diagnóstico y propuesta en `docs/firestore-reglas-propuesta.md`. Las reglas las aplica Martín desde la consola;
-  cuando cambien, actualizar `firestore.rules` para que siga reflejando producción.
+  `src/lib/firebase.ts` (paquete npm `firebase`, sin CDN).
+  `firestore.rules` refleja las reglas EN PRODUCCIÓN (Etapa 6 final desde el 14/12/2026: el público lee solo
+  `aprobado` y crea solo `pendiente`; la cuenta moderadora, por UID, lee todo y solo cambia `estado`; nadie borra).
+  Historia en `docs/firestore-reglas-propuesta.md` y `docs/etapa-6-moderacion.md`; `reglas/` guarda la transición.
 
 ## Hacia dónde va
 - Firestore solo para la participación del público, con configuración única en `src/lib/firebase.ts` y reglas en `firestore.rules`.

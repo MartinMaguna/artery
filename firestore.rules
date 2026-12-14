@@ -1,7 +1,9 @@
 // Reglas de Firestore EN PRODUCCIÓN (proyecto arteria-62901).
-// Etapa 6, paso A (transición), publicadas el 14/12/2026 con la herramienta de Firebase, con el OK de Martín.
-// Este archivo refleja lo aplicado: si se cambian las reglas, actualizarlo.
-// Paso siguiente: reglas/firestore-etapa6-final.rules (ver docs/etapa-6-moderacion.md).
+// Etapa 6, paso C (final), publicadas el 14/12/2026 con la herramienta de Firebase, con el OK de Martín.
+// - El público solo lee versos aprobados y solo crea versos pendientes.
+// - La cuenta moderadora lee todo y solo cambia el campo "estado". Nadie edita el texto ni borra.
+// Este archivo refleja lo aplicado: si se cambian las reglas, actualizarlo y publicarlo con
+//   npx firebase-tools deploy --only firestore:rules --project arteria-62901
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -26,13 +28,6 @@ service cloud.firestore {
         && d.timestamp == request.time;
     }
 
-    // Forma que envía el sitio viejo (sin moderación)
-    function versoAnterior(d) {
-      return d.keys().hasOnly(['versoCompleto', 'palabras', 'timestamp'])
-        && d.keys().hasAll(['versoCompleto', 'palabras', 'timestamp'])
-        && palabrasValidas(d);
-    }
-
     // Forma que envía el sitio nuevo: siempre entra como pendiente
     function versoPendiente(d) {
       return d.keys().hasOnly(['versoCompleto', 'palabras', 'timestamp', 'estado'])
@@ -47,8 +42,8 @@ service cloud.firestore {
     }
 
     match /versosUPM/{docId} {
-      allow read: if true;
-      allow create: if versoAnterior(request.resource.data) || versoPendiente(request.resource.data);
+      allow read: if resource.data.estado == 'aprobado' || esModerador();
+      allow create: if versoPendiente(request.resource.data);
       allow update: if esModerador() && soloCambiaEstado();
       allow delete: if false;
     }
