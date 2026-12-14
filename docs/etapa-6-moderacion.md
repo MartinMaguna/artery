@@ -22,10 +22,10 @@ Las reglas cambian en dos pasos para que arteria.uy nunca quede sin versos.
 | 1 | Martín | Activar el acceso con Google en Firebase y autorizar los dominios (abajo). |
 | 2 | Martín | Entrar al panel en la vista previa del PR y pasarle a Claude el **UID** que muestra. |
 | 3 | Claude | Poner ese UID en `reglas/firestore-etapa6-*.rules`. |
-| 4 | Martín | Aplicar `reglas/firestore-etapa6-transicion.rules` en la consola. arteria.uy sigue igual. |
+| 4 | Claude | ✅ 14/12/2026: reglas de transición publicadas con la herramienta de Firebase (lectura 200, borrado 403). |
 | 5 | Martín | En el panel de la vista previa: **Aprobar los versos anteriores**. Probar enviar, aprobar y rechazar. |
 | 6 | Claude + Martín | Unir a `develop` y a `main` (con tu confirmación). |
-| 7 | Martín | Aplicar `reglas/firestore-etapa6-final.rules`. Claude copia ese texto a `firestore.rules`. |
+| 7 | Claude | Publicar `reglas/firestore-etapa6-final.rules` (con el OK de Martín) y copiarlo a `firestore.rules`. |
 
 Si algo falla en el paso 4 o 7, se vuelve a pegar el texto de `firestore.rules` (lo que está en producción) y se publica.
 

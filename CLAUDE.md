@@ -78,7 +78,9 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - Participación del público: solo crear documentos validados, leer solo lo aprobado, moderación por defecto.
 - No romper URL publicadas: toda ruta movida lleva su redirección 301 en `netlify.toml`.
 - Antes de borrar o renombrar archivos, mostrar la lista exacta y pedir confirmación.
-- Nunca tocar datos ni reglas de Firestore en producción: proponer el cambio y lo aplica Martín.
+- Datos de Firestore en producción: nunca los toca Claude (aprobar o rechazar versos es desde el panel).
+- Reglas de Firestore: Claude las publica con la herramienta de Firebase (`npx firebase-tools deploy --only firestore:rules --project arteria-62901`)
+  solo con el OK explícito de Martín para cada cambio, y `firestore.rules` queda igual a lo publicado.
 - Ningún secreto en el repo (`.env` está ignorado).
 
 ## Comandos
