@@ -24,6 +24,17 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
+# Panel de moderación y proyección del Acróstico: no se indexan.
+[[headers]]
+  for = "/poesia/acrostico/moderar/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/poesia/acrostico/proyeccion/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
 # ---------------------------------------------------------------------------
 # Rutas movidas o eliminadas (301 hacia su nuevo lugar), con y sin ".html".
 # Etapa 2: las secciones pasan de /pages/*.html a URL limpias.

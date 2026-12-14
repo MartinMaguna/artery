@@ -1,0 +1,187 @@
+---
+// Vista para proyectar el Acróstico en una sala: versos aprobados en tiempo real y un QR para sumar el propio.
+import QRCode from 'qrcode';
+import '../../../styles/base.css';
+import '@fontsource/crimson-pro/400.css';
+import '@fontsource/crimson-pro/400-italic.css';
+import '@fontsource/crimson-pro/600.css';
+
+const destino = new URL('/poesia/acrostico/#sumar', Astro.site).href;
+const qr = await QRCode.toString(destino, { type: 'svg', margin: 1, color: { dark: '#111111', light: '#fdfcf7' } });
+const destinoVisible = destino.replace(/^https?:\/\//, '').replace(/#.*$/, '');
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Acróstico · Proyección · ARTERIA</title>
+    <meta name="description" content="Proyección en vivo del Acróstico: los versos del público aparecen a medida que se aprueban." />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/asset/arteria_logo.png" type="image/png" />
+  </head>
+  <body class="proyeccion">
+    <main class="proyeccion__escena">
+      <h1 class="proyeccion__titulo">Acróstico <span>Un Poema en Movimiento</span></h1>
+
+      <section class="proyeccion__versos" aria-label="Últimos versos">
+        <p class="proyeccion__nuevo" id="verso-nuevo" aria-live="polite">Esperando versos…</p>
+        <ol class="proyeccion__anteriores" id="versos-anteriores" reversed></ol>
+      </section>
+
+      <aside class="proyeccion__participar">
+        <div class="proyeccion__qr" role="img" aria-label={`Código QR que lleva a ${destinoVisible}`} set:html={qr} />
+        <p>Sumá tu verso con <strong>U</strong>, <strong>P</strong> y <strong>M</strong></p>
+        <p class="proyeccion__url">{destinoVisible}</p>
+        <p class="proyeccion__cuenta"><span id="cuenta">0</span> versos</p>
+      </aside>
+
+      <p class="proyeccion__final">Uruguay Puede Movilizarse</p>
+    </main>
+
+    <nav class="proyeccion__controles" aria-label="Controles de la proyección">
+      <button type="button" id="pantalla-completa">Pantalla completa</button>
+      <a href="/poesia/acrostico/">Volver al poema</a>
+    </nav>
+
+    <script>
+      import { escucharAprobados } from '../../../lib/acrostico';
+
+      const nuevo = document.getElementById('verso-nuevo')!;
+      const anteriores = document.getElementById('versos-anteriores')!;
+      const cuenta = document.getElementById('cuenta')!;
+      const VISIBLES = 6;
+      let ultimoId = '';
+
+      escucharAprobados((lista) => {
+        cuenta.textContent = String(lista.length);
+        if (!lista.length) return;
+        const ultimo = lista[lista.length - 1];
+        if (ultimo.id !== ultimoId) {
+          nuevo.textContent = ultimo.versoCompleto;
+          // Reinicia la animación de entrada (se omite con movimiento reducido, ver CSS)
+          nuevo.classList.remove('entra');
+          void nuevo.offsetWidth;
+          nuevo.classList.add('entra');
+          ultimoId = ultimo.id;
+        }
+        const previos = lista.slice(-VISIBLES - 1, -1).reverse();
+        anteriores.replaceChildren(
+          ...previos.map((v) => {
+            const li = document.createElement('li');
+            li.textContent = v.versoCompleto;
+            return li;
+          }),
+        );
+      });
+
+      const boton = document.getElementById('pantalla-completa') as HTMLButtonElement;
+      if (!document.fullscreenEnabled) boton.hidden = true;
+      boton.addEventListener('click', () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen();
+      });
+      document.addEventListener('fullscreenchange', () => {
+        boton.textContent = document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa';
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .proyeccion {
+    margin: 0;
+    min-height: 100dvh;
+    background: #fdfcf7;
+    color: #1d1d1d;
+    font-family: 'Crimson Pro', Georgia, serif;
+  }
+  .proyeccion__escena {
+    min-height: 100dvh;
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1rem, 4vw, 3rem);
+    grid-template-areas: 'titulo' 'versos' 'participar' 'final';
+  }
+  @media (min-width: 60rem) {
+    .proyeccion__escena {
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas: 'titulo participar' 'versos participar' 'final final';
+      column-gap: 4vw;
+    }
+  }
+  .proyeccion__titulo {
+    grid-area: titulo;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: clamp(1.75rem, 4vw, 3.5rem);
+    line-height: 1.1;
+  }
+  .proyeccion__titulo span { display: block; font-family: 'Crimson Pro', Georgia, serif; font-style: italic; font-size: 0.5em; color: #6b604a; }
+  .proyeccion__versos { grid-area: versos; align-self: center; }
+  .proyeccion__nuevo {
+    font-size: clamp(2rem, 6vw, 5.5rem);
+    font-weight: 600;
+    line-height: 1.1;
+    color: #7a5a35;
+  }
+  .proyeccion__nuevo.entra { animation: entra 1.2s ease-out; }
+  @keyframes entra {
+    from { opacity: 0; transform: translateY(0.5em); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .proyeccion__nuevo.entra { animation: none; }
+  }
+  .proyeccion__anteriores {
+    list-style: none;
+    padding: 0;
+    margin-top: 1.5rem;
+    font-size: clamp(1.25rem, 2.6vw, 2.25rem);
+    line-height: 1.35;
+    color: #3d3d3d;
+  }
+  .proyeccion__anteriores li:nth-child(n + 3) { color: #5a5a5a; }
+  .proyeccion__participar {
+    grid-area: participar;
+    align-self: center;
+    justify-self: center;
+    text-align: center;
+    font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+  }
+  .proyeccion__qr { width: min(60vw, 18rem); margin: 0 auto 1rem; }
+  .proyeccion__qr :global(svg) { display: block; width: 100%; height: auto; }
+  .proyeccion__url { font-family: var(--fuente-titulo); font-size: 0.85em; color: #4a4a4a; margin-top: 0.25rem; }
+  .proyeccion__cuenta { margin-top: 0.75rem; color: #4a4a4a; }
+  .proyeccion__final {
+    grid-area: final;
+    font-family: var(--fuente-titulo);
+    font-size: clamp(1.25rem, 3vw, 2.5rem);
+    text-align: center;
+    color: #6b604a;
+  }
+  .proyeccion__controles {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .proyeccion__controles button,
+  .proyeccion__controles a {
+    min-height: var(--tactil);
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 1rem;
+    border: 1px solid #b9b4a6;
+    border-radius: var(--radio);
+    background: #fdfcf7;
+    color: #4a4a4a;
+    font-size: 0.9rem;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+</style>

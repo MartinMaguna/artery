@@ -56,7 +56,7 @@ import '@fontsource/crimson-pro/600.css';
                   <input type="text" id="lineM" name="lineM" required maxlength="120" autocomplete="off" aria-describedby="ayuda-versos" />
                 </div>
               </div>
-              <p id="ayuda-versos" class="libro__ayuda">Cada palabra empieza con mayúscula: U (o Ú), P y M. Máximo 120 caracteres.</p>
+              <p id="ayuda-versos" class="libro__ayuda">Cada palabra empieza con mayúscula: U (o Ú), P y M. Máximo 120 caracteres. Los versos se leen antes de sumarse al poema.</p>
               <button type="submit">Enviar verso</button>
             </form>
             <div id="mensaje" role="status"></div>
@@ -76,7 +76,9 @@ import '@fontsource/crimson-pro/600.css';
     <p class="acrostico__volver"><a class="boton" href="/poesia/">Volver a Poesía</a></p>
   </article>
 
-  <script is:inline type="module" src="/poesia/acrostico/poema-acrostico.js"></script>
+  <script>
+    import '../../scripts/acrostico-libro.ts';
+  </script>
 </Base>
 
 <style>
@@ -168,6 +170,7 @@ import '@fontsource/crimson-pro/600.css';
     cursor: pointer;
   }
   form button[type='submit']:hover { background: #5f4528; }
+  form button[type='submit']:disabled { opacity: 0.6; cursor: wait; }
   #mensaje { min-height: 1.5em; margin-top: 1rem; font-weight: 600; color: #7a5a35; }
   #mensaje:global(.error) { color: #a1261f; }
 
