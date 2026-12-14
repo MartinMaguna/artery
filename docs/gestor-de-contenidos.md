@@ -57,9 +57,12 @@ Si el build falla (por ejemplo, una imagen sin texto alternativo), el Deploy Pre
 |---|---|---|
 | **Ensayos** | Texto del ensayo, resumen, orden, estado, línea de tiempo (hitos con imagen opcional), categorías, referencias | `/ensayos/` y `/ensayos/<nombre>/` |
 | **Poesía** | Tarjeta de cada obra: título, imagen, texto alternativo, enlace, orden, estado | `/poesia/` |
+| **Obras interactivas** | Ficha, descripción, texto del poema (transcripción y traducción) y medios de Poéticas Transfronterizas y de los tres poemas de Poesía sin Tierra | `/poesia/<obra>/` |
 | **Páginas → Pulso** | Versos del poema y verso final | `/pulso/` |
 
-Las **obras interactivas** (p5.js, Hydra, Three.js, Firestore) no se editan desde el gestor: son código y se trabajan con Claude Code.
+El **código** de las obras (p5.js, Hydra, Firestore) no se edita desde el gestor: se trabaja con Claude Code. Desde el gestor se editan sus textos y medios.
+
+**Transcripciones pendientes:** los tres poemas de Poesía sin Tierra muestran «Transcripción en preparación» hasta que se cargue su texto en **Obras interactivas → Texto del poema** (y la traducción, si se quiere).
 
 ### Reglas que el sitio controla
 

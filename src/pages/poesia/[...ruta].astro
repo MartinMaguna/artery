@@ -1,0 +1,266 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const obras = (await getCollection('obras', ({ data }) => data.estado === 'publicado')).sort(
+    (a, b) => a.data.orden - b.data.orden,
+  );
+  return obras.map((obra) => {
+    const serie = obra.data.serie ? obras.filter((o) => o.data.serie === obra.data.serie) : [];
+    const i = serie.findIndex((o) => o.id === obra.id);
+    return {
+      params: { ruta: obra.id },
+      props: { obra, anterior: i > 0 ? serie[i - 1] : undefined, siguiente: i >= 0 ? serie[i + 1] : undefined, posicion: i + 1, total: serie.length },
+    };
+  });
+}
+
+const { obra, anterior, siguiente, posicion, total } = Astro.props;
+const { data } = obra;
+const motores = {
+  'video-intervenido': { libs: ['https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js'], script: '/js/obras/video-intervenido.js' },
+  'hydra-imagen': { libs: ['https://cdn.jsdelivr.net/npm/hydra-synth@1.4.0/dist/hydra-synth.js'], script: '/js/obras/hydra-imagen.js' },
+};
+const motor = motores[data.motor];
+const config = {
+  audio: data.audio,
+  audio_en_bucle: data.audio_en_bucle,
+  videos: data.videos,
+  modo_video: data.modo_video,
+  intervalo_segundos: data.intervalo_segundos,
+  imagen: data.imagen,
+};
+const url = (id: string) => `/poesia/${id}/`;
+---
+<Base titulo={data.titulo} descripcion={data.resumen}>
+  <article class="obra">
+    <header class="obra__cabecera">
+      <p class="obra__seccion">
+        <a href="/poesia/">Poesía</a>{data.serie && <> · {data.serie}{total > 1 && <> · {posicion} de {total}</>}</>}
+      </p>
+      <h1>{data.titulo}</h1>
+      <p class="obra__resumen">{data.resumen}</p>
+    </header>
+
+    <section class="obra__escenario" aria-label="Obra">
+      <div class="obra__lienzo" id="obra-lienzo" role="img" aria-label={data.descripcion}></div>
+      <div class="obra__inicio" data-inicio>
+        <button type="button" class="obra__boton obra__boton--grande" data-accion="iniciar">
+          <span aria-hidden="true">▶</span> Iniciar obra
+        </button>
+        <p class="obra__aviso">{data.audio ? 'Con sonido: la obra incluye la lectura del poema.' : 'Obra visual sin sonido.'}</p>
+      </div>
+    </section>
+
+    <div class="obra__controles" role="group" aria-label="Controles de la obra" hidden data-controles>
+      <button type="button" class="obra__boton" data-accion="pausa">Pausar</button>
+      {data.audio && <button type="button" class="obra__boton" data-accion="sonido" aria-pressed="false">Silenciar</button>}
+      <p class="obra__estado" aria-live="polite" data-estado></p>
+    </div>
+
+    <div class="obra__textos">
+      <section aria-labelledby="titulo-descripcion">
+        <h2 id="titulo-descripcion">Qué se ve y se escucha</h2>
+        <p>{data.descripcion}</p>
+      </section>
+
+      <section aria-labelledby="titulo-texto">
+        <h2 id="titulo-texto">Texto del poema</h2>
+        {data.transcripcion ? (
+          <p class="obra__poema" lang={data.idioma}>{data.transcripcion}</p>
+        ) : (
+          <p class="obra__pendiente">Transcripción en preparación.</p>
+        )}
+        {data.traduccion && (
+          <>
+            <h3>Traducción al español</h3>
+            <p class="obra__poema" lang="es">{data.traduccion}</p>
+          </>
+        )}
+      </section>
+
+      {data.ficha.length > 0 && (
+        <section aria-labelledby="titulo-ficha">
+          <h2 id="titulo-ficha">Ficha</h2>
+          <dl class="obra__ficha">
+            {data.ficha.map((f) => (
+              <div><dt>{f.etiqueta}</dt><dd>{f.valor}</dd></div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      <nav class="obra__navegacion" aria-label={data.serie ? `Poemas de ${data.serie}` : 'Navegación'}>
+        {anterior && <a class="boton" href={url(anterior.id)}><span aria-hidden="true">←</span> Anterior: {anterior.data.titulo}</a>}
+        {siguiente && <a class="boton" href={url(siguiente.id)}>Siguiente: {siguiente.data.titulo} <span aria-hidden="true">→</span></a>}
+        <a class="boton boton--claro" href="/poesia/">Volver a Poesía</a>
+      </nav>
+    </div>
+  </article>
+
+  <script is:inline type="application/json" id="obra-config" set:html={JSON.stringify(config)}></script>
+  {motor.libs.map((src) => <script is:inline src={src}></script>)}
+  <script is:inline src={motor.script}></script>
+</Base>
+
+<script>
+  // Controles comunes de las obras: iniciar, pausar/reanudar, silenciar, y movimiento reducido.
+  type Obra = {
+    iniciar(): void; pausar(): void; reanudar(): void;
+    silenciar(v: boolean): void; pausarVisual(v: boolean): void;
+  };
+  const obra = () => (window as unknown as { ArteriaObra?: Obra }).ArteriaObra;
+  const inicio = document.querySelector<HTMLElement>('[data-inicio]')!;
+  const controles = document.querySelector<HTMLElement>('[data-controles]')!;
+  const estado = document.querySelector<HTMLElement>('[data-estado]')!;
+  const botonPausa = document.querySelector<HTMLButtonElement>('[data-accion="pausa"]')!;
+  const botonSonido = document.querySelector<HTMLButtonElement>('[data-accion="sonido"]');
+  const movimientoReducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pausada = false;
+
+  document.querySelector('[data-accion="iniciar"]')?.addEventListener('click', () => {
+    obra()?.iniciar();
+    inicio.hidden = true;
+    controles.hidden = false;
+    botonPausa.focus();
+    if (movimientoReducido) {
+      setTimeout(() => {
+        if (pausada) return;
+        obra()?.pausarVisual(true);
+        estado.textContent = 'La animación se detuvo por tu preferencia de movimiento reducido; el sonido sigue.';
+      }, 3000);
+    }
+  });
+
+  botonPausa.addEventListener('click', () => {
+    pausada = !pausada;
+    if (pausada) obra()?.pausar(); else obra()?.reanudar();
+    botonPausa.textContent = pausada ? 'Reanudar' : 'Pausar';
+    estado.textContent = pausada ? 'Obra en pausa.' : '';
+  });
+
+  botonSonido?.addEventListener('click', () => {
+    const silenciado = botonSonido.getAttribute('aria-pressed') !== 'true';
+    obra()?.silenciar(silenciado);
+    botonSonido.setAttribute('aria-pressed', String(silenciado));
+  });
+
+  // Al salir de la pestaña, la obra se pausa sola (audio incluido).
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !pausada && controles.hidden === false) botonPausa.click();
+  });
+</script>
+
+<style>
+  .obra__cabecera {
+    max-width: var(--ancho-max);
+    margin-inline: auto;
+    padding: var(--espacio) var(--espacio) 1rem;
+  }
+  .obra__seccion { font-size: 0.875rem; letter-spacing: 0.06em; color: var(--texto-suave); }
+  .obra__seccion a { color: var(--texto-suave); }
+  .obra h1 {
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: clamp(2rem, 7vw, 3rem);
+    line-height: 1.15;
+    color: var(--tinta);
+    margin-top: 0.25rem;
+  }
+  .obra__resumen { max-width: 44rem; margin-top: 0.5rem; color: var(--texto-suave); }
+
+  .obra__escenario {
+    position: relative;
+    background: var(--negro);
+    aspect-ratio: 4 / 5;
+    max-height: calc(100dvh - var(--alto-cabecera));
+    width: 100%;
+    overflow: hidden;
+  }
+  @media (min-width: 40rem) { .obra__escenario { aspect-ratio: 16 / 9; } }
+  .obra__lienzo { position: absolute; inset: 0; }
+  .obra__inicio {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    text-align: center;
+    color: var(--blanco);
+  }
+  .obra__inicio[hidden] { display: none; }
+  .obra__aviso { font-size: 0.9375rem; color: #ddd; }
+
+  .obra__boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--tactil);
+    padding: 0.5rem 1.25rem;
+    border: 2px solid var(--negro);
+    border-radius: 999px;
+    background: var(--tarjeta);
+    color: var(--negro);
+    font: inherit;
+    cursor: pointer;
+  }
+  .obra__boton[aria-pressed='true'] { background: var(--negro); color: var(--blanco); }
+  .obra__boton--grande {
+    border-color: var(--blanco);
+    background: var(--negro);
+    color: var(--blanco);
+    font-size: 1.25rem;
+    padding: 0.75rem 1.75rem;
+  }
+  .obra__boton--grande:hover { background: #222; }
+
+  .obra__controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: var(--ancho-max);
+    margin-inline: auto;
+    padding: 1rem var(--espacio);
+  }
+  .obra__controles[hidden] { display: none; }
+  .obra__estado { color: var(--texto-suave); font-size: 0.9375rem; }
+
+  .obra__textos {
+    max-width: 44rem;
+    margin-inline: auto;
+    padding: var(--espacio);
+  }
+  .obra__textos h2 {
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: 1.6rem;
+    color: var(--tinta);
+    margin-block: 2rem 0.75rem;
+  }
+  .obra__textos h3 { margin-block: 1.5rem 0.5rem; color: var(--tinta); }
+  .obra__poema {
+    white-space: pre-line;
+    font-family: 'Courier New', ui-monospace, monospace;
+    line-height: 1.6;
+    padding: 1.25rem;
+    background: var(--tarjeta);
+    border-left: 4px solid var(--negro);
+  }
+  .obra__pendiente { font-style: italic; color: var(--texto-suave); }
+  .obra__ficha { display: grid; gap: 0.5rem; }
+  .obra__ficha div { display: grid; grid-template-columns: minmax(7rem, 30%) 1fr; gap: 1rem; }
+  .obra__ficha dt { font-weight: 700; color: var(--tinta); }
+  .obra__navegacion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.5rem;
+  }
+  .obra__navegacion .boton { margin-top: 0; }
+  .boton--claro { background: var(--tarjeta) !important; color: var(--negro) !important; border: 2px solid var(--negro); }
+</style>

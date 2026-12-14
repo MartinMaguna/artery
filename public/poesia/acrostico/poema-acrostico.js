@@ -39,7 +39,9 @@ onSnapshot(q, (snapshot) => {
     }
   });
   generarPaginasPoema();
-  mostrarPagina(0);
+  // Mantiene la página en la que estaba la persona (antes volvía siempre a la portada)
+  const total = 1 + paginasGeneradas.length + 2;
+  mostrarPagina(Math.min(currentPage, total - 1));
 });
 
 // ➕ Enviar nuevos versos como un solo documento
@@ -51,9 +53,21 @@ acrosticForm.addEventListener('submit', async (e) => {
   const lineM = document.getElementById('lineM').value.trim();
 
   // Permitir solo U o Ú mayúscula
-  if (!/^([UÚ])/.test(lineU)) return mostrarMensaje('El primer verso debe comenzar con U', 'error');
-  if (!lineP.startsWith('P')) return mostrarMensaje('El segundo verso debe comenzar con P', 'error');
-  if (!lineM.startsWith('M')) return mostrarMensaje('El tercer verso debe comenzar con M', 'error');
+  // Las mismas reglas que valida Firestore (firestore.rules)
+  const campos = [
+    ['lineU', lineU, /^[UÚ]/, 'La palabra con U tiene que empezar con U mayúscula (o Ú).'],
+    ['lineP', lineP, /^P/, 'La palabra con P tiene que empezar con P mayúscula.'],
+    ['lineM', lineM, /^M/, 'La palabra con M tiene que empezar con M mayúscula.'],
+  ];
+  for (const [id, valor, patron, error] of campos) {
+    const input = document.getElementById(id);
+    const valido = patron.test(valor) && valor.length <= 120;
+    input.setAttribute('aria-invalid', String(!valido));
+    if (!valido) {
+      input.focus();
+      return mostrarMensaje(error, 'error');
+    }
+  }
 
   const versoCompleto = `${lineU} ${lineP} ${lineM}`;
 
@@ -65,7 +79,7 @@ acrosticForm.addEventListener('submit', async (e) => {
     });
 
     acrosticForm.reset();
-    mostrarMensaje('¡Versos enviados correctamente!', 'success');
+    mostrarMensaje('¡Gracias! Tu verso ya es parte del poema.', 'success');
   } catch (error) {
     console.error(error);
     mostrarMensaje('Error al guardar los versos. Inténtalo de nuevo.', 'error');
@@ -75,10 +89,7 @@ acrosticForm.addEventListener('submit', async (e) => {
 function mostrarMensaje(texto, tipo) {
   mensajeElement.textContent = texto;
   mensajeElement.className = tipo;
-  setTimeout(() => {
-    mensajeElement.textContent = '';
-    mensajeElement.className = '';
-  }, 4000);
+  // El mensaje queda visible hasta el próximo envío (antes desaparecía a los 4 segundos)
 }
 
 // 🧱 Generar páginas dinámicamente
@@ -91,7 +102,6 @@ function generarPaginasPoema() {
     const page = document.createElement('div');
     page.className = 'page poema';
     page.setAttribute('aria-hidden', 'true');
-    page.setAttribute('tabindex', '-1');
     const pageContent = document.createElement('div');
     pageContent.className = 'page-content';
 
@@ -126,11 +136,11 @@ function mostrarPagina(idx) {
     if (i === idx) {
       page.classList.add('active');
       page.setAttribute('aria-hidden', 'false');
-      page.setAttribute('tabindex', '0');
+      page.inert = false;
     } else {
       page.classList.remove('active');
       page.setAttribute('aria-hidden', 'true');
-      page.setAttribute('tabindex', '-1');
+      page.inert = true;
     }
   });
 
@@ -148,4 +158,11 @@ prevBtn.addEventListener('click', () => {
 nextBtn.addEventListener('click', () => {
   const total = 1 + paginasGeneradas.length + 2;
   if (currentPage < total - 1) mostrarPagina(currentPage + 1);
+});
+
+// ⌨️ Flechas del teclado cuando el libro tiene el foco (no mientras se escribe en el formulario)
+pagesContainer.addEventListener('keydown', (e) => {
+  if (e.target instanceof HTMLInputElement) return;
+  if (e.key === 'ArrowRight') { nextBtn.click(); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft') { prevBtn.click(); e.preventDefault(); }
 });

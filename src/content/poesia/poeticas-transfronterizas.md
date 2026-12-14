@@ -1,7 +1,7 @@
 ---
 titulo: "Poéticas Transfronterizas"
 tipo: interactiva
-enlace: "/poesia/poema-transfronterizo.html"
+enlace: "/poesia/poeticas-transfronterizas/"
 imagen: "/asset/poeticas-transfronterizas-portada.png"
 alt: "Portada de la obra Poéticas Transfronterizas"
 orden: 1

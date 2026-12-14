@@ -70,6 +70,67 @@
   to = "/pulso/"
   status = 301
 
+# Etapa 5: las obras interactivas pasan al layout nuevo en /poesia/<obra>/.
+[[redirects]]
+  from = "/poesia/poema-transfronterizo.html"
+  to = "/poesia/poeticas-transfronterizas/"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/poema-transfronterizo"
+  to = "/poesia/poeticas-transfronterizas/"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/poema-sintierra.html"
+  to = "/poesia/poesia-sin-tierra/rompendo-o-silencio/"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/poema-sintierra"
+  to = "/poesia/poesia-sin-tierra/rompendo-o-silencio/"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/poema-sintierra_2.html"
+  to = "/poesia/poesia-sin-tierra/gosto-gozo-e-fervor/"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/poema-sintierra_2"
+  to = "/poesia/poesia-sin-tierra/gosto-gozo-e-fervor/"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/poema-sintierra_3.html"
+  to = "/poesia/poesia-sin-tierra/maos-que-transformam-o-mundo/"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/poema-sintierra_3"
+  to = "/poesia/poesia-sin-tierra/maos-que-transformam-o-mundo/"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/acrostico/poema-acrostico.html"
+  to = "/poesia/acrostico/"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/acrostico/poema-acrostico"
+  to = "/poesia/acrostico/"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/poesia-sin-tierra"
+  to = "/poesia/poesia-sin-tierra/rompendo-o-silencio/"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/poesia-sin-tierra/"
+  to = "/poesia/poesia-sin-tierra/rompendo-o-silencio/"
+  status = 301
+
 # Etapa 3: los ensayos se generan desde src/content/ensayos con URL /ensayos/<nombre>/.
 [[redirects]]
   from = "/ensayos/copiar-pegar-crear.html"
