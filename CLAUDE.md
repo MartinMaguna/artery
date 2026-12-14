@@ -14,7 +14,7 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - **Pulso**: sobre el proyecto (`/pulso/`).
 - **Laboratorio** (futuro): instalaciones interactivas y experiencias participativas (envíos por QR, proyección en vivo).
 
-## Estado actual (Etapa 4 hecha)
+## Estado actual (Etapa 5 hecha)
 - Astro 7 (estático). `npm run build` genera `dist/`, que es lo que publica Netlify (`netlify.toml`, Node 24).
 - `src/`: layout único (`layouts/Base.astro`: cabecera, menú accesible, saltar al contenido, pie),
   componente `Portada.astro` (obra p5 a pantalla completa con botón de pausa), estilos mobile first
@@ -25,6 +25,11 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
     Página: `src/pages/ensayos/[slug].astro` → `/ensayos/<archivo>/`. Con línea de tiempo y categorías, pestañas ARIA.
   - `poesia/*.md`: tarjeta de cada obra (las obras interactivas siguen en `public/poesia/`).
   - `paginas/pulso.md`: versos del poema de Pulso.
+  - `obras/**/*.md`: obras interactivas con audio y visuales (ficha, descripción, transcripción, medios).
+    Página: `src/pages/poesia/[...ruta].astro` → `/poesia/<ruta>/`, con «Iniciar obra», pausa, silencio,
+    pausa al cambiar de pestaña y movimiento reducido. El campo `motor` elige el script de `public/js/obras/`
+    (`video-intervenido` con p5.js, `hydra-imagen` con Hydra), que lee `#obra-config` y expone `window.ArteriaObra`.
+  - Acróstico: `src/pages/poesia/acrostico.astro` + `public/poesia/acrostico/poema-acrostico.js` (Firestore).
   - Los campos cortos aceptan Markdown en línea (`src/lib/markdown.ts`).
   - Campos opcionales vacíos (`""` o `null`, como los guarda el CMS) se tratan como ausentes.
 - Gestor: Sveltia CMS en `public/admin/` (`config.yml` refleja `content.config.ts`: **si cambia un campo, cambiar ambos**).
@@ -39,7 +44,7 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - Las URL viejas (`/pages/*.html`, borradores movidos) redirigen con 301 desde `netlify.toml`.
 - Medios que no usaba ninguna página: copiados fuera del repo en `Downloads/arteria-medios-archivo/`
   (máquina de Martín) y quitados del repo. Inventario en `docs/etapa-1-limpieza.md`.
-- Firestore solo en `public/poesia/acrostico/` (colección `versosUPM`, proyecto `arteria-62901`).
+- Firestore solo en Acróstico (`public/poesia/acrostico/`) (colección `versosUPM`, proyecto `arteria-62901`).
   `firestore.rules` refleja las reglas EN PRODUCCIÓN (nivel 1 desde el 14/12/2026: lectura pública,
   creación validada, sin modificar ni borrar).
   Diagnóstico y propuesta en `docs/firestore-reglas-propuesta.md`. Las reglas las aplica Martín desde la consola;
