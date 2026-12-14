@@ -1,0 +1,69 @@
+---
+// Página de una pieza de una sección creada desde el gestor.
+import Base from '../../layouts/Base.astro';
+import { getCollection, getEntry, render } from 'astro:content';
+import { comprobarSeccion } from '../../lib/rutas-reservadas';
+
+export async function getStaticPaths() {
+  const piezas = await getCollection('piezas', ({ data }) => data.estado === 'publicado');
+  const rutas = [];
+  for (const pieza of piezas) {
+    const seccion = await getEntry(pieza.data.seccion);
+    if (!seccion || seccion.data.ruta || seccion.data.estado !== 'publicado') continue;
+    comprobarSeccion(seccion.id);
+    rutas.push({ params: { seccion: seccion.id, pieza: pieza.id }, props: { pieza, seccion } });
+  }
+  return rutas;
+}
+
+const { pieza, seccion } = Astro.props;
+const { data } = pieza;
+const { Content } = await render(pieza);
+---
+<Base titulo={data.titulo} descripcion={data.resumen}>
+  <article class="pieza">
+    <header class="encabezado">
+      <p class="etiqueta"><a href={`/${seccion.id}/`}>{seccion.data.titulo}</a>{data.fecha && <> · <time datetime={data.fecha.toISOString().slice(0, 10)}>{data.fecha.toLocaleDateString('es-UY', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}</time></>}</p>
+      <h1 class="pieza__titulo">{data.titulo}</h1>
+      <span class="filete" aria-hidden="true"></span>
+      <p class="bajada">{data.resumen}</p>
+    </header>
+
+    <div class="pieza__cuerpo">
+      {data.imagen && <img class="pieza__imagen" src={data.imagen} alt={data.alt} />}
+      {data.audio && <audio class="pieza__medio" controls preload="none" src={data.audio}></audio>}
+      {data.video && <video class="pieza__medio" controls preload="metadata" src={data.video}></video>}
+      {data.transcripcion && (
+        <details class="pieza__transcripcion">
+          <summary>Transcripción</summary>
+          <p>{data.transcripcion}</p>
+        </details>
+      )}
+      <div class="pieza__texto"><Content /></div>
+      <p class="pieza__acciones">
+        {data.enlace && <a class="boton" href={data.enlace} rel="noopener">{data.enlace_texto ?? 'Abrir enlace'}</a>}
+        <a class="boton boton--claro" href={`/${seccion.id}/`}>Volver a {seccion.data.titulo}</a>
+      </p>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .pieza__titulo { font-size: clamp(2rem, 7vw, 3.5rem); max-width: 20ch; }
+  .pieza__cuerpo {
+    max-width: var(--ancho-texto);
+    margin-inline: auto;
+    padding: 0 var(--espacio) var(--espacio-seccion);
+    display: grid;
+    gap: 1.5rem;
+  }
+  .pieza__imagen { width: 100%; border-radius: var(--radio); box-shadow: var(--sombra); }
+  .pieza__medio { width: 100%; }
+  .pieza__transcripcion summary { cursor: pointer; font-weight: 600; min-height: var(--tactil); display: flex; align-items: center; }
+  .pieza__transcripcion p { white-space: pre-line; color: var(--texto-suave); }
+  .pieza__texto :global(p + p) { margin-top: 1rem; }
+  .pieza__texto :global(h2) { font-size: var(--t-h2); margin-top: 2rem; }
+  .pieza__acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .etiqueta a { text-decoration: none; }
+  .etiqueta a:hover { text-decoration: underline; }
+</style>
