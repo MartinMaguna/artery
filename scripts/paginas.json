@@ -1,0 +1,20 @@
+{
+  "//": "Páginas que revisa el control de accesibilidad. Al crear una página nueva, sumarla acá.",
+  "paginas": [
+    "/",
+    "/ensayos/",
+    "/ensayos/copiar-pegar-crear/",
+    "/ensayos/arte-electronico-digital/",
+    "/ensayos/literatura-electronica/",
+    "/poesia/",
+    "/poesia/poeticas-transfronterizas/",
+    "/poesia/poesia-sin-tierra/rompendo-o-silencio/",
+    "/poesia/poesia-sin-tierra/gosto-gozo-e-fervor/",
+    "/poesia/poesia-sin-tierra/maos-que-transformam-o-mundo/",
+    "/poesia/acrostico/",
+    "/poesia/acrostico/moderar/",
+    "/poesia/acrostico/proyeccion/",
+    "/posdata/",
+    "/pulso/"
+  ]
+}

@@ -84,8 +84,8 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 
 ## Calidad y seguridad (Etapa 7)
 - Cada PR corre `.github/workflows/calidad.yml`: build + enlaces internos (`npm run verificar:enlaces`),
-  axe con pa11y-ci (`.pa11yci.json`) y Lighthouse (`lighthouserc.json`, accesibilidad ≥ 95 bloquea). No unir con controles en rojo.
-- Página nueva → sumarla a `.pa11yci.json`.
+  axe (`scripts/accesibilidad.cjs` sobre `scripts/paginas.json`) y Lighthouse (`lighthouserc.json`, accesibilidad ≥ 95 bloquea). No unir con controles en rojo.
+- Página nueva → sumarla a `scripts/paginas.json`.
 - CSP de las páginas de Astro en `src/lib/seguridad.ts` (meta). Origen externo nuevo → agregarlo ahí.
   `unsafe-eval` solo en obras con Hydra (`conEval`). Política mínima global y `Permissions-Policy` en `netlify.toml`.
 

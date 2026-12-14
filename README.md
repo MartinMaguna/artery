@@ -45,11 +45,18 @@ En cada PR hacia `develop` o `main`:
 | Control | Qué revisa | Si falla |
 |---|---|---|
 | Build y enlaces internos | Que el sitio compile (y el contenido cumpla los esquemas) y que no haya enlaces internos rotos | Bloquea |
-| Accesibilidad | axe (WCAG 2.2 AA) con pa11y-ci sobre las páginas de `.pa11yci.json` | Bloquea |
+| Accesibilidad | axe (WCAG 2.2 AA) sobre las páginas de `scripts/paginas.json` (`scripts/accesibilidad.cjs`). Lo que axe no puede decidir solo se lista «para revisar a mano» | Bloquea |
 | Lighthouse | Accesibilidad ≥ 95 (bloquea); rendimiento, buenas prácticas y SEO solo avisan (`lighthouserc.json`) | Bloquea solo por accesibilidad |
 
 Los informes de Lighthouse quedan como artefacto descargable en la ejecución del workflow.
-Al agregar una página nueva, sumarla a `.pa11yci.json` (y a `lighthouserc.json` si es importante).
+Al agregar una página nueva, sumarla a `scripts/paginas.json` (y a `lighthouserc.json` si es importante).
+
+Para correr la revisión de accesibilidad en local (con `npm run preview` en otra terminal):
+
+```sh
+npm i --no-save puppeteer@24 axe-core@4.11
+node scripts/accesibilidad.cjs
+```
 
 ## Seguridad
 
