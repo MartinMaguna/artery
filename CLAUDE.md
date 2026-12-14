@@ -14,16 +14,19 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - **Pulso**: sobre el proyecto (`pages/about.html`).
 - **Laboratorio** (futuro): instalaciones interactivas y experiencias participativas (envíos por QR, proyección en vivo).
 
-## Estado actual (Etapa 0)
+## Estado actual (Etapa 1 hecha)
 - Sitio estático hecho a mano (HTML/CSS/JS, sin build). Netlify publica la raíz del repo (`netlify.toml`).
-- Páginas de sección en `pages/`; obras en `ensayos/`, `poesia/`, `posdata/`, `shader/`, `three.js/`.
+- Páginas de sección en `pages/`; obras publicadas en `ensayos/` y `poesia/`; medios en `asset/`.
+- Borradores y experimentos sin enlaces en `laboratorio/borradores/` (se decide cuáles migrar en la Etapa 5).
+  Las rutas viejas tienen redirección 301 en `netlify.toml`.
+- Medios que no usaba ninguna página: copiados fuera del repo en `Downloads/arteria-medios-archivo/`
+  (máquina de Martín) y quitados del repo. Inventario en `docs/etapa-1-limpieza.md`.
+- `package.json` mínimo, sin dependencias. Las librerías se cargan por CDN (lista en `docs/librerias-cdn.md`).
 - Firestore solo en `poesia/acrostico/` (colección `versosUPM`, proyecto `arteria-62901`).
   `firestore.rules` refleja las reglas EN PRODUCCIÓN (nivel 1 desde el 14/12/2026: lectura pública,
   creación validada, sin modificar ni borrar).
   Diagnóstico y propuesta en `docs/firestore-reglas-propuesta.md`. Las reglas las aplica Martín desde la consola;
   cuando cambien, actualizar `firestore.rules` para que siga reflejando producción.
-- `package.json` es un resto: describe un backend Express que no existe. Se limpia en la Etapa 1.
-- `prueba/` está rota (importa `../firebase.js`, que no existe).
 
 ## Hacia dónde va
 - Astro (estático) + Sveltia CMS en `/admin` (backend GitHub, edita `src/content/**`).
@@ -53,4 +56,4 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 
 ## Comandos
 Todavía no hay build. Para ver el sitio en local, servir la raíz con cualquier servidor estático, por ejemplo:
-`npx serve .`
+`npm run dev` (equivale a `npx serve .`).

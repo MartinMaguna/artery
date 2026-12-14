@@ -50,3 +50,132 @@
   to = "/no-encontrado"
   status = 404
   force = true
+
+# ---------------------------------------------------------------------------
+# Etapa 1: rutas movidas o eliminadas (301 hacia su nuevo lugar).
+# Se agregan con y sin ".html" porque el panel tiene activadas las Pretty URLs.
+# ---------------------------------------------------------------------------
+[[redirects]]
+  from = "/ensayos/idea.html"
+  to = "/pages/ensayos.html"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/idea"
+  to = "/pages/ensayos.html"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/musica.html"
+  to = "/pages/ensayos.html"
+  status = 301
+
+[[redirects]]
+  from = "/ensayos/musica"
+  to = "/pages/ensayos.html"
+  status = 301
+
+[[redirects]]
+  from = "/prueba/prueba.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/prueba/prueba"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/poema-criptograma.html"
+  to = "/laboratorio/borradores/criptograma/poema-criptograma.html"
+  status = 301
+
+[[redirects]]
+  from = "/poesia/poema-criptograma"
+  to = "/laboratorio/borradores/criptograma/poema-criptograma.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/posdata-fungarium.html"
+  to = "/laboratorio/borradores/fungarium/posdata-fungarium.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/posdata-fungarium"
+  to = "/laboratorio/borradores/fungarium/posdata-fungarium.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/posdata-herbario.html"
+  to = "/laboratorio/borradores/herbario-arte/posdata-herbario.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/posdata-herbario"
+  to = "/laboratorio/borradores/herbario-arte/posdata-herbario.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/posdata-arte.html"
+  to = "/laboratorio/borradores/herbario-arte/posdata-arte.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/posdata-arte"
+  to = "/laboratorio/borradores/herbario-arte/posdata-arte.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/estetica-dato.html"
+  to = "/laboratorio/borradores/estetica-dato/estetica-dato.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/estetica-dato"
+  to = "/laboratorio/borradores/estetica-dato/estetica-dato.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/rita.html"
+  to = "/laboratorio/borradores/rita/rita.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/rita"
+  to = "/laboratorio/borradores/rita/rita.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/hydra.html"
+  to = "/laboratorio/borradores/hydra/hydra.html"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/hydra"
+  to = "/laboratorio/borradores/hydra/hydra.html"
+  status = 301
+
+[[redirects]]
+  from = "/shader/shader.html"
+  to = "/laboratorio/borradores/shader/shader.html"
+  status = 301
+
+[[redirects]]
+  from = "/shader/shader"
+  to = "/laboratorio/borradores/shader/shader.html"
+  status = 301
+
+[[redirects]]
+  from = "/three.js/cubo.html"
+  to = "/laboratorio/borradores/three-cubo/cubo.html"
+  status = 301
+
+[[redirects]]
+  from = "/three.js/cubo"
+  to = "/laboratorio/borradores/three-cubo/cubo.html"
+  status = 301
+
+[[redirects]]
+  from = "/z%20lottie/*"
+  to = "/laboratorio/borradores/lottie/:splat"
+  status = 301

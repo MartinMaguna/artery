@@ -37,7 +37,7 @@ let muteButton;
 let isMuted = false;
 
 function preload() {
-  vitruvioSound = loadSound('../asset/vitruvio.mp3');
+  vitruvioSound = loadSound('/asset/vitruvio.mp3');
 }
 
 function setup() {

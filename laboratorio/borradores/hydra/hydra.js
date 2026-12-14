@@ -52,7 +52,7 @@ melody.start(0);
 beat.start(0);
 
 // ---- Hydra Visual con feedback + imagen ----
-s0.initImage("../asset/arteria_logo.png");
+s0.initImage("/asset/arteria_logo.png");
 
 src(s0)
   .scale(() => 1 + Math.sin(time) * 0.03)
