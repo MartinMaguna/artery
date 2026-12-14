@@ -11,18 +11,24 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - **Posdata**: poesía basada en datos. Una pata racional (ciencia de datos, estadística, periodismo de datos,
   visualización, datos abiertos) y otra sensible (poesía, arte generativo, sonificación, narrativas experimentales).
   No solo conocer la realidad a través de los datos, sino también sentirla, interrogarla y resignificarla.
-- **Pulso**: sobre el proyecto (`pages/about.html`).
+- **Pulso**: sobre el proyecto (`/pulso/`).
 - **Laboratorio** (futuro): instalaciones interactivas y experiencias participativas (envíos por QR, proyección en vivo).
 
-## Estado actual (Etapa 1 hecha)
-- Sitio estático hecho a mano (HTML/CSS/JS, sin build). Netlify publica la raíz del repo (`netlify.toml`).
-- Páginas de sección en `pages/`; obras publicadas en `ensayos/` y `poesia/`; medios en `asset/`.
-- Borradores y experimentos sin enlaces en `laboratorio/borradores/` (se decide cuáles migrar en la Etapa 5).
-  Las rutas viejas tienen redirección 301 en `netlify.toml`.
+## Estado actual (Etapa 2 hecha)
+- Astro 7 (estático). `npm run build` genera `dist/`, que es lo que publica Netlify (`netlify.toml`, Node 24).
+- `src/`: layout único (`layouts/Base.astro`: cabecera, menú accesible, saltar al contenido, pie),
+  componente `Portada.astro` (obra p5 a pantalla completa con botón de pausa), estilos mobile first
+  en `styles/base.css` (tokens en `:root`), y las páginas `/`, `/ensayos/`, `/poesia/`, `/posdata/`, `/pulso/`.
+  Las listas de ensayos, obras y versos todavía están dentro de las páginas: pasan a `src/content/` en la Etapa 3.
+- `public/`: todo lo anterior a Astro, publicado tal cual y con sus URL de siempre: obras (`ensayos/`, `poesia/`),
+  medios (`asset/`), sketches de portada (`pages/*.js`), borradores (`laboratorio/borradores/`) y los
+  `style.css`/`script.js` que usan las obras viejas. No editar el HTML viejo salvo para arreglos puntuales.
+- `public/js/obras.js`: se carga tras p5.js; registra las instancias de p5 para pausarlas (botones `[data-pausa]`)
+  y las detiene a los 3 s con `prefers-reduced-motion`. Las páginas que usan p5 llevan `<Base conP5>`.
+- Las URL viejas (`/pages/*.html`, borradores movidos) redirigen con 301 desde `netlify.toml`.
 - Medios que no usaba ninguna página: copiados fuera del repo en `Downloads/arteria-medios-archivo/`
   (máquina de Martín) y quitados del repo. Inventario en `docs/etapa-1-limpieza.md`.
-- `package.json` mínimo, sin dependencias. Las librerías se cargan por CDN (lista en `docs/librerias-cdn.md`).
-- Firestore solo en `poesia/acrostico/` (colección `versosUPM`, proyecto `arteria-62901`).
+- Firestore solo en `public/poesia/acrostico/` (colección `versosUPM`, proyecto `arteria-62901`).
   `firestore.rules` refleja las reglas EN PRODUCCIÓN (nivel 1 desde el 14/12/2026: lectura pública,
   creación validada, sin modificar ni borrar).
   Diagnóstico y propuesta en `docs/firestore-reglas-propuesta.md`. Las reglas las aplica Martín desde la consola;
@@ -55,5 +61,6 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - Ningún secreto en el repo (`.env` está ignorado).
 
 ## Comandos
-Todavía no hay build. Para ver el sitio en local, servir la raíz con cualquier servidor estático, por ejemplo:
-`npm run dev` (equivale a `npx serve .`).
+- `npm run dev`     → servidor de desarrollo (http://localhost:4321)
+- `npm run build`   → build de producción en `dist/`
+- `npm run preview` → sirve `dist/` en local (las redirecciones de Netlify no aplican en local)

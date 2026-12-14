@@ -1,0 +1,105 @@
+---
+import '../styles/base.css';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  /** Carga p5.js y el control de pausa de las obras de la página. */
+  conP5?: boolean;
+}
+
+const { titulo, descripcion, conP5 = false } = Astro.props;
+const tituloCompleto = titulo === 'ARTERIA' ? 'ARTERIA · Laboratorio de Arte Electrónico-Digital' : `${titulo} · ARTERIA`;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const ruta = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const secciones = [
+  { href: '/ensayos/', texto: 'ENSAYOS', nombre: 'Ensayos' },
+  { href: '/poesia/', texto: 'POESÍA', nombre: 'Poesía' },
+  { href: '/posdata/', texto: 'POSDATA', nombre: 'Posdata' },
+  { href: '/pulso/', texto: 'PULSO', nombre: 'Pulso' },
+];
+const esActual = (href: string) => ruta === href.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    <link rel="icon" href="/asset/arteria_logo.png" type="image/png" />
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ARTERIA" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:locale" content="es_UY" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {conP5 && (
+      <>
+        <script is:inline src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
+        <script is:inline src="/js/obras.js"></script>
+      </>
+    )}
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <header class="cabecera">
+      <div class="cabecera__barra">
+        <a class="logo" href="/" aria-label="ARTERIA, inicio">ARTERIA</a>
+        <nav class="menu" aria-label="Secciones" data-abierto="false">
+          <button class="menu__boton" type="button" aria-expanded="false" aria-controls="menu-secciones">
+            MENÚ
+          </button>
+          <ul class="menu__lista" id="menu-secciones">
+            {secciones.map((s) => (
+              <li>
+                <a href={s.href} aria-current={esActual(s.href) ? 'page' : undefined}>
+                  <span aria-hidden="true">{s.texto}</span>
+                  <span class="sr-only">{s.nombre}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="pie">
+      <p>ARTERIA</p>
+      <p>Laboratorio de Arte Electrónico-Digital</p>
+    </footer>
+
+    <script>
+      // Menú desplegable en pantallas chicas: botón, Escape y clic fuera lo cierran.
+      const menu = document.querySelector<HTMLElement>('.menu');
+      const boton = menu?.querySelector<HTMLButtonElement>('.menu__boton');
+      if (menu && boton) {
+        const abrir = (abierto: boolean) => {
+          menu.dataset.abierto = String(abierto);
+          boton.setAttribute('aria-expanded', String(abierto));
+          boton.textContent = abierto ? 'CERRAR' : 'MENÚ';
+        };
+        boton.addEventListener('click', () => abrir(menu.dataset.abierto !== 'true'));
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && menu.dataset.abierto === 'true') {
+            abrir(false);
+            boton.focus();
+          }
+        });
+        document.addEventListener('click', (e) => {
+          if (menu.dataset.abierto === 'true' && !menu.contains(e.target as Node)) abrir(false);
+        });
+        matchMedia('(min-width: 48rem)').addEventListener('change', () => abrir(false));
+      }
+    </script>
+  </body>
+</html>

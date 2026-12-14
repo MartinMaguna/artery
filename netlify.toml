@@ -1,78 +1,86 @@
 # Configuración de Netlify para arteria.uy
-# Etapa 0: versiona lo que ya estaba en el panel, sin cambiar lo que se ve en el sitio.
-# El sitio sigue siendo estático y se publica desde la raíz del repositorio.
-# (El panel tiene activado "Pretty URLs": /pages/poesia.html también responde como /pages/poesia.)
+# Desde la Etapa 2 el sitio se compila con Astro: las páginas de sección salen de src/
+# y todo lo que está en public/ (obras, medios, scripts) se publica tal cual con su URL de siempre.
+# El panel tiene activadas las "Pretty URLs": /x.html también responde como /x.
 
 [build]
-  publish = "."
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
 
 # Encabezados de seguridad que no alteran el funcionamiento de las obras.
-# La Content-Security-Policy completa llega en la Etapa 2, cuando estén ordenadas las librerías por CDN.
+# La Content-Security-Policy llega en la Etapa 7, cuando estén ordenadas las librerías por CDN.
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
-# Documentación interna y configuración del editor: no se publican.
-[[redirects]]
-  from = "/CLAUDE.md"
-  to = "/no-encontrado"
-  status = 404
-  force = true
-
-[[redirects]]
-  from = "/PLAN-ARTERIA.md"
-  to = "/no-encontrado"
-  status = 404
-  force = true
-
-[[redirects]]
-  from = "/docs/*"
-  to = "/no-encontrado"
-  status = 404
-  force = true
-
-[[redirects]]
-  from = "/firestore.rules"
-  to = "/no-encontrado"
-  status = 404
-  force = true
-
-[[redirects]]
-  from = "/firebase.json"
-  to = "/no-encontrado"
-  status = 404
-  force = true
-
-[[redirects]]
-  from = "/.vscode/*"
-  to = "/no-encontrado"
-  status = 404
-  force = true
-
 # ---------------------------------------------------------------------------
-# Etapa 1: rutas movidas o eliminadas (301 hacia su nuevo lugar).
-# Se agregan con y sin ".html" porque el panel tiene activadas las Pretty URLs.
+# Rutas movidas o eliminadas (301 hacia su nuevo lugar), con y sin ".html".
+# Etapa 2: las secciones pasan de /pages/*.html a URL limpias.
+# Etapa 1: borradores movidos a /laboratorio/borradores/.
 # ---------------------------------------------------------------------------
+[[redirects]]
+  from = "/pages/ensayos.html"
+  to = "/ensayos/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/ensayos"
+  to = "/ensayos/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/poesia.html"
+  to = "/poesia/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/poesia"
+  to = "/poesia/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/posdata.html"
+  to = "/posdata/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/posdata"
+  to = "/posdata/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/about.html"
+  to = "/pulso/"
+  status = 301
+
+[[redirects]]
+  from = "/pages/about"
+  to = "/pulso/"
+  status = 301
+
 [[redirects]]
   from = "/ensayos/idea.html"
-  to = "/pages/ensayos.html"
+  to = "/ensayos/"
   status = 301
 
 [[redirects]]
   from = "/ensayos/idea"
-  to = "/pages/ensayos.html"
+  to = "/ensayos/"
   status = 301
 
 [[redirects]]
   from = "/ensayos/musica.html"
-  to = "/pages/ensayos.html"
+  to = "/ensayos/"
   status = 301
 
 [[redirects]]
   from = "/ensayos/musica"
-  to = "/pages/ensayos.html"
+  to = "/ensayos/"
   status = 301
 
 [[redirects]]

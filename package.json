@@ -1,9 +1,16 @@
 {
   "name": "arteria",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "ARTERIA, laboratorio de arte electrónico-digital (arteria.uy)",
+  "type": "module",
   "scripts": {
-    "dev": "npx --yes serve ."
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource/special-elite": "^5.3.1",
+    "astro": "^7.5.1"
   }
 }

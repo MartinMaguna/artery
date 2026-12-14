@@ -2,8 +2,15 @@ let nodes = [];
 let nodeCount = 600;
 let noiseScale = 0.01;
 
+// Obra generativa de inicio. Adaptada en la Etapa 2: se monta en #art-generativo
+// y toma el tamaño de ese contenedor (antes ocupaba la ventana entera).
+function contenedor() {
+  return document.getElementById('art-generativo');
+}
+
 function setup() {
-  createCanvas(windowWidth, windowHeight);
+  const c = contenedor();
+  createCanvas(c.clientWidth, c.clientHeight).parent(c);
   background(0);
   stroke(255, 30);
   noFill();
@@ -59,5 +66,7 @@ function draw() {
 }
 
 function windowResized() {
-  resizeCanvas(windowWidth, windowHeight);
+  const c = contenedor();
+  resizeCanvas(c.clientWidth, c.clientHeight);
+  background(0);
 }
