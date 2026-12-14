@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "verificar:enlaces": "node scripts/verificar-enlaces.mjs"
   },
   "dependencies": {
     "@fontsource/crimson-pro": "^5.3.1",
