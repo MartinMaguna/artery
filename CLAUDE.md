@@ -18,7 +18,8 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - Sitio estático hecho a mano (HTML/CSS/JS, sin build). Netlify publica la raíz del repo (`netlify.toml`).
 - Páginas de sección en `pages/`; obras en `ensayos/`, `poesia/`, `posdata/`, `shader/`, `three.js/`.
 - Firestore solo en `poesia/acrostico/` (colección `versosUPM`, proyecto `arteria-62901`).
-  `firestore.rules` refleja las reglas EN PRODUCCIÓN (hoy abiertas: `allow read, write: if true`).
+  `firestore.rules` refleja las reglas EN PRODUCCIÓN (nivel 1 desde el 14/12/2026: lectura pública,
+  creación validada, sin modificar ni borrar).
   Diagnóstico y propuesta en `docs/firestore-reglas-propuesta.md`. Las reglas las aplica Martín desde la consola;
   cuando cambien, actualizar `firestore.rules` para que siga reflejando producción.
 - `package.json` es un resto: describe un backend Express que no existe. Se limpia en la Etapa 1.

@@ -280,7 +280,7 @@ Secciones:
 ## 9. Qué tiene que hacer Martín (no lo puede hacer Claude)
 
 - [ ] En Netlify: confirmar qué sitio publica `arteria.uy` y activar **Deploy Previews** y **Branch deploys** para `develop`.
-- [ ] En Firebase (proyecto `arteria-62901`): copiar las reglas actuales de Firestore para versionarlas y, más adelante, aplicar las nuevas.
+- [x] En Firebase (proyecto `arteria-62901`): versionar las reglas y aplicar el nivel 1 (hecho el 14/12/2026).
 - [ ] En Google Cloud: restringir la API key de Firebase a `arteria.uy` y `*.netlify.app`.
 - [ ] En GitHub: crear la OAuth App para el CMS (Claude te da los valores exactos en la Etapa 4).
 - [ ] En Cloudinary (u otro servicio): crear la cuenta para los medios pesados (Etapa 1).

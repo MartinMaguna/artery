@@ -2,7 +2,7 @@
 
 Proyecto: `arteria-62901` · Colección: `versosUPM` (obra *Acróstico*, `poesia/acrostico/`)
 
-## Qué permiten hoy
+## Qué permitían hasta el 14/12/2026
 
 ```
 match /versosUPM/{docId} {
@@ -21,7 +21,9 @@ match /versosUPM/{docId} {
 
 Estado de los datos al 14/12/2026 (lectura pública): 37 documentos. 34 tienen la forma actual (`versoCompleto`, `palabras`, `timestamp`) y 3 tienen una forma anterior (`letra`, `verso`, `timestamp`) que la obra ya no muestra. No se ven señales de vandalismo.
 
-## Nivel 1: aplicar ya (compatible con la obra actual)
+## Nivel 1: compatible con la obra actual — ✅ APLICADO el 14/12/2026
+
+Verificado ese día: borrar un documento devuelve 403, la lectura pública funciona y un verso enviado desde la obra se guardó correctamente.
 
 No requiere cambiar código. La obra sigue leyendo todo y creando versos igual que ahora, pero:
 
