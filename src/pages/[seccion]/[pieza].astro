@@ -31,8 +31,8 @@ const { Content } = await render(pieza);
 
     <div class="pieza__cuerpo">
       {data.imagen && <img class="pieza__imagen" src={data.imagen} alt={data.alt} />}
-      {data.audio && <audio class="pieza__medio" controls preload="none" src={data.audio}></audio>}
-      {data.video && <video class="pieza__medio" controls preload="metadata" src={data.video}></video>}
+      {data.audio && <audio class="pieza__medio" controls preload="none" src={data.audio} aria-label={`Audio: ${data.titulo}`}></audio>}
+      {data.video && <video class="pieza__medio" controls preload="metadata" src={data.video} aria-label={`Video: ${data.titulo}`}></video>}
       {data.transcripcion && (
         <details class="pieza__transcripcion">
           <summary>Transcripción</summary>
