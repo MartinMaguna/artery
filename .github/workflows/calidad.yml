@@ -54,6 +54,8 @@ jobs:
         run: |
           npx astro preview --port 4321 &
           npx --yes wait-on@8 --timeout 60000 http://localhost:4321/
+      - name: Diagnóstico de contraste (temporal)
+        run: npm i --no-save puppeteer axe-core@4.11 && node scripts/diagnostico-contraste.cjs
       - name: pa11y-ci
         run: npx --yes pa11y-ci@4 --config .pa11yci.json
 
