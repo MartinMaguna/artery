@@ -2,7 +2,7 @@
 // Nivel 1 aplicado por Martín desde la consola el 14/12/2026 y verificado:
 //   - borrar devuelve 403; leer y crear versos desde la obra funciona.
 // Este archivo refleja lo aplicado: si se cambian las reglas en la consola, actualizarlo.
-// Próximo paso (Etapa 6): moderación. Ver docs/firestore-reglas-propuesta.md
+// Próximo paso (Etapa 6): moderación, en dos pasos. Ver reglas/ y docs/etapa-6-moderacion.md
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {

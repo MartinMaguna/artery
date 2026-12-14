@@ -1,0 +1,49 @@
+// Etapa 6, paso C (FINAL). Se aplican cuando el sitio nuevo ya está en producción.
+// - El público solo lee versos aprobados (la obra y la proyección piden solo esos).
+// - Solo se pueden crear versos "pendiente"; la forma vieja sin estado ya no se acepta.
+// - La cuenta moderadora lee todo y solo puede cambiar el campo "estado". Nadie borra.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // UID de la cuenta de Google de Martín (lo muestra /poesia/acrostico/moderar/ al entrar).
+    function esModerador() {
+      return request.auth != null && request.auth.uid in ['REEMPLAZAR_POR_UID'];
+    }
+
+    function textoValido(t, patron) {
+      return t is string && t.size() > 0 && t.size() <= 120 && t.matches(patron);
+    }
+
+    function palabrasValidas(d) {
+      return d.palabras is map
+        && d.palabras.keys().hasOnly(['U', 'P', 'M'])
+        && d.palabras.keys().hasAll(['U', 'P', 'M'])
+        && textoValido(d.palabras.U, '[UÚ].*')
+        && textoValido(d.palabras.P, 'P.*')
+        && textoValido(d.palabras.M, 'M.*')
+        && d.versoCompleto == d.palabras.U + ' ' + d.palabras.P + ' ' + d.palabras.M
+        && d.timestamp == request.time;
+    }
+
+    // Forma que envía el sitio nuevo: siempre entra como pendiente
+    function versoPendiente(d) {
+      return d.keys().hasOnly(['versoCompleto', 'palabras', 'timestamp', 'estado'])
+        && d.keys().hasAll(['versoCompleto', 'palabras', 'timestamp', 'estado'])
+        && d.estado == 'pendiente'
+        && palabrasValidas(d);
+    }
+
+    function soloCambiaEstado() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
+        && request.resource.data.estado in ['pendiente', 'aprobado', 'rechazado'];
+    }
+
+    match /versosUPM/{docId} {
+      allow read: if resource.data.estado == 'aprobado' || esModerador();
+      allow create: if versoPendiente(request.resource.data);
+      allow update: if esModerador() && soloCambiaEstado();
+      allow delete: if false;
+    }
+  }
+}

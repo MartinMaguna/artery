@@ -1,0 +1,127 @@
+---
+import Base from '../../../layouts/Base.astro';
+---
+<Base
+  titulo="Moderar el Acróstico"
+  descripcion="Panel interno para aprobar los versos del Acróstico."
+  sinIndexar
+>
+  <div class="moderar">
+    <h1>Moderar el Acróstico</h1>
+    <p class="moderar__intro">
+      Los versos que envía el público quedan <strong>pendientes</strong> y solo se ven en el poema
+      y en la proyección cuando se aprueban. Rechazar no borra el verso: lo saca de la vista pública
+      y se puede volver a aprobar.
+    </p>
+
+    <section class="moderar__sesion" aria-labelledby="titulo-sesion">
+      <h2 id="titulo-sesion" class="visualmente-oculto">Sesión</h2>
+      <div data-sin-sesion>
+        <p>Entrá con la cuenta de Google autorizada para moderar.</p>
+        <button type="button" class="boton" id="entrar">Entrar con Google</button>
+      </div>
+      <div data-con-sesion hidden>
+        <p>Sesión iniciada como <strong id="cuenta"></strong>.</p>
+        <p class="moderar__uid">Identificador (UID): <code id="uid"></code></p>
+        <button type="button" class="boton boton--secundario" id="salir">Salir</button>
+      </div>
+      <p id="aviso" role="status" class="moderar__aviso"></p>
+    </section>
+
+    <div data-con-sesion hidden>
+      <section aria-labelledby="titulo-anteriores" id="bloque-anteriores" hidden>
+        <h2 id="titulo-anteriores">Versos anteriores a la moderación</h2>
+        <p>
+          Estos <strong id="cuenta-anteriores"></strong> versos se enviaron antes de que existiera la moderación
+          y ya estaban publicados. Aprobalos todos juntos para que sigan en el poema (o revisalos uno por uno abajo).
+        </p>
+        <button type="button" class="boton" id="aprobar-anteriores">Aprobar los versos anteriores</button>
+        <ul class="moderar__lista" id="lista-anteriores"></ul>
+      </section>
+
+      <section aria-labelledby="titulo-pendiente">
+        <h2 id="titulo-pendiente">Pendientes <span class="moderar__cuenta" id="cuenta-pendiente"></span></h2>
+        <ul class="moderar__lista" id="lista-pendiente"></ul>
+      </section>
+
+      <section aria-labelledby="titulo-aprobado">
+        <h2 id="titulo-aprobado">Aprobados <span class="moderar__cuenta" id="cuenta-aprobado"></span></h2>
+        <ul class="moderar__lista" id="lista-aprobado"></ul>
+      </section>
+
+      <section aria-labelledby="titulo-rechazado">
+        <h2 id="titulo-rechazado">Rechazados <span class="moderar__cuenta" id="cuenta-rechazado"></span></h2>
+        <ul class="moderar__lista" id="lista-rechazado"></ul>
+      </section>
+    </div>
+
+    <p class="moderar__enlaces">
+      <a href="/poesia/acrostico/">Ver el poema</a>{' · '}<a href="/poesia/acrostico/proyeccion/">Abrir la proyección</a>
+    </p>
+  </div>
+
+  <script>
+    import '../../../scripts/acrostico-moderar.ts';
+  </script>
+</Base>
+
+<style>
+  .moderar {
+    max-width: 48rem;
+    margin-inline: auto;
+    padding: var(--espacio);
+  }
+  .moderar h1 {
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: clamp(1.75rem, 6vw, 2.5rem);
+    margin-bottom: 0.75rem;
+  }
+  .moderar h2 { font-size: 1.25rem; margin: 2rem 0 0.75rem; }
+  .moderar p + p, .moderar p + .boton { margin-top: 0.75rem; }
+  .moderar__intro { color: var(--texto-suave); }
+  .moderar__sesion {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+  }
+  .moderar__sesion .boton { margin-top: 0.75rem; }
+  .moderar__uid { font-size: 0.875rem; color: var(--texto-suave); overflow-wrap: anywhere; }
+  .moderar__aviso:not(:empty) { margin-top: 0.75rem; font-weight: 600; }
+  .moderar__aviso:global(.error) { color: #a1261f; }
+  .moderar__cuenta { font-weight: 400; color: var(--texto-suave); }
+  .moderar__lista { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+  .moderar__lista:empty::before { content: 'No hay versos.'; color: var(--texto-suave); }
+  .moderar__lista :global(li) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+  }
+  .moderar__lista :global(.verso) { flex: 1 1 16rem; font-size: 1.1rem; }
+  .moderar__lista :global(.fecha) { display: block; font-size: 0.8125rem; color: var(--texto-suave); }
+  .moderar__lista :global(.acciones) { display: flex; gap: 0.5rem; }
+  .moderar__lista :global(button) {
+    min-height: var(--tactil);
+    padding: 0.25rem 1rem;
+    border: 1px solid var(--tinta);
+    border-radius: var(--radio);
+    background: var(--blanco);
+    color: var(--tinta);
+    font: inherit;
+    cursor: pointer;
+  }
+  .moderar__lista :global(button[data-estado='aprobado']) { background: var(--tinta); color: var(--blanco); }
+  .moderar__lista :global(button:disabled) { opacity: 0.5; cursor: wait; }
+  #bloque-anteriores .moderar__lista { margin-top: 1rem; }
+  .moderar__enlaces { margin-top: 2.5rem; }
+  .moderar .boton { display: inline-flex; border: 1px solid var(--tinta); cursor: pointer; font: inherit; }
+  .boton--secundario { background: var(--blanco); color: var(--tinta); }
+  .boton--secundario:hover { background: var(--papel); }
+</style>

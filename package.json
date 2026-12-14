@@ -13,6 +13,8 @@
     "@fontsource/crimson-pro": "^5.3.1",
     "@fontsource/special-elite": "^5.3.1",
     "astro": "^7.5.1",
-    "marked": "^18.4.1"
+    "firebase": "^13.5.0",
+    "marked": "^18.4.1",
+    "qrcode": "^1.5.4"
   }
 }
