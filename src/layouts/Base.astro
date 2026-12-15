@@ -86,20 +86,13 @@ const actual = (href: string) => {
 
     <footer class="pie">
       <div class="pie__interior">
-        <div>
-          <a class="logo" href="/" aria-label="ARTERIA, inicio">ARTERIA</a>
-          <p class="pie__lema">Laboratorio de Arte Electrónico-Digital · Uruguay</p>
-        </div>
-        <nav aria-label="Secciones (pie)">
-          <ul class="pie__secciones">
-            {secciones.map((s) => <li><a href={s.href}>{s.nombre}</a></li>)}
-          </ul>
-        </nav>
+        <p class="logo">ARTERIA</p>
+        <p class="pie__lema">Laboratorio de Arte Electrónico-Digital</p>
       </div>
     </footer>
 
     <script>
-      // Menú del celular: panel a pantalla completa. Botón, Escape, un enlace o un clic fuera lo cierran.
+      // Menú del celular y la tablet: panel a pantalla completa. Botón, Escape, un enlace o un clic fuera lo cierran.
       // Mientras está abierto, el resto de la página queda inerte (el foco no se escapa detrás del panel).
       const menu = document.querySelector<HTMLElement>('.menu');
       const boton = menu?.querySelector<HTMLButtonElement>('.menu__boton');
@@ -124,7 +117,7 @@ const actual = (href: string) => {
         document.addEventListener('click', (e) => {
           if (menu.dataset.abierto === 'true' && !menu.contains(e.target as Node)) abrir(false);
         });
-        matchMedia('(min-width: 48rem)').addEventListener('change', () => abrir(false));
+        matchMedia('(min-width: 62rem)').addEventListener('change', () => abrir(false));
       }
     </script>
   </body>

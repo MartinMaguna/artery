@@ -1,0 +1,118 @@
+---
+/**
+ * Lista de reproducción accesible: un solo reproductor y la lista de temas.
+ * Elegir un tema lo reproduce; al terminar sigue el próximo. Funciona con teclado y lector de pantalla.
+ */
+interface Tema {
+  titulo: string;
+  audio: string;
+  href: string;
+  duracion?: string;
+}
+interface Props {
+  artista: string;
+  temas: Tema[];
+}
+const { artista, temas } = Astro.props;
+---
+<section class="lista" aria-labelledby="titulo-lista" data-lista>
+  <h2 id="titulo-lista" class="etiqueta">Lista de reproducción</h2>
+
+  <div class="lista__reproductor sobre-oscuro">
+    <p class="lista__sonando" aria-live="polite"><span class="etiqueta">Sonando</span> <strong data-sonando>{temas[0].titulo}</strong></p>
+    <audio controls preload="none" src={temas[0].audio} aria-label={`Reproductor de ${artista}`} data-audio></audio>
+    <div class="lista__controles">
+      <button type="button" class="boton" data-anterior>Anterior</button>
+      <button type="button" class="boton" data-siguiente>Siguiente</button>
+    </div>
+  </div>
+
+  <ol class="lista__temas">
+    {temas.map((t, i) => (
+      <li>
+        <button type="button" class="lista__tema" data-tema={i} data-audio-src={t.audio} data-titulo={t.titulo} aria-current={i === 0 ? 'true' : undefined}>
+          <span class="lista__numero numero" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <span class="lista__titulo">{t.titulo}</span>
+          <span class="sr-only">: reproducir</span>
+        </button>
+        <a class="lista__ficha" href={t.href}>Ficha<span class="sr-only"> de {t.titulo}</span></a>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lista]').forEach((lista) => {
+    const audio = lista.querySelector<HTMLAudioElement>('[data-audio]')!;
+    const sonando = lista.querySelector<HTMLElement>('[data-sonando]')!;
+    const temas = [...lista.querySelectorAll<HTMLButtonElement>('[data-tema]')];
+    let actual = 0;
+
+    const elegir = (i: number, reproducir = true) => {
+      actual = (i + temas.length) % temas.length;
+      const tema = temas[actual];
+      temas.forEach((t) => t.removeAttribute('aria-current'));
+      tema.setAttribute('aria-current', 'true');
+      audio.src = tema.dataset.audioSrc!;
+      sonando.textContent = tema.dataset.titulo!;
+      if (reproducir) audio.play().catch(() => {});
+    };
+
+    temas.forEach((t, i) => t.addEventListener('click', () => elegir(i)));
+    lista.querySelector('[data-anterior]')!.addEventListener('click', () => elegir(actual - 1));
+    lista.querySelector('[data-siguiente]')!.addEventListener('click', () => elegir(actual + 1));
+    audio.addEventListener('ended', () => {
+      if (actual < temas.length - 1) elegir(actual + 1);
+    });
+    if (temas.length < 2) lista.querySelector<HTMLElement>('.lista__controles')!.hidden = true;
+  });
+</script>
+
+<style>
+  .lista { display: grid; gap: 1rem; }
+  .lista__reproductor {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1.25rem, 4vw, 2rem);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+  }
+  .lista__sonando strong { display: block; font-size: var(--t-h3); font-weight: 600; }
+  .lista__reproductor audio { width: 100%; }
+  .lista__controles { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .lista__temas { list-style: none; padding: 0; border-top: 1px solid var(--linea); }
+  .lista__temas li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--linea);
+  }
+  .lista__tema {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.25rem;
+    background: none;
+    border: 0;
+    color: var(--texto);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .lista__tema:hover .lista__titulo { text-decoration: underline; }
+  .lista__tema[aria-current='true'] { color: var(--tinta); font-weight: 600; }
+  .lista__tema[aria-current='true'] .lista__numero::after { content: ' ▶'; }
+  .lista__numero { color: var(--texto-suave); min-width: 3ch; }
+  .lista__ficha {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tactil);
+    padding: 0 0.5rem;
+    font-size: var(--t-etiqueta);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+  }
+</style>

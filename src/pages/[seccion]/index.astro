@@ -1,5 +1,7 @@
 ---
-// Página automática de una sección creada desde el gestor (sin "ruta" propia): portada y piezas.
+// Página automática de una sección creada desde el gestor (sin "ruta" propia).
+// Si la sección tiene artistas (como Música), muestra primero sus artistas; cada uno lleva a su
+// página con la lista de reproducción. Las piezas sin artista se muestran como tarjetas.
 import Base from '../../layouts/Base.astro';
 import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
 import { getCollection } from 'astro:content';
@@ -15,6 +17,12 @@ export async function getStaticPaths() {
 const { seccion } = Astro.props;
 const piezas = (await getCollection('piezas', ({ data }) => data.estado === 'publicado' && data.seccion.id === seccion.id))
   .sort((a, b) => a.data.orden - b.data.orden || (b.data.fecha?.getTime() ?? 0) - (a.data.fecha?.getTime() ?? 0));
+const artistas = (await getCollection('artistas', ({ data }) => data.estado === 'publicado' && data.seccion.id === seccion.id))
+  .sort((a, b) => a.data.orden - b.data.orden || a.data.nombre.localeCompare(b.data.nombre));
+const temas = (id: string) => piezas.filter((p) => p.data.artista?.id === id && p.data.audio).length;
+const sueltas = piezas.filter((p) => !p.data.artista || !artistas.some((a) => a.id === p.data.artista?.id));
+const fecha = (d: Date, dia = false) =>
+  d.toLocaleDateString('es-UY', { year: 'numeric', month: 'long', ...(dia ? { day: 'numeric' } : {}), timeZone: 'UTC' });
 ---
 <Base titulo={seccion.data.titulo} descripcion={seccion.data.resumen}>
   {seccion.data.imagen && (
@@ -24,21 +32,47 @@ const piezas = (await getCollection('piezas', ({ data }) => data.estado === 'pub
   )}
   <EncabezadoSeccion seccion={seccion.id} />
   <div class="contenedor">
-    {piezas.length ? (
-      <ul class="tarjetas">
-        {piezas.map(({ id, data }) => (
-          <li>
-            <article class="tarjeta">
-              {data.imagen && <div class="tarjeta__visual"><img src={data.imagen} alt={data.alt} loading="lazy" decoding="async" /></div>}
-              {data.fecha && <p class="etiqueta"><time datetime={data.fecha.toISOString().slice(0, 10)}>{data.fecha.toLocaleDateString('es-UY', { year: 'numeric', month: 'long', timeZone: 'UTC' })}</time></p>}
-              <h2>{data.titulo}</h2>
-              <p>{data.resumen}</p>
-              <a class="boton" href={`/${seccion.id}/${id}/`}>Ver<span class="sr-only">: {data.titulo}</span></a>
-            </article>
-          </li>
-        ))}
-      </ul>
-    ) : (
+    {artistas.length > 0 && (
+      <section aria-labelledby="titulo-artistas" class="seccion__bloque">
+        <h2 id="titulo-artistas" class="etiqueta">Artistas</h2>
+        <ul class="tarjetas">
+          {artistas.map(({ id, data }) => (
+            <li>
+              <article class="tarjeta">
+                <div class="tarjeta__visual artista__visual">
+                  {data.imagen ? <img src={data.imagen} alt={data.alt} loading="lazy" decoding="async" /> : <span aria-hidden="true">{data.nombre.slice(0, 1)}</span>}
+                </div>
+                <p class="etiqueta">{temas(id) ? `${temas(id)} ${temas(id) === 1 ? 'tema' : 'temas'}` : 'Próximamente'}</p>
+                <h3>{data.nombre}</h3>
+                {data.bio && <p>{data.bio}</p>}
+                <a class="boton" href={`/${seccion.id}/${id}/`}>Escuchar<span class="sr-only">: {data.nombre}</span></a>
+              </article>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {sueltas.length > 0 && (
+      <section aria-labelledby="titulo-piezas" class="seccion__bloque">
+        {artistas.length > 0 && <h2 id="titulo-piezas" class="etiqueta">Otras piezas</h2>}
+        <ul class="tarjetas" aria-labelledby={artistas.length > 0 ? 'titulo-piezas' : undefined}>
+          {sueltas.map(({ id, data }) => (
+            <li>
+              <article class="tarjeta">
+                {data.imagen && <div class="tarjeta__visual"><img src={data.imagen} alt={data.alt} loading="lazy" decoding="async" /></div>}
+                {data.fecha && <p class="etiqueta"><time datetime={data.fecha.toISOString().slice(0, 10)}>{fecha(data.fecha)}</time></p>}
+                <h3>{data.titulo}</h3>
+                <p>{data.resumen}</p>
+                <a class="boton" href={`/${seccion.id}/${id}/`}>Ver<span class="sr-only">: {data.titulo}</span></a>
+              </article>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {artistas.length === 0 && sueltas.length === 0 && (
       <div class="seccion__vacia sobre-oscuro">
         <p class="etiqueta">Próximamente</p>
         <p>Esta sección está en preparación.</p>
@@ -51,6 +85,17 @@ const piezas = (await getCollection('piezas', ({ data }) => data.estado === 'pub
 <style>
   .seccion__portada { aspect-ratio: 21 / 9; max-height: 60dvh; overflow: hidden; }
   .seccion__portada img { width: 100%; height: 100%; object-fit: cover; }
+  .seccion__bloque + .seccion__bloque { margin-top: var(--espacio-seccion); }
+  .seccion__bloque > .etiqueta { margin-bottom: 1rem; }
+  .artista__visual {
+    display: grid;
+    place-items: center;
+    background: var(--gradiente-oscuro);
+    color: var(--linea-oscura);
+    font-size: clamp(6rem, 20vw, 9rem);
+    font-weight: 700;
+    line-height: 1;
+  }
   .seccion__vacia {
     display: grid;
     gap: 1rem;
