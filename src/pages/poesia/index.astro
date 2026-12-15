@@ -2,11 +2,12 @@
 import Base from '../../layouts/Base.astro';
 import Portada from '../../components/Portada.astro';
 import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
+import Tarjeta from '../../components/Tarjeta.astro';
 import { getCollection } from 'astro:content';
 
-const obras = (await getCollection('poesia', ({ data }) => data.estado === 'publicado'))
+const obras = (await getCollection('poesia', ({ data }) => data.estado !== 'borrador'))
   .sort((a, b) => a.data.orden - b.data.orden)
-  .map(({ data }) => ({ titulo: data.titulo, resumen: data.resumen, href: data.enlace, imagen: data.imagen, alt: data.alt }));
+  .map(({ data }) => ({ titulo: data.titulo, resumen: data.resumen, href: data.estado === 'publicado' ? data.enlace : undefined, imagen: data.imagen, alt: data.alt }));
 ---
 <Base
   titulo="Poesía"
@@ -18,19 +19,11 @@ const obras = (await getCollection('poesia', ({ data }) => data.estado === 'publ
     sketch="/pages/sketch-portada-poesia.js"
     descripcion="Letras de la palabra P0ES1A aparecen y se desvanecen sobre fondo negro, con una flecha que invita a bajar."
   />
-  <EncabezadoSeccion seccion="poesia" tituloVisual="P0ES1A" />
+  <EncabezadoSeccion seccion="poesia" />
   <div class="contenedor">
     <ul class="tarjetas">
       {obras.map((o) => (
-        <li>
-          <article class="tarjeta">
-            <div class="tarjeta__visual"><img src={o.imagen} alt={o.alt} loading="lazy" decoding="async" /></div>
-            {!o.href && <p class="etiqueta">Próximamente</p>}
-            <h2>{o.titulo}</h2>
-            {o.resumen && <p>{o.resumen}</p>}
-            {o.href && <a class="boton" href={o.href}>Entrar<span class="sr-only">: {o.titulo}</span></a>}
-          </article>
-        </li>
+        <li><Tarjeta titulo={o.titulo} resumen={o.resumen} href={o.href} imagen={o.imagen} alt={o.alt} /></li>
       ))}
     </ul>
   </div>

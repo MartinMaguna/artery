@@ -7,7 +7,7 @@ import { getCollection } from 'astro:content';
 import { obtenerSecciones, urlSeccion, numero } from '../lib/secciones';
 
 const secciones = (await obtenerSecciones()).filter((s) => s.data.en_inicio);
-const piezas = await getCollection('piezas', ({ data }) => data.estado === 'publicado');
+const piezas = await getCollection('piezas', ({ data }) => data.estado !== 'borrador');
 const vacia = (id: string, ruta?: string) => !ruta && !piezas.some((p) => p.data.seccion.id === id);
 ---
 <section class="recorrido" aria-labelledby="titulo-recorrido">
@@ -17,7 +17,9 @@ const vacia = (id: string, ruta?: string) => !ruta && !piezas.some((p) => p.data
       <div class="recorrido__texto">
         <p class="recorrido__numero numero"><span class="sr-only">Sección </span>{numero(i + 1)}</p>
         <span class="filete" aria-hidden="true"></span>
-        <h3 id={`seccion-${s.id}`} class="recorrido__titulo">{s.data.titulo}</h3>
+        <h3 id={`seccion-${s.id}`} class="recorrido__titulo">
+          {s.data.titulo_visual ? <><span aria-hidden="true">{s.data.titulo_visual}</span><span class="sr-only">{s.data.titulo}</span></> : s.data.titulo}
+        </h3>
         <p class="bajada">{s.data.resumen}</p>
         {vacia(s.id, s.data.ruta) && <p class="etiqueta">Próximamente</p>}
         <a class="boton" href={urlSeccion(s)}>Entrar<span class="sr-only"> a {s.data.titulo}</span></a>
