@@ -83,6 +83,8 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - Ningún secreto en el repo (`.env` está ignorado).
 
 ## Design system y secciones
+- Estado `proximamente` (ensayos, poesía, piezas): se ve solo la tarjeta, sin enlace ni página.
+- Tarjetas con `src/components/Tarjeta.astro` en todas las secciones.
 - Estilos y tokens en `src/styles/base.css`; guía en `docs/design-system.md`. Jost en todo el sitio, fondo claro
   y bloques oscuros (`.sobre-oscuro`). No escribir colores ni tamaños sueltos: usar los tokens.
 - Menú, pie y recorrido del inicio salen de `src/content/secciones/`. Secciones sin `ruta` → páginas automáticas

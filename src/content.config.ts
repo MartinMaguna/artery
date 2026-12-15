@@ -12,7 +12,8 @@ const vacioAusente = (v: unknown) => (v === '' || v === null ? undefined : v);
 const opcional = <T extends z.ZodTypeAny>(esquema: T) => z.preprocess(vacioAusente, esquema.optional());
 const lista = <T extends z.ZodTypeAny>(item: T) => z.preprocess((v) => v ?? [], z.array(item));
 
-const estado = z.enum(['borrador', 'publicado']).default('publicado');
+/** borrador: no se ve. publicado: se ve y tiene su página. proximamente: solo la tarjeta, sin enlace ni página. */
+const estado = z.enum(['borrador', 'publicado', 'proximamente']).default('publicado');
 
 /** Obra p5 asociada a una pieza: se monta en el contenedor con ese id. */
 const visual = z.object({
@@ -41,8 +42,11 @@ const ensayos = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/ensayos' }),
   schema: z.object({
     titulo: z.string(),
-    /** texto de la tarjeta y descripción para buscadores */
-    resumen: z.string().min(40),
+    /** texto de la tarjeta y descripción para buscadores (obligatorio salvo en «próximamente») */
+    resumen: opcional(z.string().min(40)),
+    /** imagen de la tarjeta, si no hay obra p5 (visual) */
+    imagen: opcional(z.string()),
+    alt: opcional(z.string()),
     fecha: opcional(z.coerce.date()),
     autoria: opcional(z.string()),
     orden: z.number().default(100),
@@ -56,7 +60,9 @@ const ensayos = defineCollection({
     ),
     categorias: opcional(z.array(z.object({ nombre: z.string(), descripcion: z.string() }))),
     referencias: lista(z.string()),
-  }),
+  })
+  .refine((e) => e.estado === 'proximamente' || !!e.resumen, { message: 'El ensayo necesita un resumen (mínimo 40 caracteres).', path: ['resumen'] })
+  .refine((e) => !e.imagen || (e.alt ?? '').trim().length > 0, { message: 'La imagen necesita su texto alternativo (alt).', path: ['alt'] }),
 });
 
 const poesia = defineCollection({
@@ -125,6 +131,8 @@ const secciones = defineCollection({
   schema: z
     .object({
       titulo: z.string(),
+      /** Título con estilo propio en los encabezados (por ejemplo P0ES1A); el menú y los lectores de pantalla usan «titulo» */
+      titulo_visual: opcional(z.string()),
       /** Texto de portada: se ve en el inicio y arriba de la página de la sección */
       resumen: z.string().min(20),
       orden: z.number().default(100),
@@ -150,7 +158,8 @@ const piezas = defineCollection({
       seccion: reference('secciones'),
       /** Artista (opcional): la pieza entra en su lista de reproducción */
       artista: opcional(reference('artistas')),
-      resumen: z.string().min(20),
+      /** Obligatorio salvo en «próximamente» */
+      resumen: opcional(z.string().min(20)),
       fecha: opcional(z.coerce.date()),
       orden: z.number().default(100),
       imagen: opcional(z.string()),
@@ -166,6 +175,7 @@ const piezas = defineCollection({
       enlace_texto: opcional(z.string()),
       estado,
     })
+    .refine((p) => p.estado === 'proximamente' || !!p.resumen, { message: 'La pieza necesita un resumen (mínimo 20 caracteres).', path: ['resumen'] })
     .refine((p) => !p.imagen || (p.alt ?? '').trim().length > 0, {
       message: 'La imagen de la pieza necesita su texto alternativo (alt).',
     }),
