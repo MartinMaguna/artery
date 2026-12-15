@@ -28,17 +28,16 @@ bajadas y botones.
 ## Tipografía
 
 **Jost** (variable, libre), geométrica, en todo el sitio. Excepción: el libro del Acróstico usa Crimson Pro.
-Como Jost tiene letras chicas, la base del sitio es **18 px** (`html { font-size: 112.5% }`): todos los `rem` se
-miden desde ahí, así que el texto corrido queda en unos 19 px.
+Base del navegador (16 px): el texto corrido queda en 17 px.
 
 | Token | Uso |
 |---|---|
 | `--t-h1` `clamp(2.5rem, 9vw, 4.5rem)` | Títulos de sección (`.titulo-seccion`, en mayúsculas) |
 | `--t-h2` `clamp(1.75rem, 5vw, 2.5rem)` | Subtítulos |
-| `--t-h3` `1.3125rem` | Título de tarjeta |
-| `--t-texto` `1.0625rem` (≈19 px), interlineado 1,7 | Texto corrido |
-| `--t-chico` `1rem` (18 px) | Resúmenes de tarjeta |
-| `--t-etiqueta` `0.8125rem`, mayúsculas, `--espaciado-mayus` 0,22em | Menú, etiquetas, botones |
+| `--t-h3` `1.25rem` | Título de tarjeta |
+| `--t-texto` `1.0625rem` (17 px), interlineado 1,7 | Texto corrido |
+| `--t-chico` `0.9375rem` (15 px) | Resúmenes de tarjeta |
+| `--t-etiqueta` `0.75rem`, mayúsculas, `--espaciado-mayus` 0,22em | Menú, etiquetas, botones |
 
 ## Componentes
 
