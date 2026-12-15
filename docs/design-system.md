@@ -39,18 +39,21 @@ bajadas y botones.
 
 ## Componentes
 
-- **Cabecera**: logo `ARTERIA` en mayúsculas espaciadas; menú en mayúsculas chicas. En el celular, botón de
-  tres líneas que abre un panel oscuro a pantalla completa con las secciones numeradas (el resto de la página
+- **Cabecera**: logo `ARTERIA` en mayúsculas espaciadas; menú en mayúsculas chicas. En celular y tablet
+  (hasta 62rem = 992px), botón de tres líneas que abre un panel oscuro a pantalla completa con las secciones numeradas (el resto de la página
   queda inerte; Escape, el botón o un enlace lo cierran).
 - **Encabezado de sección** (`EncabezadoSeccion.astro`): «Sección 0N», título en mayúsculas, filete y bajada.
 - **Recorrido** (`Recorrido.astro`): en el inicio, un bloque oscuro por sección con número, título grande,
   texto de portada y botón; a la derecha la imagen de la sección o su número en contorno.
-- **Tarjetas** (`.tarjetas` / `.tarjeta`): una por fila en el celular, dos en tablet, tres en escritorio.
+- **Tarjetas** (`.tarjetas` / `.tarjeta`): una por fila en celular y tablet, tres en escritorio (desde 62rem).
   Imagen 3:2 arriba, etiqueta, título, resumen y botón.
 - **Botón** (`.boton`): píldora negra en mayúsculas espaciadas; `.boton--claro` es la versión con contorno.
   Sobre oscuro se invierte solo.
 - **Piezas de texto**: `.etiqueta`, `.numero`, `.filete` (línea corta de 2,5rem).
 - **Pausa** (`.pausa`): píldora sobre las obras generativas.
+- **Pie**: solo «ARTERIA» y «Laboratorio de Arte Electrónico-Digital», centrados.
+- **Lista de reproducción** (`ListaReproduccion.astro`): un reproductor y la lista de temas; elegir un tema lo
+  reproduce y al terminar sigue el próximo. Se usa en la página de cada artista.
 
 ## Secciones administrables
 
@@ -59,3 +62,5 @@ El menú, el pie y el recorrido del inicio salen de `src/content/secciones/` (ge
 - Las secciones **sin ruta** (Música y las que se creen) tienen página automática en `/<nombre>/` con sus
   **Piezas** (gestor → Piezas) como tarjetas, y cada pieza su página `/<sección>/<pieza>/`.
 - Sin piezas, la sección muestra «Próximamente».
+- Una sección con **Artistas** (gestor → Artistas) muestra primero sus artistas; cada uno tiene su página
+  `/<sección>/<artista>/` con la lista de reproducción de sus piezas con audio.

@@ -1,0 +1,132 @@
+---
+// Páginas dentro de una sección creada desde el gestor:
+//   /<sección>/<artista>/  → artista con su lista de reproducción
+//   /<sección>/<pieza>/    → ficha de una pieza
+import Base from '../../layouts/Base.astro';
+import ListaReproduccion from '../../components/ListaReproduccion.astro';
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import { comprobarSeccion } from '../../lib/rutas-reservadas';
+
+type Seccion = CollectionEntry<'secciones'>;
+type Props =
+  | { tipo: 'artista'; artista: CollectionEntry<'artistas'>; seccion: Seccion; temas: CollectionEntry<'piezas'>[] }
+  | { tipo: 'pieza'; pieza: CollectionEntry<'piezas'>; seccion: Seccion; artista?: CollectionEntry<'artistas'> };
+
+export async function getStaticPaths() {
+  const piezas = (await getCollection('piezas', ({ data }) => data.estado === 'publicado'))
+    .sort((a, b) => a.data.orden - b.data.orden || (a.data.fecha?.getTime() ?? 0) - (b.data.fecha?.getTime() ?? 0));
+  const artistas = await getCollection('artistas', ({ data }) => data.estado === 'publicado');
+  const rutas: { params: { seccion: string; slug: string }; props: Props }[] = [];
+  const usados = new Set<string>();
+  const agregar = (seccion: string, slug: string, props: Props) => {
+    const clave = `${seccion}/${slug}`;
+    if (usados.has(clave)) throw new Error(`Dos contenidos usan la misma dirección /${clave}/: cambiale el nombre de archivo a uno.`);
+    usados.add(clave);
+    rutas.push({ params: { seccion, slug }, props });
+  };
+  const publicada = async (ref: CollectionEntry<'piezas'>['data']['seccion']) => {
+    const s = await getEntry(ref);
+    return s && !s.data.ruta && s.data.estado === 'publicado' ? s : undefined;
+  };
+
+  for (const artista of artistas) {
+    const seccion = await publicada(artista.data.seccion);
+    if (!seccion) continue;
+    comprobarSeccion(seccion.id);
+    const temas = piezas.filter((p) => p.data.artista?.id === artista.id && p.data.audio);
+    agregar(seccion.id, artista.id, { tipo: 'artista', artista, seccion, temas });
+  }
+  for (const pieza of piezas) {
+    const seccion = await publicada(pieza.data.seccion);
+    if (!seccion) continue;
+    comprobarSeccion(seccion.id);
+    const artista = artistas.find((a) => a.id === pieza.data.artista?.id);
+    agregar(seccion.id, pieza.id, { tipo: 'pieza', pieza, seccion, artista });
+  }
+  return rutas;
+}
+
+const props = Astro.props as Props;
+const { seccion } = props;
+const fecha = (d: Date) => d.toLocaleDateString('es-UY', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const pieza = props.tipo === 'pieza' ? props.pieza : undefined;
+const Contenido = pieza ? (await render(pieza)).Content : undefined;
+---
+{props.tipo === 'artista' ? (
+  <Base titulo={props.artista.data.nombre} descripcion={props.artista.data.bio ?? `${props.artista.data.nombre} en ${seccion.data.titulo} de ARTERIA.`}>
+    <article class="pieza">
+      <header class="encabezado">
+        <p class="etiqueta"><a href={`/${seccion.id}/`}>{seccion.data.titulo}</a> · Artista</p>
+        <h1 class="pieza__titulo">{props.artista.data.nombre}</h1>
+        <span class="filete" aria-hidden="true"></span>
+        {props.artista.data.bio && <p class="bajada">{props.artista.data.bio}</p>}
+      </header>
+      <div class="pieza__cuerpo">
+        {props.artista.data.imagen && <img class="pieza__imagen" src={props.artista.data.imagen} alt={props.artista.data.alt} />}
+        {props.temas.length ? (
+          <ListaReproduccion
+            artista={props.artista.data.nombre}
+            temas={props.temas.map((t) => ({ titulo: t.data.titulo, audio: t.data.audio!, href: `/${seccion.id}/${t.id}/` }))}
+          />
+        ) : (
+          <p class="etiqueta">Próximamente</p>
+        )}
+        <p class="pieza__acciones"><a class="boton boton--claro" href={`/${seccion.id}/`}>Volver a {seccion.data.titulo}</a></p>
+      </div>
+    </article>
+  </Base>
+) : pieza && Contenido && (
+  <Base titulo={pieza.data.titulo} descripcion={pieza.data.resumen}>
+    <article class="pieza">
+      <header class="encabezado">
+        <p class="etiqueta">
+          <a href={`/${seccion.id}/`}>{seccion.data.titulo}</a>
+          {props.artista && <> · <a href={`/${seccion.id}/${props.artista.id}/`}>{props.artista.data.nombre}</a></>}
+          {pieza.data.fecha && <> · <time datetime={pieza.data.fecha.toISOString().slice(0, 10)}>{fecha(pieza.data.fecha)}</time></>}
+        </p>
+        <h1 class="pieza__titulo">{pieza.data.titulo}</h1>
+        <span class="filete" aria-hidden="true"></span>
+        <p class="bajada">{pieza.data.resumen}</p>
+      </header>
+
+      <div class="pieza__cuerpo">
+        {pieza.data.imagen && <img class="pieza__imagen" src={pieza.data.imagen} alt={pieza.data.alt} />}
+        {pieza.data.audio && <audio class="pieza__medio" controls preload="none" src={pieza.data.audio} aria-label={`Audio: ${pieza.data.titulo}`}></audio>}
+        {pieza.data.video && <video class="pieza__medio" controls preload="metadata" src={pieza.data.video} aria-label={`Video: ${pieza.data.titulo}`}></video>}
+        {pieza.data.transcripcion && (
+          <details class="pieza__transcripcion">
+            <summary>Transcripción</summary>
+            <p>{pieza.data.transcripcion}</p>
+          </details>
+        )}
+        <div class="pieza__texto"><Contenido /></div>
+        <p class="pieza__acciones">
+          {pieza.data.enlace && <a class="boton" href={pieza.data.enlace} rel="noopener">{pieza.data.enlace_texto ?? 'Abrir enlace'}</a>}
+          {props.artista
+            ? <a class="boton boton--claro" href={`/${seccion.id}/${props.artista.id}/`}>Volver a {props.artista.data.nombre}</a>
+            : <a class="boton boton--claro" href={`/${seccion.id}/`}>Volver a {seccion.data.titulo}</a>}
+        </p>
+      </div>
+    </article>
+  </Base>
+)}
+
+<style>
+  .pieza__titulo { font-size: clamp(2rem, 7vw, 3.5rem); max-width: 20ch; }
+  .pieza__cuerpo {
+    max-width: var(--ancho-texto);
+    margin-inline: auto;
+    padding: 0 var(--espacio) var(--espacio-seccion);
+    display: grid;
+    gap: 1.5rem;
+  }
+  .pieza__imagen { width: 100%; border-radius: var(--radio); box-shadow: var(--sombra); }
+  .pieza__medio { width: 100%; }
+  .pieza__transcripcion summary { cursor: pointer; font-weight: 600; min-height: var(--tactil); display: flex; align-items: center; }
+  .pieza__transcripcion p { white-space: pre-line; color: var(--texto-suave); }
+  .pieza__texto :global(p + p) { margin-top: 1rem; }
+  .pieza__texto :global(h2) { font-size: var(--t-h2); margin-top: 2rem; }
+  .pieza__acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .etiqueta a { text-decoration: none; }
+  .etiqueta a:hover { text-decoration: underline; }
+</style>

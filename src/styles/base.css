@@ -254,7 +254,8 @@ h1, h2, h3 { color: var(--tinta); line-height: 1.15; font-weight: 600; }
 }
 .menu-abierto { overflow: hidden; }
 
-@media (min-width: 48rem) {
+/* Escritorio (desde 62rem = 992px): menú horizontal. Antes, siempre el botón hamburguesa. */
+@media (min-width: 62rem) {
   .js .menu__boton { display: none; }
   .js .menu__lista {
     display: flex;
@@ -337,7 +338,7 @@ h1, h2, h3 { color: var(--tinta); line-height: 1.15; font-weight: 600; }
   color: var(--texto-suave);
 }
 
-/* ---------- Tarjetas: una por fila en el celular, dos en tablet, tres en escritorio ---------- */
+/* ---------- Tarjetas: una por fila en celular y tablet, tres en escritorio ---------- */
 .tarjetas {
   list-style: none;
   padding: 0;
@@ -345,7 +346,6 @@ h1, h2, h3 { color: var(--tinta); line-height: 1.15; font-weight: 600; }
   grid-template-columns: 1fr;
   gap: clamp(1.25rem, 3vw, 2rem);
 }
-@media (min-width: 40rem) { .tarjetas { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 62rem) { .tarjetas { grid-template-columns: repeat(3, 1fr); } }
 
 .tarjeta {
@@ -424,23 +424,10 @@ h1, h2, h3 { color: var(--tinta); line-height: 1.15; font-weight: 600; }
 .pie__interior {
   max-width: var(--ancho-max);
   margin-inline: auto;
-  display: grid;
-  gap: 2rem;
+  text-align: center;
 }
-@media (min-width: 48rem) { .pie__interior { grid-template-columns: 1fr auto; align-items: end; } }
-.pie .logo { padding: 0; min-height: 0; }
-.pie__lema { color: var(--sobre-oscuro-suave); margin-top: 0.5rem; }
-.pie__secciones { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
-.pie__secciones a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tactil);
-  font-size: var(--t-etiqueta);
-  letter-spacing: var(--espaciado-mayus);
-  text-transform: uppercase;
-  text-decoration: none;
-}
-.pie__secciones a:hover { text-decoration: underline; }
+.pie .logo { padding: 0; min-height: 0; margin-right: 0; padding-left: 0.35em; }
+.pie__lema { color: var(--sobre-oscuro-suave); margin-top: 0.5rem; letter-spacing: 0.08em; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

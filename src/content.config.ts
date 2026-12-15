@@ -65,8 +65,8 @@ const poesia = defineCollection({
     titulo: z.string(),
     resumen: opcional(z.string()),
     tipo: z.enum(['texto', 'interactiva', 'participativa']).default('interactiva'),
-    /** URL de la obra (las obras interactivas viven en public/poesia/) */
-    enlace: z.string(),
+    /** URL de la obra. Vacío = la tarjeta se muestra como «Próximamente», sin enlace. */
+    enlace: opcional(z.string()),
     imagen: z.string(),
     alt: z.string().min(5),
     orden: z.number().default(100),
@@ -148,6 +148,8 @@ const piezas = defineCollection({
     .object({
       titulo: z.string(),
       seccion: reference('secciones'),
+      /** Artista (opcional): la pieza entra en su lista de reproducción */
+      artista: opcional(reference('artistas')),
       resumen: z.string().min(20),
       fecha: opcional(z.coerce.date()),
       orden: z.number().default(100),
@@ -169,4 +171,23 @@ const piezas = defineCollection({
     }),
 });
 
-export const collections = { ensayos, poesia, obras, paginas, secciones, piezas };
+/** Artistas de una sección (por ejemplo, Música): cada uno tiene su página con la lista de reproducción. */
+const artistas = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/artistas' }),
+  schema: z
+    .object({
+      nombre: z.string(),
+      seccion: reference('secciones'),
+      /** Texto breve sobre el artista */
+      bio: opcional(z.string()),
+      imagen: opcional(z.string()),
+      alt: opcional(z.string()),
+      orden: z.number().default(100),
+      estado,
+    })
+    .refine((a) => !a.imagen || (a.alt ?? '').trim().length > 0, {
+      message: 'La imagen del artista necesita su texto alternativo (alt).',
+    }),
+});
+
+export const collections = { ensayos, poesia, obras, paginas, secciones, piezas, artistas };
