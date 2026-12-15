@@ -150,7 +150,7 @@ collections:
           - { label: Interactiva, value: interactiva }
           - { label: Participativa, value: participativa }
         default: interactiva
-      - { name: enlace, label: Enlace a la obra, widget: string, hint: 'Ejemplo: /poesia/poema-sintierra.html' }
+      - { name: enlace, label: Enlace a la obra, widget: string, required: false, hint: 'Ejemplo: /poesia/acrostico/. Vacío = la tarjeta dice «Próximamente».' }
       - { name: imagen, label: Imagen de la tarjeta, widget: image }
       - name: alt
         label: Texto alternativo de la imagen
@@ -330,6 +330,15 @@ collections:
         search_fields: [titulo]
         display_fields: [titulo]
         hint: Solo funcionan las secciones sin «ruta de página propia» (por ejemplo, Música).
+      - name: artista
+        label: Artista
+        widget: relation
+        collection: artistas
+        value_field: '{{slug}}'
+        search_fields: [nombre]
+        display_fields: [nombre]
+        required: false
+        hint: Opcional. Con artista y audio, la pieza entra en la lista de reproducción de ese artista.
       - name: resumen
         label: Resumen
         widget: text
@@ -352,6 +361,42 @@ collections:
           - { label: Borrador (no se publica), value: borrador }
           - { label: Publicado, value: publicado }
         default: borrador
+
+  # ------------------------------------------------------------------ ARTISTAS
+  - name: artistas
+    label: Artistas
+    label_singular: Artista
+    description: Artistas de una sección (por ejemplo, Música). Cada artista tiene su página con la lista de reproducción de sus piezas.
+    folder: src/content/artistas
+    create: true
+    extension: md
+    format: frontmatter
+    slug: '{{slug}}'
+    identifier_field: nombre
+    summary: '{{orden}} · {{nombre}} — {{estado}}'
+    sortable_fields: [orden, nombre]
+    preview_path: 'musica/{{slug}}/'
+    fields:
+      - { name: nombre, label: Nombre, widget: string }
+      - name: seccion
+        label: Sección
+        widget: relation
+        collection: secciones
+        value_field: '{{slug}}'
+        search_fields: [titulo]
+        display_fields: [titulo]
+        default: musica
+      - { name: bio, label: Texto breve, widget: text, required: false }
+      - { name: imagen, label: Foto o imagen, widget: image, required: false }
+      - { name: alt, label: Texto alternativo de la imagen, widget: string, required: false, hint: Obligatorio si hay imagen. }
+      - { name: orden, label: Orden, widget: number, value_type: int, default: 100 }
+      - name: estado
+        label: Estado
+        widget: select
+        options:
+          - { label: Borrador (no se publica), value: borrador }
+          - { label: Publicado, value: publicado }
+        default: publicado
 
   # ------------------------------------------------------------------ PÁGINAS
   - name: paginas
