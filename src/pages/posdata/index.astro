@@ -2,6 +2,12 @@
 import Base from '../../layouts/Base.astro';
 import Portada from '../../components/Portada.astro';
 import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
+import Tarjeta from '../../components/Tarjeta.astro';
+import { getCollection } from 'astro:content';
+
+// Obras de Posdata: piezas de la sección «posdata» (gestor → Piezas). Enlazan a su obra (campo «enlace»).
+const obras = (await getCollection('piezas', ({ data }) => data.estado !== 'borrador' && data.seccion.id === 'posdata'))
+  .sort((a, b) => a.data.orden - b.data.orden);
 ---
 <Base
   titulo="Posdata"
@@ -14,4 +20,21 @@ import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
     descripcion="Un punto blanco late dentro de un círculo sobre fondo negro, con una flecha que invita a bajar."
   />
   <EncabezadoSeccion seccion="posdata" />
+  {obras.length > 0 && (
+    <div class="contenedor">
+      <ul class="tarjetas">
+        {obras.map(({ data }) => (
+          <li>
+            <Tarjeta
+              titulo={data.titulo}
+              resumen={data.resumen}
+              imagen={data.imagen}
+              alt={data.alt}
+              href={data.estado === 'publicado' ? data.enlace : undefined}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
 </Base>

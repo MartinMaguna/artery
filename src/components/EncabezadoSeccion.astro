@@ -8,11 +8,12 @@ interface Props {
   /** Título visual distinto del nombre (por ejemplo P0ES1A); el nombre real queda para lectores de pantalla */
   tituloVisual?: string;
 }
-const { seccion, tituloVisual } = Astro.props;
+const { seccion } = Astro.props;
 const secciones = await obtenerSecciones();
 const i = secciones.findIndex((s) => s.id === seccion);
 const s = secciones[i];
 if (!s) throw new Error(`No existe la sección "${seccion}" en src/content/secciones/`);
+const tituloVisual = Astro.props.tituloVisual ?? s.data.titulo_visual;
 ---
 <header class="encabezado">
   <p class="etiqueta">Sección {numero(i + 1)}</p>

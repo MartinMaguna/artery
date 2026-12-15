@@ -51,8 +51,11 @@ collections:
       - name: resumen
         label: Resumen
         widget: text
-        hint: Se usa en la tarjeta de la sección Ensayos y como descripción para buscadores y redes. Mínimo 40 caracteres.
+        required: false
+        hint: Se usa en la tarjeta de la sección Ensayos y como descripción para buscadores y redes. Mínimo 40 caracteres. Obligatorio salvo en «Próximamente».
         pattern: ['^[\s\S]{40,}$', 'El resumen necesita al menos 40 caracteres.']
+      - { name: imagen, label: Imagen de la tarjeta, widget: image, required: false, hint: Solo si el ensayo no tiene obra p5 de tarjeta. }
+      - { name: alt, label: Texto alternativo de la imagen, widget: string, required: false, hint: Obligatorio si hay imagen. }
       - { name: fecha, label: Fecha, widget: datetime, required: false }
       - { name: autoria, label: Autoría, widget: string, required: false }
       - name: orden
@@ -67,6 +70,7 @@ collections:
         options:
           - { label: Borrador (no se publica), value: borrador }
           - { label: Publicado, value: publicado }
+          - { label: Próximamente (solo la tarjeta, sin enlace), value: proximamente }
         default: borrador
       - name: body
         label: Texto del ensayo
@@ -164,6 +168,7 @@ collections:
         options:
           - { label: Borrador (no se publica), value: borrador }
           - { label: Publicado, value: publicado }
+          - { label: Próximamente (solo la tarjeta, sin enlace), value: proximamente }
         default: borrador
 
   # ------------------------------------------------------------------ OBRAS INTERACTIVAS
@@ -279,6 +284,7 @@ collections:
     sortable_fields: [orden, titulo]
     fields:
       - { name: titulo, label: Nombre, widget: string, hint: 'Así se ve en el menú, por ejemplo «Música».' }
+      - { name: titulo_visual, label: Título con estilo, widget: string, required: false, hint: 'Opcional. Cómo se ve el título en la página y en el inicio, por ejemplo P0ES1A o V1SUALES.' }
       - name: resumen
         label: Texto de portada
         widget: text
@@ -342,8 +348,8 @@ collections:
       - name: resumen
         label: Resumen
         widget: text
-        hint: Se ve en la tarjeta y sirve de descripción para buscadores. Mínimo 20 caracteres.
-        pattern: ['^[\s\S]{20,}$', 'El resumen necesita al menos 20 caracteres.']
+        required: false
+        hint: Se ve en la tarjeta y sirve de descripción para buscadores. Mínimo 20 caracteres. Obligatorio salvo en «Próximamente».
       - { name: fecha, label: Fecha, widget: datetime, required: false, time_format: false, format: 'YYYY-MM-DD' }
       - { name: imagen, label: Imagen, widget: image, required: false }
       - { name: alt, label: Texto alternativo de la imagen, widget: string, required: false, hint: Obligatorio si hay imagen. }
@@ -360,6 +366,7 @@ collections:
         options:
           - { label: Borrador (no se publica), value: borrador }
           - { label: Publicado, value: publicado }
+          - { label: Próximamente (solo la tarjeta, sin enlace), value: proximamente }
         default: borrador
 
   # ------------------------------------------------------------------ ARTISTAS

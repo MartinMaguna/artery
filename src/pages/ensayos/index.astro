@@ -2,9 +2,10 @@
 import Base from '../../layouts/Base.astro';
 import Portada from '../../components/Portada.astro';
 import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
+import Tarjeta from '../../components/Tarjeta.astro';
 import { getCollection } from 'astro:content';
 
-const ensayos = (await getCollection('ensayos', ({ data }) => data.estado === 'publicado'))
+const ensayos = (await getCollection('ensayos', ({ data }) => data.estado !== 'borrador'))
   .sort((a, b) => a.data.orden - b.data.orden);
 ---
 <Base
@@ -22,14 +23,15 @@ const ensayos = (await getCollection('ensayos', ({ data }) => data.estado === 'p
     <ul class="tarjetas">
       {ensayos.map(({ id, data }) => (
         <li>
-          <article class="tarjeta">
-            {data.visual && (
-              <div class="tarjeta__visual" id={data.visual.contenedor} role="img" aria-label={data.visual.descripcion}></div>
-            )}
-            <h2>{data.titulo}</h2>
-            <p>{data.resumen}</p>
-            <a class="boton" href={`/ensayos/${id}/`}>Leer<span class="sr-only">: {data.titulo}</span></a>
-          </article>
+          <Tarjeta
+            titulo={data.titulo}
+            resumen={data.resumen}
+            href={data.estado === 'publicado' ? `/ensayos/${id}/` : undefined}
+            accion="Leer"
+            visual={data.visual}
+            imagen={data.imagen}
+            alt={data.alt}
+          />
         </li>
       ))}
     </ul>

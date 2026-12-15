@@ -28,14 +28,17 @@ bajadas y botones.
 ## Tipografía
 
 **Jost** (variable, libre), geométrica, en todo el sitio. Excepción: el libro del Acróstico usa Crimson Pro.
+Como Jost tiene letras chicas, la base del sitio es **18 px** (`html { font-size: 112.5% }`): todos los `rem` se
+miden desde ahí, así que el texto corrido queda en unos 19 px.
 
 | Token | Uso |
 |---|---|
 | `--t-h1` `clamp(2.5rem, 9vw, 4.5rem)` | Títulos de sección (`.titulo-seccion`, en mayúsculas) |
 | `--t-h2` `clamp(1.75rem, 5vw, 2.5rem)` | Subtítulos |
-| `--t-h3` `1.25rem` | Título de tarjeta |
-| `--t-texto` `1.0625rem`, interlineado 1,7 | Texto corrido |
-| `--t-etiqueta` `0.75rem`, mayúsculas, `--espaciado-mayus` 0,22em | Menú, etiquetas, botones |
+| `--t-h3` `1.3125rem` | Título de tarjeta |
+| `--t-texto` `1.0625rem` (≈19 px), interlineado 1,7 | Texto corrido |
+| `--t-chico` `1rem` (18 px) | Resúmenes de tarjeta |
+| `--t-etiqueta` `0.8125rem`, mayúsculas, `--espaciado-mayus` 0,22em | Menú, etiquetas, botones |
 
 ## Componentes
 
@@ -47,6 +50,8 @@ bajadas y botones.
   texto de portada y botón; a la derecha la imagen de la sección o su número en contorno.
 - **Tarjetas** (`.tarjetas` / `.tarjeta`): una por fila en celular y tablet, tres en escritorio (desde 62rem).
   Imagen 3:2 arriba, etiqueta, título, resumen y botón.
+- **Tarjeta** (`Tarjeta.astro`): la misma en todas las secciones. Sin enlace dice «Próximamente»; sin imagen
+  muestra la inicial del título sobre el gradiente oscuro.
 - **Botón** (`.boton`): píldora negra en mayúsculas espaciadas; `.boton--claro` es la versión con contorno.
   Sobre oscuro se invierte solo.
 - **Piezas de texto**: `.etiqueta`, `.numero`, `.filete` (línea corta de 2,5rem).

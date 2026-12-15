@@ -1,0 +1,36 @@
+---
+/**
+ * Tarjeta común de todas las secciones. Sin enlace se muestra como «Próximamente».
+ * Sin imagen ni obra p5, la parte visual es la inicial del título sobre el gradiente oscuro.
+ */
+interface Props {
+  titulo: string;
+  resumen?: string;
+  href?: string;
+  /** Texto del botón */
+  accion?: string;
+  imagen?: string;
+  alt?: string;
+  /** Obra p5 que se monta en la tarjeta (ensayos) */
+  visual?: { contenedor: string; descripcion: string };
+  /** Etiqueta arriba del título (fecha, cantidad de temas…) */
+  etiqueta?: string;
+  nivel?: 'h2' | 'h3';
+}
+const { titulo, resumen, href, accion = 'Entrar', imagen, alt, visual, etiqueta, nivel = 'h2' } = Astro.props;
+const Titulo = nivel;
+const inicial = titulo.replace(/^[^\p{L}\p{N}]+/u, '').slice(0, 1).toUpperCase();
+---
+<article class="tarjeta">
+  {visual ? (
+    <div class="tarjeta__visual" id={visual.contenedor} role="img" aria-label={visual.descripcion}></div>
+  ) : imagen ? (
+    <div class="tarjeta__visual"><img src={imagen} alt={alt} loading="lazy" decoding="async" /></div>
+  ) : (
+    <div class="tarjeta__visual tarjeta__visual--letra" aria-hidden="true"><span>{inicial}</span></div>
+  )}
+  {(etiqueta || !href) && <p class="etiqueta">{href ? etiqueta : 'Próximamente'}</p>}
+  <Titulo>{titulo}</Titulo>
+  {resumen && <p>{resumen}</p>}
+  {href && <a class="boton" href={href}>{accion}<span class="sr-only">: {titulo}</span></a>}
+</article>
