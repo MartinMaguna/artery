@@ -38,10 +38,10 @@
   --fuente-texto: var(--fuente);
   --fuente-titulo: var(--fuente);
   --espaciado-mayus: 0.22em;
-  --t-etiqueta: 0.8125rem;
-  --t-chico: 1rem;
+  --t-etiqueta: 0.75rem;
+  --t-chico: 0.9375rem;
   --t-texto: 1.0625rem;
-  --t-h3: 1.3125rem;
+  --t-h3: 1.25rem;
   --t-h2: clamp(1.75rem, 5vw, 2.5rem);
   --t-h1: clamp(2.5rem, 9vw, 4.5rem);
 
@@ -50,7 +50,7 @@
   --espacio-seccion: clamp(3rem, 10vw, 7rem);
   --ancho-max: 72rem;
   --ancho-texto: 42rem;
-  --alto-cabecera: 4rem;
+  --alto-cabecera: 4.5rem;
   --radio: 6px;
   --radio-pildora: 999px;
   --sombra: 0 30px 60px -25px rgba(0, 0, 0, 0.35);
@@ -62,8 +62,6 @@
 * { margin: 0; }
 
 html {
-  /* Jost tiene letras chicas: la base es 18px (112,5%) para que se lea bien en el celular */
-  font-size: 112.5%;
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: var(--alto-cabecera);
 }
@@ -156,7 +154,7 @@ h1, h2, h3 { color: var(--tinta); line-height: 1.15; font-weight: 600; }
   display: inline-flex;
   align-items: center;
   min-height: var(--tactil);
-  font-size: 1.1875rem;
+  font-size: 1.125rem;
   font-weight: 600;
   letter-spacing: 0.35em;
   margin-right: -0.35em; /* compensa el espaciado de la última letra */
@@ -336,7 +334,7 @@ h1, h2, h3 { color: var(--tinta); line-height: 1.15; font-weight: 600; }
 }
 .bajada {
   max-width: var(--ancho-texto);
-  font-size: 1.1875rem;
+  font-size: 1.125rem;
   color: var(--texto-suave);
 }
 
