@@ -8,5 +8,5 @@ en_inicio: true
 imagen: ''
 alt: ''
 ruta: /posdata/
-estado: borrador
+estado: publicado
 ---
