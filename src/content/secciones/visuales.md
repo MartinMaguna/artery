@@ -8,5 +8,5 @@ en_inicio: true
 imagen: ''
 alt: ''
 ruta: ''
-estado: borrador
+estado: publicado
 ---
