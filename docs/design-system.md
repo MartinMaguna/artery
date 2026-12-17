@@ -56,8 +56,12 @@ Base del navegador (16 px): el texto corrido queda en 17 px.
 - **Piezas de texto**: `.etiqueta`, `.numero`, `.filete` (línea corta de 2,5rem).
 - **Pausa** (`.pausa`): píldora sobre las obras generativas.
 - **Pie**: solo «ARTERIA» y «Laboratorio de Arte Electrónico-Digital», centrados.
-- **Lista de reproducción** (`ListaReproduccion.astro`): un reproductor y la lista de temas; elegir un tema lo
-  reproduce y al terminar sigue el próximo. Se usa en la página de cada artista.
+- **Reproductor** (`Reproductor.astro`): estilo app de música, sobre oscuro. Portada del tema con forma de disco,
+  título y artista, barra de avance con forma de onda (control deslizante con el tiempo en palabras), botones
+  redondos anterior / reproducir / siguiente y la lista de temas con miniatura y duración (campo `duracion` de la pieza).
+  Elegir un tema lo reproduce y al terminar sigue el próximo; también responde a los controles del celular
+  (pantalla bloqueada). Sin JavaScript queda el reproductor del navegador. Se usa en el índice de Música
+  (todos los temas) y en la página de cada artista. Las secciones con artistas se ven enteras sobre oscuro.
 
 ## Secciones administrables
 

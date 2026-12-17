@@ -1,10 +1,11 @@
 ---
 // Página automática de una sección creada desde el gestor (sin "ruta" propia).
-// Si la sección tiene artistas (como Música), muestra primero sus artistas; cada uno lleva a su
-// página con la lista de reproducción. Las piezas sin artista se muestran como tarjetas.
+// Si la sección tiene artistas (como Música), se ve como un reproductor: fondo oscuro, todos los temas
+// en un reproductor y la lista de artistas (cada uno lleva a su página). Las piezas sin artista van como tarjetas.
 import Base from '../../layouts/Base.astro';
 import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
+import Reproductor from '../../components/Reproductor.astro';
 import { getCollection } from 'astro:content';
 import { obtenerSecciones } from '../../lib/secciones';
 import { comprobarSeccion } from '../../lib/rutas-reservadas';
@@ -21,6 +22,8 @@ const piezas = (await getCollection('piezas', ({ data }) => data.estado !== 'bor
 const artistas = (await getCollection('artistas', ({ data }) => data.estado === 'publicado' && data.seccion.id === seccion.id))
   .sort((a, b) => a.data.orden - b.data.orden || a.data.nombre.localeCompare(b.data.nombre));
 const temas = (id: string) => piezas.filter((p) => p.data.artista?.id === id && p.data.audio && p.data.estado === 'publicado').length;
+const conAudio = piezas.filter((p) => p.data.estado === 'publicado' && p.data.audio && artistas.some((a) => a.id === p.data.artista?.id));
+const nombre = (id?: string) => artistas.find((a) => a.id === id)?.data.nombre;
 const sueltas = piezas.filter((p) => !p.data.artista || !artistas.some((a) => a.id === p.data.artista?.id));
 const fecha = (d: Date, dia = false) =>
   d.toLocaleDateString('es-UY', { year: 'numeric', month: 'long', ...(dia ? { day: 'numeric' } : {}), timeZone: 'UTC' });
@@ -31,24 +34,42 @@ const fecha = (d: Date, dia = false) =>
       <img src={seccion.data.imagen} alt={seccion.data.alt} />
     </div>
   )}
+  <div class:list={[{ 'musica sobre-oscuro': artistas.length > 0 }]}>
   <EncabezadoSeccion seccion={seccion.id} />
   <div class="contenedor">
+    {conAudio.length > 0 && (
+      <div class="seccion__bloque">
+        <Reproductor
+          tituloLista="Todos los temas"
+          temas={conAudio.map((t) => ({
+            titulo: t.data.titulo,
+            artista: nombre(t.data.artista?.id),
+            audio: t.data.audio!,
+            href: `/${seccion.id}/${t.id}/`,
+            imagen: t.data.imagen,
+            alt: t.data.alt,
+            duracion: t.data.duracion,
+          }))}
+        />
+      </div>
+    )}
+
     {artistas.length > 0 && (
       <section aria-labelledby="titulo-artistas" class="seccion__bloque">
         <h2 id="titulo-artistas" class="etiqueta">Artistas</h2>
-        <ul class="tarjetas">
+        <ul class="artistas">
           {artistas.map(({ id, data }) => (
             <li>
-              <Tarjeta
-                nivel="h3"
-                titulo={data.nombre}
-                resumen={data.bio}
-                imagen={data.imagen}
-                alt={data.alt}
-                etiqueta={temas(id) ? `${temas(id)} ${temas(id) === 1 ? 'tema' : 'temas'}` : 'Próximamente'}
-                href={`/${seccion.id}/${id}/`}
-                accion="Escuchar"
-              />
+              <a class="artistas__enlace" href={`/${seccion.id}/${id}/`}>
+                <span class="artistas__avatar" aria-hidden="true">
+                  {data.imagen ? <img src={data.imagen} alt="" loading="lazy" decoding="async" /> : <span>{data.nombre.slice(0, 1).toUpperCase()}</span>}
+                </span>
+                <span class="artistas__texto">
+                  <span class="artistas__nombre">{data.nombre}</span>
+                  <span class="artistas__temas">{temas(id) ? `${temas(id)} ${temas(id) === 1 ? 'tema' : 'temas'}` : 'Próximamente'}</span>
+                </span>
+                <svg class="artistas__flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+              </a>
             </li>
           ))}
         </ul>
@@ -85,9 +106,44 @@ const fecha = (d: Date, dia = false) =>
       </div>
     )}
   </div>
+  </div>
 </Base>
 
 <style>
+  .musica { padding-bottom: var(--espacio-seccion); min-height: calc(100dvh - var(--alto-cabecera)); }
+  .artistas { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+  @media (min-width: 62rem) { .artistas { grid-template-columns: repeat(3, 1fr); gap: 1rem; } }
+  .artistas__enlace {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-radius: calc(var(--radio) * 2);
+    color: var(--sobre-oscuro);
+    text-decoration: none;
+    transition: background var(--transicion);
+  }
+  .artistas__enlace:hover { background: var(--oscuro-2); }
+  .artistas__enlace:hover .artistas__nombre { text-decoration: underline; }
+  .artistas__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--oscuro-2);
+    color: var(--sobre-oscuro-suave);
+    font-size: 1.75rem;
+    font-weight: 700;
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.8);
+  }
+  .artistas__avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .artistas__texto { flex: 1; min-width: 0; display: grid; }
+  .artistas__nombre { font-weight: 600; font-size: var(--t-h3); line-height: 1.3; }
+  .artistas__temas { font-size: var(--t-chico); color: var(--sobre-oscuro-suave); }
+  .artistas__flecha { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: var(--sobre-oscuro-suave); stroke-width: 2; }
   .seccion__portada { aspect-ratio: 21 / 9; max-height: 60dvh; overflow: hidden; }
   .seccion__portada img { width: 100%; height: 100%; object-fit: cover; }
   .seccion__bloque + .seccion__bloque { margin-top: var(--espacio-seccion); }
