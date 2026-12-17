@@ -1,6 +1,12 @@
 ---
 titulo: Posdata
-resumen: Poesía basada en datos. No solo conocer la realidad a través de los datos, sino también sentirla, interrogarla y resignificarla.
+titulo_visual: ''
+resumen: ¿Qué sucede cuando los datos dejan de ser exclusivamente instrumentos para conocer la realidad y se convierten en materiales para experimentarla, interpretarla y transformarla?
 orden: 4
+en_menu: true
+en_inicio: true
+imagen: ''
+alt: ''
 ruta: /posdata/
+estado: borrador
 ---
