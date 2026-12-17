@@ -1,5 +1,12 @@
 ---
 titulo: Música
-resumen: Sonido, composición y escucha. Piezas sonoras y musicales del laboratorio.
+titulo_visual: ''
+resumen: Composiciones del laboratorio.
 orden: 3
+en_menu: true
+en_inicio: true
+imagen: ''
+alt: ''
+ruta: ''
+estado: borrador
 ---
