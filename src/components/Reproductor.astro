@@ -1,0 +1,454 @@
+---
+/**
+ * Reproductor de música: portada del tema que suena, título, artista, barra de avance con forma de onda,
+ * botones anterior / reproducir / siguiente y la lista de temas. Elegir un tema lo reproduce y al terminar
+ * sigue el próximo.
+ *
+ * Accesible: todo se maneja con teclado (la barra de avance es un control deslizante con el tiempo en
+ * palabras), los cambios de tema se anuncian y sin JavaScript queda el reproductor nativo del navegador.
+ */
+interface Tema {
+  titulo: string;
+  artista?: string;
+  audio: string;
+  /** Página de la pieza */
+  href: string;
+  imagen?: string;
+  alt?: string;
+  duracion?: string;
+}
+interface Props {
+  temas: Tema[];
+  /** Título de la lista (h2) */
+  tituloLista?: string;
+  /** Prefijo para ids únicos si hay más de un reproductor en la página */
+  id?: string;
+}
+const { temas, tituloLista = 'Temas', id = 'reproductor' } = Astro.props;
+const primero = temas[0];
+const inicial = (t: string) => t.replace(/^[^\p{L}\p{N}]+/u, '').slice(0, 1).toUpperCase();
+
+// Forma de onda decorativa: alturas fijas (siempre las mismas) para no depender del audio.
+const barras = Array.from({ length: 64 }, (_, i) => {
+  const v = Math.abs(Math.sin(i * 1.7) * 0.6 + Math.sin(i * 0.43) * 0.4);
+  return Math.round(18 + v * 82);
+});
+---
+<section class="repro" aria-labelledby={`${id}-titulo`} data-repro>
+  <div class="repro__reproductor">
+    <div class="repro__portada" data-portada>
+      {primero.imagen
+        ? <img src={primero.imagen} alt={primero.alt ?? ''} data-portada-img />
+        : <img hidden alt="" data-portada-img />}
+      <span class="repro__letra" aria-hidden="true" data-portada-letra hidden={!!primero.imagen}>{inicial(primero.titulo)}</span>
+      <span class="repro__disco" aria-hidden="true"></span>
+    </div>
+
+    <div class="repro__datos">
+      <p class="etiqueta">Sonando</p>
+      <p class="repro__titulo" aria-live="polite" data-titulo>{primero.titulo}</p>
+      {primero.artista !== undefined && (
+        <p class="repro__artista"><span>artista</span> <strong data-artista>{primero.artista}</strong></p>
+      )}
+    </div>
+
+    <audio class="repro__nativo" controls preload="metadata" src={primero.audio} aria-label={`Reproductor: ${primero.titulo}`} data-audio></audio>
+
+    <div class="repro__mandos" hidden data-mandos>
+      <div class="repro__avance">
+        <svg class="repro__onda" viewBox={`0 0 ${barras.length * 6} 100`} preserveAspectRatio="none" aria-hidden="true">
+          {barras.map((h, i) => <rect x={i * 6 + 2} y={(100 - h) / 2} width="2" height={h} rx="1" />)}
+        </svg>
+        <svg class="repro__onda repro__onda--hecha" viewBox={`0 0 ${barras.length * 6} 100`} preserveAspectRatio="none" aria-hidden="true">
+          {barras.map((h, i) => <rect x={i * 6 + 2} y={(100 - h) / 2} width="2" height={h} rx="1" />)}
+        </svg>
+        <input class="repro__rango" type="range" min="0" max="100" step="1" value="0" aria-label="Avance del tema" aria-valuetext="0:00" data-rango />
+      </div>
+      <p class="repro__tiempos numero" aria-hidden="true"><span data-actual>0:00</span><span data-total>{primero.duracion ?? '–:––'}</span></p>
+      <div class="repro__botones">
+        <button type="button" class="repro__boton" aria-label="Tema anterior" data-anterior>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z" /></svg>
+        </button>
+        <button type="button" class="repro__boton repro__boton--grande" aria-label="Reproducir" data-play>
+          <svg class="repro__icono-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+          <svg class="repro__icono-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
+        </button>
+        <button type="button" class="repro__boton" aria-label="Tema siguiente" data-siguiente>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z" /></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="repro__lista">
+    <h2 id={`${id}-titulo`} class="etiqueta">{tituloLista}</h2>
+    <ol class="repro__temas">
+      {temas.map((t, i) => (
+        <li class="repro__fila">
+          <button
+            type="button"
+            class="repro__tema"
+            data-tema={i}
+            data-audio-src={t.audio}
+            data-titulo={t.titulo}
+            data-artista={t.artista}
+            data-imagen={t.imagen}
+            data-alt={t.alt}
+            data-duracion={t.duracion}
+            aria-current={i === 0 ? 'true' : undefined}
+          >
+            <span class="repro__mini" aria-hidden="true">
+              {t.imagen ? <img src={t.imagen} alt="" loading="lazy" decoding="async" /> : <span>{inicial(t.titulo)}</span>}
+              <svg class="repro__mini-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+            </span>
+            <span class="repro__tema-texto">
+              <span class="repro__tema-titulo">{t.titulo}</span>
+              {t.artista && <span class="repro__tema-artista">{t.artista}</span>}
+            </span>
+            {t.duracion && <span class="repro__duracion numero"><span class="sr-only">, duración </span>{t.duracion}</span>}
+            <span class="sr-only">: reproducir</span>
+          </button>
+          <a class="repro__ficha" href={t.href}>Ficha<span class="sr-only"> de {t.titulo}</span></a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  const tiempo = (s: number) => {
+    if (!Number.isFinite(s)) return '–:––';
+    const m = Math.floor(s / 60);
+    return `${m}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-repro]').forEach((repro) => {
+    const $ = <T extends Element>(sel: string) => repro.querySelector<T>(sel)!;
+    const audio = $<HTMLAudioElement>('[data-audio]');
+    const mandos = $<HTMLElement>('[data-mandos]');
+    const play = $<HTMLButtonElement>('[data-play]');
+    const rango = $<HTMLInputElement>('[data-rango]');
+    const actualTxt = $<HTMLElement>('[data-actual]');
+    const totalTxt = $<HTMLElement>('[data-total]');
+    const titulo = $<HTMLElement>('[data-titulo]');
+    const artista = repro.querySelector<HTMLElement>('[data-artista]');
+    const img = $<HTMLImageElement>('[data-portada-img]');
+    const letra = $<HTMLElement>('[data-portada-letra]');
+    const temas = [...repro.querySelectorAll<HTMLButtonElement>('[data-tema]')];
+    let actual = 0;
+    let arrastrando = false;
+
+    // Con JavaScript: mandos propios en lugar de los del navegador.
+    audio.removeAttribute('controls');
+    audio.hidden = true;
+    mandos.hidden = false;
+    if (temas.length < 2) {
+      $<HTMLButtonElement>('[data-anterior]').hidden = true;
+      $<HTMLButtonElement>('[data-siguiente]').hidden = true;
+    }
+
+    const pintar = () => {
+      const total = audio.duration;
+      const pos = audio.currentTime;
+      const pct = Number.isFinite(total) && total > 0 ? (pos / total) * 100 : 0;
+      repro.style.setProperty('--avance', `${pct}%`);
+      if (!arrastrando) rango.value = String(Math.floor(pos));
+      actualTxt.textContent = tiempo(pos);
+      rango.setAttribute('aria-valuetext', `${tiempo(pos)} de ${tiempo(total)}`);
+    };
+
+    const sesion = () => {
+      if (!('mediaSession' in navigator)) return;
+      const t = temas[actual].dataset;
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: t.titulo,
+        artist: t.artista ?? 'ARTERIA',
+        album: 'ARTERIA',
+        artwork: t.imagen ? [{ src: new URL(t.imagen, location.href).href }] : [],
+      });
+    };
+
+    const elegir = (i: number, reproducir = true) => {
+      actual = (i + temas.length) % temas.length;
+      const t = temas[actual];
+      temas.forEach((b) => b.removeAttribute('aria-current'));
+      t.setAttribute('aria-current', 'true');
+      const d = t.dataset;
+      audio.src = d.audioSrc!;
+      titulo.textContent = d.titulo!;
+      if (artista) artista.textContent = d.artista ?? '';
+      if (d.imagen) {
+        img.src = d.imagen;
+        img.alt = d.alt ?? '';
+        img.hidden = false;
+        letra.hidden = true;
+      } else {
+        img.hidden = true;
+        letra.textContent = d.titulo!.replace(/^[^\p{L}\p{N}]+/u, '').slice(0, 1).toUpperCase();
+        letra.hidden = false;
+      }
+      totalTxt.textContent = d.duracion ?? '–:––';
+      rango.value = '0';
+      pintar();
+      sesion();
+      if (reproducir) audio.play().catch(() => {});
+    };
+
+    play.addEventListener('click', () => (audio.paused ? audio.play().catch(() => {}) : audio.pause()));
+    temas.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        if (i === actual) play.click();
+        else elegir(i);
+      }),
+    );
+    $('[data-anterior]').addEventListener('click', () => {
+      // Como en cualquier reproductor: si ya avanzó, «anterior» vuelve al principio del tema.
+      if (audio.currentTime > 3) audio.currentTime = 0;
+      else elegir(actual - 1);
+    });
+    $('[data-siguiente]').addEventListener('click', () => elegir(actual + 1));
+
+    audio.addEventListener('loadedmetadata', () => {
+      rango.max = String(Math.floor(audio.duration) || 100);
+      totalTxt.textContent = tiempo(audio.duration);
+      pintar();
+    });
+    audio.addEventListener('timeupdate', pintar);
+    audio.addEventListener('play', () => {
+      repro.dataset.sonando = 'true';
+      play.setAttribute('aria-label', 'Pausar');
+    });
+    audio.addEventListener('pause', () => {
+      delete repro.dataset.sonando;
+      play.setAttribute('aria-label', 'Reproducir');
+    });
+    audio.addEventListener('ended', () => {
+      if (actual < temas.length - 1) elegir(actual + 1);
+    });
+
+    rango.addEventListener('input', () => {
+      arrastrando = true;
+      audio.currentTime = Number(rango.value);
+      pintar();
+    });
+    rango.addEventListener('change', () => (arrastrando = false));
+
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.setActionHandler('play', () => audio.play());
+      navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+      navigator.mediaSession.setActionHandler('previoustrack', () => elegir(actual - 1));
+      navigator.mediaSession.setActionHandler('nexttrack', () => elegir(actual + 1));
+    }
+    sesion();
+  });
+</script>
+
+<style>
+  .repro {
+    --avance: 0%;
+    display: grid;
+    gap: clamp(2rem, 5vw, 3rem);
+    align-items: start;
+  }
+  @media (min-width: 62rem) {
+    .repro { grid-template-columns: minmax(20rem, 26rem) 1fr; }
+  }
+
+  /* ----- Reproductor ----- */
+  .repro__reproductor {
+    display: grid;
+    gap: 1.25rem;
+    padding-bottom: 1.75rem;
+    background: var(--oscuro-2);
+    border-radius: calc(var(--radio) * 4);
+    box-shadow: var(--sombra);
+    overflow: hidden;
+    text-align: center;
+  }
+  .repro__portada {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--gradiente-oscuro);
+    /* Media luna abajo, como un disco que asoma */
+    border-radius: 0 0 50% 50% / 0 0 22% 22%;
+  }
+  .repro__portada img { width: 100%; height: 100%; object-fit: cover; }
+  .repro__letra {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--linea-oscura);
+    font-size: clamp(7rem, 30vw, 11rem);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .repro__disco {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 38%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    border: clamp(1.25rem, 6vw, 2rem) solid rgba(236, 236, 236, 0.35);
+    background: var(--oscuro-2);
+    background-clip: padding-box;
+  }
+  .repro[data-sonando] .repro__disco { animation: girar 6s linear infinite; }
+  @keyframes girar { to { rotate: 1turn; } }
+  @media (prefers-reduced-motion: reduce) {
+    .repro[data-sonando] .repro__disco { animation: none; }
+  }
+
+  .repro__datos { display: grid; gap: 0.25rem; padding-inline: 1.5rem; }
+  .repro__titulo { font-size: var(--t-h2); font-weight: 600; line-height: 1.15; color: var(--sobre-oscuro); }
+  .repro__artista { color: var(--sobre-oscuro-suave); font-size: var(--t-chico); }
+  .repro__artista strong { color: var(--sobre-oscuro); font-weight: 600; }
+  .repro__nativo { width: calc(100% - 3rem); margin-inline: auto; }
+
+  .repro__mandos { display: grid; gap: 0.75rem; padding-inline: 1.5rem; }
+  .repro__mandos[hidden] { display: none; }
+
+  /* Barra de avance: la onda clara es lo escuchado */
+  .repro__avance { position: relative; height: 4.5rem; }
+  .repro__onda { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--linea-oscura); }
+  .repro__onda--hecha { fill: var(--sobre-oscuro); clip-path: inset(0 calc(100% - var(--avance)) 0 0); }
+  .repro__rango {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: transparent;
+    appearance: none;
+    cursor: pointer;
+  }
+  .repro__rango::-webkit-slider-runnable-track { height: 100%; background: transparent; }
+  .repro__rango::-moz-range-track { height: 100%; background: transparent; }
+  .repro__rango::-webkit-slider-thumb {
+    appearance: none;
+    width: 4px;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--sobre-oscuro);
+    box-shadow: 0 0 0 3px var(--oscuro-2);
+  }
+  .repro__rango::-moz-range-thumb {
+    width: 4px;
+    height: 100%;
+    border: 0;
+    border-radius: 2px;
+    background: var(--sobre-oscuro);
+    box-shadow: 0 0 0 3px var(--oscuro-2);
+  }
+  .repro__rango:focus-visible { outline: 3px solid var(--foco); outline-offset: 4px; border-radius: var(--radio); }
+
+  .repro__tiempos {
+    display: flex;
+    justify-content: space-between;
+    color: var(--sobre-oscuro-suave);
+    font-size: var(--t-etiqueta);
+  }
+
+  .repro__botones { display: flex; justify-content: center; align-items: center; gap: clamp(1.5rem, 8vw, 2.5rem); margin-top: 0.5rem; }
+  .repro__boton {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--oscuro);
+    color: var(--sobre-oscuro);
+    box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    transition: background var(--transicion), transform var(--transicion);
+  }
+  .repro__boton[hidden] { display: none; }
+  .repro__boton:hover { background: var(--linea-oscura); }
+  .repro__boton:active { transform: scale(0.96); }
+  .repro__boton svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
+  .repro__boton--grande { width: 4.5rem; height: 4.5rem; background: var(--sobre-oscuro); color: var(--oscuro); }
+  .repro__boton--grande:hover { background: var(--blanco); }
+  .repro__boton--grande svg { width: 1.75rem; height: 1.75rem; }
+  .repro__icono-pausa { display: none; }
+  .repro[data-sonando] .repro__icono-play { display: none; }
+  .repro[data-sonando] .repro__icono-pausa { display: block; }
+
+  /* ----- Lista de temas ----- */
+  .repro__lista { display: grid; gap: 1rem; }
+  .repro__temas { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+  .repro__fila {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-radius: calc(var(--radio) * 2);
+    transition: background var(--transicion);
+  }
+  .repro__fila:hover, .repro__fila:has([aria-current='true']) { background: var(--oscuro-2); }
+  .repro__tema {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: var(--tactil);
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--sobre-oscuro);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .repro__mini {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    overflow: hidden;
+    border-radius: calc(var(--radio) * 2);
+    background: var(--gradiente-oscuro);
+    color: var(--sobre-oscuro-suave);
+    font-weight: 700;
+    font-size: 1.5rem;
+  }
+  .repro__mini img { width: 100%; height: 100%; object-fit: cover; }
+  .repro__mini-play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.4rem;
+    border-radius: 50%;
+    background: rgba(28, 29, 32, 0.75);
+    fill: var(--sobre-oscuro);
+    opacity: 0;
+    transition: opacity var(--transicion);
+  }
+  .repro__tema:hover .repro__mini-play,
+  .repro__tema:focus-visible .repro__mini-play,
+  .repro__tema[aria-current='true'] .repro__mini-play { opacity: 1; }
+  .repro__tema-texto { flex: 1; min-width: 0; display: grid; }
+  .repro__tema-titulo { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .repro__tema-artista { font-size: var(--t-chico); color: var(--sobre-oscuro-suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .repro__duracion { color: var(--sobre-oscuro-suave); font-size: var(--t-chico); }
+  .repro__ficha {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tactil);
+    padding: 0 0.5rem;
+    font-size: var(--t-etiqueta);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sobre-oscuro-suave);
+  }
+  .repro__ficha:hover { color: var(--sobre-oscuro); }
+</style>
