@@ -422,6 +422,7 @@ h1, h2, h3 { color: var(--tinta); line-height: 1.15; font-weight: 600; }
 }
 .sobre-oscuro h1, .sobre-oscuro h2, .sobre-oscuro h3 { color: var(--sobre-oscuro); }
 .sobre-oscuro .etiqueta, .sobre-oscuro .bajada { color: var(--sobre-oscuro-suave); }
+.sobre-oscuro .encabezado .filete { color: var(--sobre-oscuro); }
 
 /* ---------- Pie ---------- */
 .pie {

@@ -3,7 +3,7 @@
 //   /<sección>/<artista>/  → artista con su lista de reproducción
 //   /<sección>/<pieza>/    → ficha de una pieza
 import Base from '../../layouts/Base.astro';
-import ListaReproduccion from '../../components/ListaReproduccion.astro';
+import Reproductor from '../../components/Reproductor.astro';
 import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import { comprobarSeccion } from '../../lib/rutas-reservadas';
 
@@ -54,26 +54,43 @@ const Contenido = pieza ? (await render(pieza)).Content : undefined;
 ---
 {props.tipo === 'artista' ? (
   <Base titulo={props.artista.data.nombre} descripcion={props.artista.data.bio ?? `${props.artista.data.nombre} en ${seccion.data.titulo} de ARTERIA.`}>
-    <article class="pieza">
-      <header class="encabezado">
-        <p class="etiqueta"><a href={`/${seccion.id}/`}>{seccion.data.titulo}</a> · Artista</p>
-        <h1 class="pieza__titulo">{props.artista.data.nombre}</h1>
-        <span class="filete" aria-hidden="true"></span>
-        {props.artista.data.bio && <p class="bajada">{props.artista.data.bio}</p>}
-      </header>
-      <div class="pieza__cuerpo">
-        {props.artista.data.imagen && <img class="pieza__imagen" src={props.artista.data.imagen} alt={props.artista.data.alt} />}
+    <div class="musica sobre-oscuro">
+      <article class="artista">
+        <header class="artista__cabecera">
+          <a class="artista__volver" href={`/${seccion.id}/`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            <span>{seccion.data.titulo}</span>
+          </a>
+          <div class="artista__identidad">
+            <span class="artista__avatar" aria-hidden="true">
+              {props.artista.data.imagen
+                ? <img src={props.artista.data.imagen} alt="" />
+                : <span>{props.artista.data.nombre.slice(0, 1).toUpperCase()}</span>}
+            </span>
+            <div>
+              <p class="etiqueta">Artista · {props.temas.length ? `${props.temas.length} ${props.temas.length === 1 ? 'tema' : 'temas'}` : 'Próximamente'}</p>
+              <h1 class="artista__nombre">{props.artista.data.nombre}</h1>
+            </div>
+          </div>
+          {props.artista.data.bio && <p class="bajada">{props.artista.data.bio}</p>}
+        </header>
         {props.temas.length ? (
-          <ListaReproduccion
-            artista={props.artista.data.nombre}
-            temas={props.temas.map((t) => ({ titulo: t.data.titulo, audio: t.data.audio!, href: `/${seccion.id}/${t.id}/` }))}
+          <Reproductor
+            temas={props.temas.map((t) => ({
+              titulo: t.data.titulo,
+              artista: props.artista.data.nombre,
+              audio: t.data.audio!,
+              href: `/${seccion.id}/${t.id}/`,
+              imagen: t.data.imagen,
+              alt: t.data.alt,
+              duracion: t.data.duracion,
+            }))}
           />
         ) : (
-          <p class="etiqueta">Próximamente</p>
+          <p class="artista__vacio">Pronto vas a poder escuchar sus temas acá.</p>
         )}
-        <p class="pieza__acciones"><a class="boton boton--claro" href={`/${seccion.id}/`}>Volver a {seccion.data.titulo}</a></p>
-      </div>
-    </article>
+      </article>
+    </div>
   </Base>
 ) : pieza && Contenido && (
   <Base titulo={pieza.data.titulo} descripcion={pieza.data.resumen}>
@@ -112,6 +129,42 @@ const Contenido = pieza ? (await render(pieza)).Content : undefined;
 )}
 
 <style>
+  .musica { padding: var(--espacio) 0 var(--espacio-seccion); min-height: calc(100dvh - var(--alto-cabecera)); }
+  .artista { max-width: var(--ancho-max); margin-inline: auto; padding-inline: var(--espacio); display: grid; gap: clamp(2rem, 5vw, 3rem); }
+  .artista__cabecera { display: grid; gap: 1.25rem; padding-top: 1rem; }
+  .artista__volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    justify-self: start;
+    min-height: var(--tactil);
+    padding-right: 0.75rem;
+    color: var(--sobre-oscuro);
+    font-size: var(--t-etiqueta);
+    letter-spacing: var(--espaciado-mayus);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .artista__volver:hover span { text-decoration: underline; }
+  .artista__volver svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; }
+  .artista__identidad { display: flex; align-items: center; gap: clamp(1rem, 4vw, 2rem); }
+  .artista__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: clamp(5rem, 22vw, 9rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--oscuro-2);
+    color: var(--sobre-oscuro-suave);
+    font-size: clamp(2.5rem, 10vw, 4.5rem);
+    font-weight: 700;
+    box-shadow: var(--sombra);
+  }
+  .artista__avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .artista__nombre { font-size: clamp(1.75rem, 7vw, 3.5rem); line-height: 1.1; }
+  .artista__vacio { color: var(--sobre-oscuro-suave); }
   .pieza__titulo { font-size: clamp(2rem, 7vw, 3.5rem); max-width: 20ch; }
   .pieza__cuerpo {
     max-width: var(--ancho-texto);

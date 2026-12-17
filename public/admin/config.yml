@@ -354,6 +354,7 @@ collections:
       - { name: imagen, label: Imagen, widget: image, required: false }
       - { name: alt, label: Texto alternativo de la imagen, widget: string, required: false, hint: Obligatorio si hay imagen. }
       - { name: audio, label: Audio, widget: file, required: false, hint: 'Archivo .mp3 o .m4a. Si es pesado, mejor un enlace externo.' }
+      - { name: duracion, label: Duración, widget: string, required: false, pattern: ['^\d{1,2}:\d{2}(:\d{2})?$', 'Escribí la duración como 4:04'], hint: 'Por ejemplo 4:04. Se ve en la lista de temas.' }
       - { name: video, label: Video, widget: file, required: false }
       - { name: transcripcion, label: Transcripción o letra, widget: text, required: false, hint: Necesaria si hay audio o video con voz. }
       - { name: enlace, label: Enlace externo, widget: string, required: false, hint: 'Dirección completa, por ejemplo https://bandcamp.com/…' }

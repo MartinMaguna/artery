@@ -166,6 +166,8 @@ const piezas = defineCollection({
       alt: opcional(z.string()),
       /** Archivo de audio (en public/) */
       audio: opcional(z.string()),
+      /** Duración del audio, por ejemplo 4:04 (se ve en la lista de temas) */
+      duracion: opcional(z.string().regex(/^\d{1,2}:\d{2}(:\d{2})?$/, 'Escribí la duración como 4:04')),
       /** Archivo de video (en public/) */
       video: opcional(z.string()),
       /** Transcripción o letra del audio o video */
