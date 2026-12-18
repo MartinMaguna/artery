@@ -1,5 +1,5 @@
 ---
-titulo: CTRL + ART | Copiar, pegar, crear
+titulo: Copiar, pegar, crear
 resumen: 'Crear ya no significa necesariamente inventar desde cero: copiar, reorganizar y contextualizar se convierte en un acto creativo en sí mismo. Artistas, escritores y curadores dialogan con archivos, obras y fragmentos culturales preexistentes, explorando cómo la selección, la remezcla y la administración de información puede dar lugar a producciones únicas.'
 imagen: ''
 alt: ''
