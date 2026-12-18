@@ -6,9 +6,11 @@ alt: ''
 fecha: ''
 autoria: ''
 orden: 100
-estado: proximamente
+estado: publicado
 visual: null
 linea_tiempo: null
 categorias: []
 referencias: []
 ---
+
+Sobre el arte de archivo
