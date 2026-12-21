@@ -299,6 +299,19 @@ collections:
         widget: string
         required: false
         hint: Obligatorio si hay imagen. Describila en una oración.
+      - name: portada
+        label: Obra de portada
+        widget: select
+        required: false
+        hint: 'Opcional. Obra animada a pantalla completa arriba de la página de la sección (en lugar de la imagen).'
+        options:
+          - { label: Música · Partitura estocástica, value: musica-estocastica }
+          - { label: Visuales · Mineral (color líquido al pasar el cursor), value: visuales-cristal }
+      - name: portada_descripcion
+        label: Descripción de la obra de portada
+        widget: text
+        required: false
+        hint: Obligatoria si elegís una obra. Qué se ve y cómo reacciona, para quien usa lector de pantalla.
       - name: ruta
         label: Ruta de página propia (avanzado)
         widget: string
@@ -432,10 +445,5 @@ collections:
             widget: text
             hint: Para buscadores y redes. Mínimo 40 caracteres.
             pattern: ['^[\s\S]{40,}$', 'La descripción necesita al menos 40 caracteres.']
-          - name: versos
-            label: Versos
-            label_singular: Verso
-            widget: list
-            hint: Cada vez que se pulsa, el poema elige 5 versos al azar.
-            field: { name: verso, label: Verso, widget: string }
-          - { name: verso_final, label: Verso final, widget: string, hint: Cierra siempre el poema. }
+          - { name: nombre, label: Nombre, widget: string, required: false, hint: Se ve debajo de la obra de portada. }
+          - { name: bio, label: Bio, widget: text, required: false }

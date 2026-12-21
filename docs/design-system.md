@@ -55,13 +55,19 @@ Base del navegador (16 px): el texto corrido queda en 17 px.
   Sobre oscuro se invierte solo.
 - **Piezas de texto**: `.etiqueta`, `.numero`, `.filete` (línea corta de 2,5rem).
 - **Pausa** (`.pausa`): píldora sobre las obras generativas.
-- **Pie**: solo «ARTERIA» y «Laboratorio de Arte Electrónico-Digital», centrados.
+- **Pie**: solo «ARTERIA» y «Laboratorio de Arte», centrados.
 - **Reproductor** (`Reproductor.astro`): estilo app de música, sobre oscuro. Portada del tema con forma de disco,
   título y artista, barra de avance con forma de onda (control deslizante con el tiempo en palabras), botones
   redondos anterior / reproducir / siguiente y la lista de temas con miniatura y duración (campo `duracion` de la pieza).
   Elegir un tema lo reproduce y al terminar sigue el próximo; también responde a los controles del celular
   (pantalla bloqueada). Sin JavaScript queda el reproductor del navegador. Se usa en el índice de Música
   (todos los temas) y en la página de cada artista. Las secciones con artistas se ven enteras sobre oscuro.
+
+- **Obras de portada** (`public/js/portadas/`): obras p5 a pantalla completa, con pausa y sin dibujar fuera de pantalla.
+  Pulso: retrato con glitch que late y crece con el cursor (`pulso-glitch.js`). Las secciones automáticas eligen la suya
+  en el gestor (Secciones → Obra de portada): Música, partitura estocástica (`musica-estocastica.js`); Visuales, mineral en
+  grises que se tiñe de color líquido al pasar el cursor (`visuales-cristal.js`). Obra nueva → `src/lib/portadas.ts` y `config.yml`.
+  Las portadas no llevan flecha para bajar.
 
 ## Secciones administrables
 

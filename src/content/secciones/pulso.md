@@ -1,6 +1,6 @@
 ---
 titulo: Pulso
-resumen: El latido de ARTERIA. Un poema que se arma al azar cada vez que se pulsa.
+resumen: El latido de ARTERIA. Quién hace este laboratorio.
 orden: 6
 ruta: /pulso/
 ---
