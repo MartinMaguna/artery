@@ -6,6 +6,8 @@ import Base from '../../layouts/Base.astro';
 import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import Reproductor from '../../components/Reproductor.astro';
+import Portada from '../../components/Portada.astro';
+import { OBRAS_PORTADA } from '../../lib/portadas';
 import { getCollection } from 'astro:content';
 import { obtenerSecciones } from '../../lib/secciones';
 import { comprobarSeccion } from '../../lib/rutas-reservadas';
@@ -28,8 +30,15 @@ const sueltas = piezas.filter((p) => !p.data.artista || !artistas.some((a) => a.
 const fecha = (d: Date, dia = false) =>
   d.toLocaleDateString('es-UY', { year: 'numeric', month: 'long', ...(dia ? { day: 'numeric' } : {}), timeZone: 'UTC' });
 ---
-<Base titulo={seccion.data.titulo} descripcion={seccion.data.resumen}>
-  {seccion.data.imagen && (
+<Base titulo={seccion.data.titulo} descripcion={seccion.data.resumen} conP5={!!seccion.data.portada}>
+  {seccion.data.portada && (
+    <Portada
+      id={`portada-${seccion.id}`}
+      sketch={OBRAS_PORTADA[seccion.data.portada]}
+      descripcion={seccion.data.portada_descripcion!}
+    />
+  )}
+  {!seccion.data.portada && seccion.data.imagen && (
     <div class="seccion__portada sobre-oscuro">
       <img src={seccion.data.imagen} alt={seccion.data.alt} />
     </div>

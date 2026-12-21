@@ -2,8 +2,6 @@ function sketchPortadaPosdata(p) {
   let particles = [];
   let maxParticles = 300;
   let connectDist = 50;
-  let arrowY = 440;
-  let arrowDirection = 1;
   let lastMouseMove = 0;
 
   // Variables simuladas del mouse
@@ -112,22 +110,6 @@ function sketchPortadaPosdata(p) {
     p.noStroke();
     p.ellipse(simMouseX, simMouseY, 8, 8); // centro sólido
 
-    // Flecha de scroll
-    p.push();
-    p.stroke(255, 120);
-    p.strokeWeight(1.2);
-    p.noFill();
-    p.translate(p.width / 2, arrowY);
-
-    let arrowSize = 8;
-    p.line(-arrowSize, -arrowSize, 0, 0);
-    p.line(arrowSize, -arrowSize, 0, 0);
-    p.pop();
-
-    arrowY += arrowDirection * 0.2;
-    if (arrowY > 458 || arrowY < 442) {
-      arrowDirection *= -1;
-    }
   };
 }
 

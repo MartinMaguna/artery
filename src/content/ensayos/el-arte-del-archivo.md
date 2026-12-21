@@ -6,7 +6,7 @@ alt: ''
 fecha: ''
 autoria: ''
 orden: 5
-estado: publicado
+estado: proximamente
 visual: null
 linea_tiempo: null
 categorias: []
