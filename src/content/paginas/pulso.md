@@ -1,24 +1,6 @@
 ---
 titulo: Pulso
-descripcion: 'Pulso: el latido de ARTERIA. Un poema que se arma al azar cada vez que se pulsa: flujo de datos, archivos sensibles, una arteria que pulsa.'
-versos:
-  - flujo de datos
-  - textos, imágenes, sonidos
-  - código, música, vídeos
-  - archivos sensibles
-  - arteria en la red de redes
-  - ideas, conceptos, procesos
-  - algorítmos
-  - dossier genético, acopio sensible
-  - vemödalen, hastío
-  - estética de la complejidad
-  - caos, cosmos
-  - urdimbre, colmena
-  - textos y textiles
-  - bordado tecno-poético colectivo
-  - filigrana de estaño
-  - arte, cuerpo, red
-  - una arteria que pulsa
-  - Escribamos entonces
-verso_final: p0es1a
+descripcion: 'Pulso: el latido de ARTERIA. Martín Maguna, artista visual, diseñador y programador, hace este laboratorio de arte.'
+nombre: Martín Maguna
+bio: Artista visual, diseñador y programador. Exploro las relaciones entre arte, lenguaje, datos y computación. Trabajo con sistemas generativos, narrativas hipertextuales, poesía, inteligencia artificial y experimentación editorial. Me interesa la programación como lenguaje expresivo y las tecnologías computacionales como dispositivos para producir imágenes, relatos, conocimiento y nuevas formas de construir sentido.
 ---

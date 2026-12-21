@@ -4,6 +4,7 @@
 // Los esquemas validan cada archivo en el build: si falta un campo obligatorio
 // (por ejemplo, el texto alternativo de una imagen), el build falla y avisa.
 import { defineCollection, reference } from 'astro:content';
+import { nombresObrasPortada } from './lib/portadas';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -119,9 +120,9 @@ const paginas = defineCollection({
   schema: z.object({
     titulo: z.string(),
     descripcion: z.string().min(40),
-    /** Pulso: versos entre los que se elige al azar */
-    versos: opcional(z.array(z.string())),
-    verso_final: opcional(z.string()),
+    /** Pulso: nombre y bio de quien hace ARTERIA */
+    nombre: opcional(z.string()),
+    bio: opcional(z.string()),
   }),
 });
 
@@ -142,10 +143,17 @@ const secciones = defineCollection({
       ruta: opcional(z.string().regex(/^\/.*\/$/, 'La ruta empieza y termina con /, por ejemplo /ensayos/')),
       imagen: opcional(z.string()),
       alt: opcional(z.string()),
+      /** Obra p5 a pantalla completa arriba de la página (ver src/lib/portadas.ts) */
+      portada: opcional(z.enum(nombresObrasPortada)),
+      /** Qué se ve en la obra de portada, para lectores de pantalla */
+      portada_descripcion: opcional(z.string()),
       estado,
     })
     .refine((s) => !s.imagen || (s.alt ?? '').trim().length > 0, {
       message: 'La imagen de la sección necesita su texto alternativo (alt).',
+    })
+    .refine((s) => !s.portada || (s.portada_descripcion ?? '').trim().length >= 20, {
+      message: 'La obra de portada necesita su descripción (al menos 20 caracteres).',
     }),
 });
 
