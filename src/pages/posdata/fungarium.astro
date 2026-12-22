@@ -1,0 +1,156 @@
+---
+/** Fungarium: obra generativa con datos del tiempo de Uruguay (Open-Meteo). Los textos salen de src/content/piezas/fungarium.md. */
+import Base from '../../layouts/Base.astro';
+import { getEntry, render } from 'astro:content';
+
+const pieza = await getEntry('piezas', 'fungarium');
+if (!pieza) throw new Error('Falta src/content/piezas/fungarium.md');
+const { titulo, resumen } = pieza.data;
+const { Content } = await render(pieza);
+
+// Capitales departamentales: nombre, latitud, longitud
+const lugares: [string, number, number][] = [
+  ['Artigas', -30.4, -56.47], ['Canelones', -34.52, -56.28], ['Colonia del Sacramento', -34.46, -57.84], ['Durazno', -33.38, -56.52],
+  ['Florida', -34.1, -56.21], ['Fray Bentos', -33.13, -58.3], ['Maldonado', -34.9, -54.95], ['Melo', -32.37, -54.17],
+  ['Mercedes', -33.25, -58.03], ['Minas', -34.38, -55.24], ['Montevideo', -34.9, -56.16], ['Paysandú', -32.32, -58.08],
+  ['Rivera', -30.9, -55.55], ['Rocha', -34.48, -54.34], ['Salto', -31.38, -57.96], ['San José de Mayo', -34.34, -56.71],
+  ['Tacuarembó', -31.71, -55.98], ['Treinta y Tres', -33.23, -54.38], ['Trinidad', -33.52, -56.9],
+];
+const datos = [
+  ['temperatura', 'Temperatura'], ['humedad', 'Humedad'], ['lluvia', 'Lluvia'], ['viento', 'Viento'], ['nubes', 'Nubes'],
+];
+---
+<Base titulo={titulo} descripcion={resumen ?? titulo} conP5>
+  <article>
+    <header class="encabezado">
+      <p class="etiqueta"><a class="volver" href="/posdata/">Posdata</a></p>
+      <h1 class="titulo">{titulo}</h1>
+      <span class="filete" aria-hidden="true"></span>
+      <p class="bajada">{resumen}</p>
+    </header>
+
+    <section class="obra" aria-label="Obra generativa">
+      <div
+        class="obra__lienzo"
+        id="fungarium-obra"
+        role="img"
+        aria-label="Colonia de hongos en blanco y negro sobre fondo oscuro. Se ven sus láminas, finas y onduladas, que crecen, se abren y se mecen según la temperatura, la humedad, la lluvia y el viento del lugar elegido; entre ellos flotan esporas."
+      ></div>
+      <button class="pausa" type="button" data-pausa>
+        <span class="pausa__icono" data-pausa-icono aria-hidden="true">❚❚</span>
+        <span data-pausa-texto>Pausar animación</span>
+      </button>
+    </section>
+
+    <section class="panel sobre-oscuro" aria-labelledby="titulo-datos">
+      <div class="panel__interior">
+        <h2 id="titulo-datos" class="etiqueta">El tiempo ahora</h2>
+        <div class="panel__lugar">
+          <label for="lugar">Lugar</label>
+          <select id="lugar">
+            {lugares.map(([n, lat, lon]) => <option value={`${lat},${lon}`} selected={n === 'Montevideo'}>{n}</option>)}
+          </select>
+        </div>
+        <dl class="panel__datos">
+          {datos.map(([id, nombre]) => <div><dt>{nombre}</dt><dd data-dato={id}>—</dd></div>)}
+        </dl>
+        <p class="panel__estado" role="status" data-estado>Buscando los datos…</p>
+      </div>
+    </section>
+
+    <div class="texto">
+      <Content />
+      <h2>De dónde salen los datos</h2>
+      <p>
+        De <a href="https://open-meteo.com/">Open-Meteo</a>, un servicio público y gratuito (licencia
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>). Son estimaciones de modelos
+        meteorológicos para cada lugar, no mediciones de una estación, y la obra las vuelve a pedir cada 15 minutos.
+      </p>
+      <p class="acciones"><a class="boton" href="/posdata/">Volver a Posdata</a></p>
+    </div>
+  </article>
+  <script is:inline src="/js/obras/fungarium.js" defer></script>
+</Base>
+
+<script>
+  type Clima = { temperatura: number; humedad: number; lluvia: number; viento: number; nubes: number; dia: boolean };
+  const obra = () => (window as unknown as { Fungarium?: { clima(d: Clima): void } }).Fungarium;
+  const lugar = document.querySelector<HTMLSelectElement>('#lugar')!;
+  const estado = document.querySelector<HTMLElement>('[data-estado]')!;
+  const n = (v: number, dec = 0) => v.toLocaleString('es-UY', { maximumFractionDigits: dec });
+  // Si el servicio no responde, la obra sigue con estos valores y la página lo avisa
+  const EJEMPLO: Clima = { temperatura: 18, humedad: 80, lluvia: 0, viento: 12, nubes: 50, dia: true };
+  let pedido = 0;
+
+  function mostrar(c: Clima) {
+    const textos: Record<string, string> = {
+      temperatura: `${n(c.temperatura, 1)} °C`, humedad: `${n(c.humedad)} %`, lluvia: `${n(c.lluvia, 1)} mm`,
+      viento: `${n(c.viento)} km/h`, nubes: `${n(c.nubes)} %`,
+    };
+    document.querySelectorAll<HTMLElement>('[data-dato]').forEach((e) => { e.textContent = textos[e.dataset.dato!]; });
+    obra()?.clima(c);
+  }
+
+  async function actualizar() {
+    const este = ++pedido;
+    const nombre = lugar.selectedOptions[0].textContent;
+    const [lat, lon] = lugar.value.split(',');
+    const url = new URL('https://api.open-meteo.com/v1/forecast');
+    url.search = new URLSearchParams({
+      latitude: lat, longitude: lon, timezone: 'America/Montevideo',
+      current: 'temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,cloud_cover,is_day',
+    }).toString();
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error(String(r.status));
+      const { current: a } = await r.json();
+      if (este !== pedido) return; // ya se eligió otro lugar
+      const c = { temperatura: a.temperature_2m, humedad: a.relative_humidity_2m, lluvia: a.precipitation, viento: a.wind_speed_10m, nubes: a.cloud_cover, dia: a.is_day === 1 };
+      if (Object.values(c).some((v) => v === undefined || v === null)) throw new Error('Datos incompletos');
+      mostrar(c);
+      estado.textContent = `${nombre}, ${a.time.slice(11, 16)} h. ${c.dia ? 'Es de día.' : 'Es de noche.'}`;
+    } catch {
+      if (este !== pedido) return;
+      mostrar(EJEMPLO);
+      estado.textContent = 'No se pudieron traer los datos. La obra usa valores de ejemplo; probá de nuevo en un rato.';
+    }
+  }
+
+  lugar.addEventListener('change', actualizar);
+  setInterval(() => { if (!document.hidden) actualizar(); }, 15 * 60 * 1000);
+  // La obra (script con defer) ya está lista cuando corre este módulo o al cargar la página
+  if (document.readyState === 'complete') actualizar(); else window.addEventListener('load', actualizar);
+</script>
+
+<style>
+  .volver { display: inline-flex; align-items: center; min-height: var(--tactil); }
+  .titulo { font-size: var(--t-h1); line-height: 1.05; }
+  .obra { position: relative; height: min(85dvh, 130vw); min-height: 22rem; background: var(--oscuro); overflow: hidden; }
+  @media (min-width: 62rem) { .obra { height: calc(100dvh - var(--alto-cabecera)); } }
+  .obra__lienzo { position: absolute; inset: 0; touch-action: pan-y; }
+
+  .panel__interior { max-width: var(--ancho-max); margin-inline: auto; padding: 2rem var(--espacio); display: grid; gap: 1.25rem; }
+  .panel__lugar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .panel select {
+    min-height: var(--tactil);
+    padding: 0 0.75rem;
+    font: inherit;
+    color: var(--sobre-oscuro);
+    background: var(--oscuro);
+    border: 1px solid var(--sobre-oscuro-suave);
+    border-radius: var(--radio);
+  }
+  .panel__datos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  @media (min-width: 40rem) { .panel__datos { grid-template-columns: repeat(5, 1fr); } }
+  .panel__datos div { border-top: 1px solid var(--linea-oscura); padding-top: 0.5rem; }
+  .panel__datos dt { font-size: var(--t-chico); color: var(--sobre-oscuro-suave); }
+  .panel__datos dd { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .panel__estado { font-size: var(--t-chico); color: var(--sobre-oscuro-suave); }
+
+  .texto { max-width: calc(var(--ancho-texto) + 2 * var(--espacio)); margin-inline: auto; padding: 1rem var(--espacio) var(--espacio-seccion); }
+  .texto :global(h2) { font-size: var(--t-h2); margin-block: 2.5rem 1rem; }
+  .texto :global(p + p) { margin-top: 1.25rem; }
+  .texto :global(ul) { padding-left: 1.25rem; margin-bottom: 1.25rem; }
+  .texto :global(li) { margin-bottom: 0.5rem; }
+  .acciones { margin-top: 2.5rem; }
+</style>

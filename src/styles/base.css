@@ -427,6 +427,20 @@ h1, h2, h3 { color: var(--tinta); line-height: 1.15; font-weight: 600; }
 .sobre-oscuro .etiqueta, .sobre-oscuro .bajada { color: var(--sobre-oscuro-suave); }
 .sobre-oscuro .encabezado .filete { color: var(--sobre-oscuro); }
 
+/* ---------- Música en claro: los componentes del reproductor usan los tokens oscuros; acá se invierten ---------- */
+.musica-clara {
+  --oscuro: var(--superficie);
+  --oscuro-2: var(--fondo);
+  --linea-oscura: #c6c6c3;
+  --sobre-oscuro: var(--tinta);
+  --sobre-oscuro-suave: var(--texto-suave);
+  --blanco: #000;
+  --gradiente-oscuro: linear-gradient(160deg, #e4e4e1 0%, var(--fondo) 70%);
+  --sombra: 0 24px 50px -28px rgba(0, 0, 0, 0.35);
+  background: var(--superficie);
+  color: var(--sobre-oscuro);
+}
+
 /* ---------- Pie ---------- */
 .pie {
   background: var(--oscuro);

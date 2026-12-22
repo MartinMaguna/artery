@@ -54,7 +54,7 @@ const Contenido = pieza ? (await render(pieza)).Content : undefined;
 ---
 {props.tipo === 'artista' ? (
   <Base titulo={props.artista.data.nombre} descripcion={props.artista.data.bio ?? `${props.artista.data.nombre} en ${seccion.data.titulo} de ARTERIA.`}>
-    <div class="musica sobre-oscuro">
+    <div class="musica musica-clara">
       <article class="artista">
         <header class="artista__cabecera">
           <a class="artista__volver" href={`/${seccion.id}/`}>

@@ -18,6 +18,7 @@ const politica: Record<string, string[]> = {
     "'self'",
     'https://fonts.gstatic.com', // tipografía que carga el sketch de Posdata
     'https://cdnjs.cloudflare.com', // tipografía del sketch de Pulso
+    'https://api.open-meteo.com', // datos del tiempo de Fungarium (sin clave)
     'https://firestore.googleapis.com',
     'https://identitytoolkit.googleapis.com',
     'https://securetoken.googleapis.com',
