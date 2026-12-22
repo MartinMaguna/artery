@@ -11,28 +11,56 @@ const { nombre, bio } = pulso.data;
 ---
 <Base titulo={pulso.data.titulo} descripcion={pulso.data.descripcion} conP5>
   <Portada
-    id="sketchPortadaPulso"
-    sketch="/js/portadas/pulso-glitch.js"
-    imagen="/asset/pulso/martin-maguna.webp"
-    descripcion="Retrato en blanco y negro de Martín Maguna de perfil, con barba y un aro en la oreja. La parte de atrás de la cabeza se deshace en píxeles y franjas que se desprenden hacia la izquierda, como una señal digital que se corrompe; el efecto late suave y crece donde pasa el cursor o el dedo."
+    id="sketchPortadaAbout"
+    sketch="/pages/sketch-portada-about.js"
+    descripcion="Un cero dibujado con puntos blancos sobre fondo negro, que se deforma al pasar el puntero; con el teclado se puede cambiar el carácter dibujado."
   />
   <EncabezadoSeccion seccion="pulso" />
-  {nombre && (
-    <div class="contenedor">
-      <section class="autor" aria-labelledby="autor-nombre">
-        <h2 id="autor-nombre" class="autor__nombre">{nombre}</h2>
-        {bio && <p class="autor__bio" set:html={enLinea(bio)} />}
-      </section>
-    </div>
-  )}
+  <div class="contenedor">
+    <section class="autor" aria-label={nombre ?? 'Autoría'}>
+      <div class="autor__retrato">
+        <div
+          class="autor__circulo"
+          data-retrato="/asset/pulso/martin-maguna.webp"
+          role="img"
+          aria-label="Retrato en blanco y negro de Martín Maguna de perfil, con barba y un aro en la oreja. La parte de atrás de la cabeza se deshace en píxeles y franjas que se desprenden hacia la izquierda, como una señal digital que se corrompe; el efecto late suave y crece donde pasa el cursor o el dedo."
+        ></div>
+        <button class="pausa autor__pausa" type="button" data-pausa>
+          <span class="pausa__icono" data-pausa-icono aria-hidden="true">❚❚</span>
+          <span class="sr-only" data-pausa-texto>Pausar animación</span>
+        </button>
+      </div>
+      {nombre && <h2 class="autor__nombre">{nombre}</h2>}
+      {bio && <p class="autor__bio" set:html={enLinea(bio)} />}
+    </section>
+  </div>
+  <script is:inline src="/js/portadas/pulso-glitch.js" defer></script>
 </Base>
 
 <style>
   .autor {
     max-width: var(--ancho-texto);
+    margin-inline: auto;
     display: grid;
+    justify-items: center;
     gap: 1rem;
     padding-bottom: var(--espacio-seccion);
+    text-align: center;
+  }
+  .autor__retrato { position: relative; width: min(70vw, 20rem); margin-bottom: 1rem; }
+  .autor__circulo {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--linea);
+    touch-action: pan-y; /* deja scrollear con el dedo sobre el retrato */
+  }
+  .autor__pausa {
+    right: 4%;
+    bottom: 4%;
+    justify-content: center;
+    width: var(--tactil);
+    padding: 0;
   }
   .autor__nombre { font-size: var(--t-h2); line-height: 1.15; color: var(--tinta); }
   .autor__bio { font-size: 1.125rem; color: var(--texto); }

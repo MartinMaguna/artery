@@ -64,10 +64,13 @@ Base del navegador (16 px): el texto corrido queda en 17 px.
   (todos los temas) y en la página de cada artista. Las secciones con artistas se ven enteras sobre oscuro.
 
 - **Obras de portada** (`public/js/portadas/`): obras p5 a pantalla completa, con pausa y sin dibujar fuera de pantalla.
-  Pulso: retrato con glitch que late y crece con el cursor (`pulso-glitch.js`). Las secciones automáticas eligen la suya
+  Pulso: un cero de puntos (`public/pages/sketch-portada-about.js`); debajo del encabezado, el retrato con glitch
+  en un círculo centrado (`pulso-glitch.js`). Las secciones automáticas eligen la suya
   en el gestor (Secciones → Obra de portada): Música, partitura estocástica (`musica-estocastica.js`); Visuales, mineral en
   grises que se tiñe de color líquido al pasar el cursor (`visuales-cristal.js`). Obra nueva → `src/lib/portadas.ts` y `config.yml`.
   Las portadas no llevan flecha para bajar.
+- **Ficha de obra** (`src/pages/poesia/[slug].astro`): entrada de catálogo para una obra de Poesía con texto propio.
+  Cabecera oscura con pieza gráfica, índice lateral en escritorio, texto, ficha técnica, próxima etapa y referencias.
 
 ## Secciones administrables
 

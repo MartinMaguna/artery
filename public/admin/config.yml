@@ -134,7 +134,7 @@ collections:
   - name: poesia
     label: Poesía
     label_singular: Obra
-    description: Tarjetas de la sección Poesía. Las obras interactivas en sí viven en public/poesia/.
+    description: Tarjetas de la sección Poesía y fichas de obra. Las obras interactivas en sí viven en public/poesia/.
     folder: src/content/poesia
     create: true
     extension: md
@@ -170,6 +170,35 @@ collections:
           - { label: Publicado, value: publicado }
           - { label: Próximamente (solo la tarjeta, sin enlace), value: proximamente }
         default: borrador
+      - { name: accion, label: Texto del botón, widget: string, required: false, hint: 'Vacío = «Entrar».' }
+      # Ficha de catálogo (página propia de la obra)
+      - { name: bajada, label: Bajada, widget: string, required: false }
+      - { name: autoria, label: Autoría, widget: string, required: false }
+      - { name: situacion, label: Situación de la obra, widget: string, required: false, hint: 'Ejemplo: Obra en desarrollo. Se ve en la tarjeta y en la ficha.' }
+      - { name: epigrafe, label: Epígrafe, widget: text, required: false }
+      - name: body
+        label: Texto de la ficha
+        widget: markdown
+        required: false
+        hint: Si tiene texto, la obra tiene su propia página en /poesia/. Usá «Título 2» para cada parte.
+      - name: ficha
+        label: Ficha técnica
+        label_singular: Dato
+        widget: list
+        required: false
+        summary: '{{fields.etiqueta}}: {{fields.valor}}'
+        fields:
+          - { name: etiqueta, label: Etiqueta, widget: string }
+          - { name: valor, label: Valor, widget: string }
+      - { name: proxima_etapa_titulo, label: Título de la próxima etapa, widget: string, required: false, hint: 'Vacío = «Próxima etapa».' }
+      - { name: proxima_etapa, label: Próxima etapa, widget: text, required: false, hint: 'Admite **negrita** y párrafos separados por una línea vacía.' }
+      - name: referencias
+        label: Referencias
+        label_singular: Referencia
+        widget: list
+        required: false
+        field: { name: referencia, label: Referencia, widget: text, hint: 'Admite *cursiva* y enlaces.' }
+      - { name: referencias_nota, label: Nota sobre las referencias, widget: text, required: false }
 
   # ------------------------------------------------------------------ OBRAS INTERACTIVAS
   # Una entrada por obra: el motor (código) ya existe; desde acá se editan textos, ficha y medios.

@@ -1,0 +1,168 @@
+---
+/** Ficha de catálogo de una obra de Poesía: existe si su archivo en src/content/poesia/ tiene texto. */
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { enBloque, enLinea } from '../../lib/markdown';
+import { tieneFicha } from '../../lib/poesia';
+
+export async function getStaticPaths() {
+  const obras = await getCollection('poesia', tieneFicha);
+  return obras.map((obra) => ({ params: { slug: obra.id }, props: { obra } }));
+}
+
+const { obra } = Astro.props;
+const { data } = obra;
+const { Content, headings } = await render(obra);
+const indice = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, texto: h.text })),
+  ...(data.ficha.length ? [{ id: 'ficha-tecnica', texto: 'Ficha técnica' }] : []),
+  ...(data.proxima_etapa ? [{ id: 'proxima-etapa', texto: 'Próxima etapa' }] : []),
+  ...(data.referencias.length ? [{ id: 'referencias', texto: 'Referencias' }] : []),
+];
+const firma = [data.autoria, data.situacion].filter(Boolean).join(' · ');
+---
+<Base titulo={data.titulo} descripcion={data.resumen ?? data.bajada ?? data.titulo}>
+  <article>
+    <header class="cabecera-obra sobre-oscuro">
+      <div class="cabecera-obra__interior">
+        <div class="cabecera-obra__texto">
+          <p class="etiqueta"><a href="/poesia/">Poesía</a></p>
+          <h1>{data.titulo}</h1>
+          {data.bajada && <p class="cabecera-obra__bajada">{data.bajada}</p>}
+          {firma && <p class="mono">{firma}</p>}
+        </div>
+        <img src={data.imagen} alt={data.alt} />
+      </div>
+    </header>
+
+    <div class="cuerpo">
+      {indice.length > 1 && (
+        <nav class="indice" aria-labelledby="titulo-indice">
+          <p class="etiqueta" id="titulo-indice">En esta ficha</p>
+          <ol>
+            {indice.map((i) => <li><a href={`#${i.id}`}>{i.texto}</a></li>)}
+          </ol>
+        </nav>
+      )}
+
+      <div class="texto">
+        {data.epigrafe && <blockquote class="epigrafe"><p>{data.epigrafe}</p></blockquote>}
+
+        <Content />
+
+        {data.ficha.length > 0 && (
+          <section aria-labelledby="ficha-tecnica">
+            <h2 id="ficha-tecnica">Ficha técnica</h2>
+            <dl class="ficha">
+              {data.ficha.map((f) => <div><dt class="mono">{f.etiqueta}</dt><dd>{f.valor}</dd></div>)}
+            </dl>
+          </section>
+        )}
+
+        {data.proxima_etapa && (
+          <section aria-labelledby="proxima-etapa">
+            <h2 id="proxima-etapa">{data.proxima_etapa_titulo ?? 'Próxima etapa'}</h2>
+            <Fragment set:html={enBloque(data.proxima_etapa)} />
+          </section>
+        )}
+
+        {data.referencias.length > 0 && (
+          <section aria-labelledby="referencias">
+            <h2 id="referencias">Referencias y líneas de investigación</h2>
+            <ul class="referencias">
+              {data.referencias.map((r) => <li set:html={enLinea(r)} />)}
+            </ul>
+            {data.referencias_nota && <p class="nota">{data.referencias_nota}</p>}
+          </section>
+        )}
+
+        <p class="volver"><a class="boton" href="/poesia/">Volver a Poesía</a></p>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .mono {
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+    font-size: 0.875rem;
+  }
+
+  .cabecera-obra__interior {
+    max-width: var(--ancho-max);
+    margin-inline: auto;
+    padding: clamp(2rem, 6vw, 4.5rem) var(--espacio);
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+  .cabecera-obra__texto { display: grid; gap: 1rem; min-width: 0; }
+  .cabecera-obra .etiqueta a { display: inline-flex; align-items: center; min-height: var(--tactil); }
+  .cabecera-obra h1 {
+    font-size: clamp(2rem, 6vw, 3.25rem);
+    line-height: 1.1;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  .cabecera-obra__bajada { font-size: 1.25rem; line-height: 1.4; }
+  .cabecera-obra .mono { color: var(--sobre-oscuro-suave); }
+  .cabecera-obra img { width: 100%; border: 1px solid var(--linea-oscura); }
+
+  .cuerpo {
+    max-width: var(--ancho-max);
+    margin-inline: auto;
+    padding: clamp(2rem, 6vw, 4.5rem) var(--espacio) var(--espacio-seccion);
+  }
+  .indice { display: none; } /* en el celular la lectura va de corrido */
+  .texto { max-width: var(--ancho-texto); min-width: 0; }
+
+  @media (min-width: 62rem) {
+    .cabecera-obra__interior { grid-template-columns: 1fr 1fr; gap: 4rem; }
+    .cuerpo { display: grid; grid-template-columns: 15rem 1fr; gap: 4rem; align-items: start; }
+    .indice { display: block; position: sticky; top: calc(var(--alto-cabecera) + 2rem); }
+    .indice ol { list-style: none; padding: 0; margin-top: 0.75rem; border-top: 1px solid var(--linea); }
+    .indice li { border-bottom: 1px solid var(--linea); }
+    .indice a {
+      display: block;
+      padding-block: 0.6rem;
+      font-size: var(--t-chico);
+      line-height: 1.35;
+      color: var(--texto-suave);
+      text-decoration: none;
+    }
+    .indice a:hover { color: var(--tinta); text-decoration: underline; }
+  }
+
+  .epigrafe {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--linea);
+    font-size: clamp(1.5rem, 5vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--tinta);
+    text-wrap: balance;
+  }
+  .texto :global(h2) {
+    font-size: clamp(1.375rem, 4vw, 1.75rem);
+    line-height: 1.25;
+    margin-block: 3rem 1rem;
+    scroll-margin-top: 1.5rem;
+  }
+  .texto :global(p + p) { margin-top: 1.25rem; }
+
+  .ficha { border-top: 1px solid var(--tinta); }
+  .ficha div {
+    display: grid;
+    gap: 0.15rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--linea);
+  }
+  .ficha dt { color: var(--texto-suave); }
+  .ficha dd { color: var(--tinta); }
+  @media (min-width: 40rem) { .ficha div { grid-template-columns: 13rem 1fr; gap: 1rem; align-items: baseline; } }
+
+  .referencias { list-style: none; padding: 0; }
+  .referencias li { padding-block: 0.6rem; border-bottom: 1px solid var(--linea); overflow-wrap: anywhere; }
+  .nota { margin-top: 1.25rem; font-size: var(--t-chico); color: var(--texto-suave); }
+  .volver { margin-top: 3rem; }
+</style>
