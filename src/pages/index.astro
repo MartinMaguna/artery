@@ -11,14 +11,14 @@ const inicio = (await getEntry('paginas', 'inicio'))!;
     id="art-generativo"
     sketch="/js/inicio-generativo.js"
     descripcion="Obra generativa: cientos de trazos blancos finos avanzan sobre fondo negro siguiendo un campo de ruido y se desvían hacia el puntero o el dedo, tejiendo una trama que se acumula con el tiempo."
-  />
-
-  <header class="encabezado inicio__intro">
-    <p class="etiqueta">ARTERIA · Uruguay</p>
-    <h1 class="inicio__titulo">{inicio.data.titulo}</h1>
-    <span class="filete" aria-hidden="true"></span>
-    <p class="bajada">{inicio.data.descripcion}</p>
-  </header>
+  >
+    <header class="encabezado">
+      <p class="etiqueta">ARTERIA · Uruguay</p>
+      <h1 class="inicio__titulo">{inicio.data.titulo}</h1>
+      <span class="filete" aria-hidden="true"></span>
+      <p class="bajada">{inicio.data.descripcion}</p>
+    </header>
+  </Portada>
 
   <Recorrido />
 </Base>
@@ -26,6 +26,7 @@ const inicio = (await getEntry('paginas', 'inicio'))!;
 <style>
   .inicio__titulo {
     max-width: 18ch;
+    text-wrap: balance;
     font-size: var(--t-h1);
     letter-spacing: -0.01em;
   }

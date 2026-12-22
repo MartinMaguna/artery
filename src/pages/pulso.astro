@@ -11,11 +11,12 @@ const { nombre, bio } = pulso.data;
 ---
 <Base titulo={pulso.data.titulo} descripcion={pulso.data.descripcion} conP5>
   <Portada
-    id="sketchPortadaAbout"
-    sketch="/pages/sketch-portada-about.js"
-    descripcion="Un cero dibujado con puntos blancos sobre fondo negro, que se deforma al pasar el puntero; con el teclado se puede cambiar el carácter dibujado."
-  />
-  <EncabezadoSeccion seccion="pulso" />
+    id="portada-pulso"
+    completa
+    descripcion="Composición abstracta en blanco y negro que late apenas, con el doble golpe de un corazón. Dos discos negros, uno grande y uno chico, sobre papel claro; los atraviesan velos plegados como humo, que son sombra sobre el papel y luz dentro de los discos. Alrededor hay contornos escalonados, rectas finas y pequeñas marcas rojas. Un tercer disco, enorme, asoma por el borde: sobre su negro está el título."
+  >
+    <EncabezadoSeccion seccion="pulso" />
+  </Portada>
   <div class="contenedor">
     <section class="autor" aria-label={nombre ?? 'Autoría'}>
       <div class="autor__retrato">
@@ -25,10 +26,6 @@ const { nombre, bio } = pulso.data;
           role="img"
           aria-label="Retrato en blanco y negro de Martín Maguna de perfil, con barba y un aro en la oreja. La parte de atrás de la cabeza se deshace en píxeles y franjas que se desprenden hacia la izquierda, como una señal digital que se corrompe; el efecto late suave y crece donde pasa el cursor o el dedo."
         ></div>
-        <button class="pausa autor__pausa" type="button" data-pausa>
-          <span class="pausa__icono" data-pausa-icono aria-hidden="true">❚❚</span>
-          <span class="sr-only" data-pausa-texto>Pausar animación</span>
-        </button>
       </div>
       {nombre && <h2 class="autor__nombre">{nombre}</h2>}
       {bio && <p class="autor__bio" set:html={enLinea(bio)} />}
@@ -37,7 +34,30 @@ const { nombre, bio } = pulso.data;
   <script is:inline src="/js/portadas/pulso-glitch.js" defer></script>
 </Base>
 
+<script>
+  import { montarDiscos } from '../scripts/pulso/discos';
+  const nodo = document.querySelector<HTMLElement>('#portada-pulso');
+  if (nodo) montarDiscos(nodo, document.querySelector('.portada__texto'));
+</script>
+
 <style>
+  /* Los dos discos quietos: se ven hasta que arranca la obra, o si el navegador no tiene WebGL 2 */
+  :global(#portada-pulso) {
+    background:
+      radial-gradient(circle at 46% 40%, #000 min(37vh, 40vw), transparent calc(min(37vh, 40vw) + 1px)),
+      radial-gradient(circle at 66% 78%, #000 min(16vh, 20vw), transparent calc(min(16vh, 20vw) + 1px)),
+      var(--fondo);
+  }
+  @media (min-width: 62rem) {
+    :global(#portada-pulso) {
+      background:
+        linear-gradient(to right, #000 49%, transparent calc(49% + 1px)),
+        radial-gradient(circle at 76% 34%, #000 min(25vh, 19vw), transparent calc(min(25vh, 19vw) + 1px)),
+        radial-gradient(circle at 73% 80%, #000 min(12vh, 9vw), transparent calc(min(12vh, 9vw) + 1px)),
+        var(--fondo);
+    }
+  }
+
   .autor {
     max-width: var(--ancho-texto);
     margin-inline: auto;
@@ -54,13 +74,6 @@ const { nombre, bio } = pulso.data;
     overflow: hidden;
     background: var(--linea);
     touch-action: pan-y; /* deja scrollear con el dedo sobre el retrato */
-  }
-  .autor__pausa {
-    right: 4%;
-    bottom: 4%;
-    justify-content: center;
-    width: var(--tactil);
-    padding: 0;
   }
   .autor__nombre { font-size: var(--t-h2); line-height: 1.15; color: var(--tinta); }
   .autor__bio { font-size: 1.125rem; color: var(--texto); }

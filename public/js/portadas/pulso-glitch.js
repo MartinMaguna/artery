@@ -32,7 +32,7 @@
       dh = h * 1.04;
       dw = dh * (img.width / img.height);
       ox = w * 0.5 - dw * 0.56;
-      oy = h * 0.5 - dh * 0.41;
+      oy = h * 0.5 - dh * 0.455; // mismo aire arriba del pelo que debajo de la barba
       escala = img.width / dw;
       k = Math.max(0.35, w / 800);
     }

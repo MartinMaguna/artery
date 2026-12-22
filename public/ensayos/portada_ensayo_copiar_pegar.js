@@ -66,7 +66,7 @@ function sketchCopiarPegar(p) {
     }
 
     // Rectángulo blanco centrado para el título
-    let rectW = p.width * 0.2;
+    let rectW = Math.min(p.height * 0.36, p.width * 0.8); // sigue al texto, que depende del alto
     let rectH = p.height * 0.1;
     let rectX = p.width / 2 - rectW / 2;
     let rectY = p.height * 0.4;

@@ -130,6 +130,7 @@ h1, h2, h3 { color: var(--tinta); line-height: 1.15; font-weight: 600; }
   border-radius: var(--radio);
 }
 .saltar:focus { top: 0.5rem; }
+button.saltar { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 
 /* ---------- Cabecera y menú ---------- */
 .cabecera {
@@ -270,43 +271,49 @@ h1, h2, h3 { color: var(--tinta); line-height: 1.15; font-weight: 600; }
   .js .menu__numero { display: none; }
 }
 
-/* ---------- Portada generativa ---------- */
-.portada {
+/* ---------- Portada: obra + título sobre negro (Portada.astro) ---------- */
+.portada, .portada.sobre-oscuro {
   position: relative;
-  height: calc(100dvh - var(--alto-cabecera));
-  min-height: 20rem;
-  background: var(--oscuro);
-  color: var(--sobre-oscuro);
+  background: var(--negro);
   overflow: hidden;
 }
 .portada__lienzo {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  height: min(118vw, 60svh);
+  min-height: 16rem;
+  overflow: hidden;
   touch-action: pan-y; /* deja scrollear con el dedo sobre la obra */
 }
-
-.pausa {
+.portada__lienzo img { width: 100%; height: 100%; object-fit: cover; }
+/* La obra sale del negro del título */
+.portada__lienzo::after {
+  content: '';
   position: absolute;
-  right: var(--espacio);
-  bottom: var(--espacio);
-  z-index: 10;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: var(--tactil);
-  padding: 0 1.1rem;
-  background: rgba(17, 17, 17, 0.85);
-  color: var(--blanco);
-  border: 1px solid #777;
-  border-radius: var(--radio-pildora);
-  font: inherit;
-  font-size: var(--t-etiqueta);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  cursor: pointer;
+  inset: auto 0 0;
+  height: 5rem;
+  background: linear-gradient(to top, var(--negro), transparent);
+  pointer-events: none;
 }
-.pausa:hover { background: #000; }
-.pausa__icono { font-size: 0.7rem; line-height: 1; }
+.portada--completa .portada__lienzo { height: min(118vw, calc(100svh - var(--alto-cabecera) - 14rem)); }
+.portada--completa .portada__lienzo::after { content: none; }
+.portada__texto { position: relative; padding-bottom: 3rem; }
+.portada .encabezado { margin: 0; padding-block: 1rem 0; }
+main > .portada + * { padding-top: var(--espacio-seccion); }
+
+@media (min-width: 62rem) {
+  .portada {
+    /* Misma línea izquierda que el resto de la página */
+    --margen: max(0px, (100% - var(--ancho-max)) / 2);
+    --columna: min(46%, 34rem);
+    display: grid;
+    align-items: center;
+    min-height: max(34rem, calc(100dvh - var(--alto-cabecera)));
+  }
+  .portada__texto { width: var(--columna); margin-left: var(--margen); padding-block: 2rem; }
+  .portada__lienzo, .portada--completa .portada__lienzo { position: absolute; inset: 0; height: auto; }
+  .portada:not(.portada--completa) .portada__lienzo { left: calc(var(--margen) + var(--columna) - 1rem); }
+  .portada__lienzo::after { inset: 0 auto 0 0; width: 14rem; height: auto; background: linear-gradient(to right, var(--negro), transparent); }
+}
 
 /* ---------- Contenedor y encabezados de sección ---------- */
 .contenedor {

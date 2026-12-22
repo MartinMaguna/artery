@@ -54,7 +54,7 @@ Base del navegador (16 px): el texto corrido queda en 17 px.
 - **Botón** (`.boton`): píldora negra en mayúsculas espaciadas; `.boton--claro` es la versión con contorno.
   Sobre oscuro se invierte solo.
 - **Piezas de texto**: `.etiqueta`, `.numero`, `.filete` (línea corta de 2,5rem).
-- **Pausa** (`.pausa`): píldora sobre las obras generativas.
+- **Pausa** (`[data-pausa]` en `Base.astro`): sin botón a la vista en ninguna obra; el control aparece al llegar con Tab, junto a «Saltar al contenido».
 - **Pie**: solo «ARTERIA» y «Laboratorio de Arte», centrados.
 - **Reproductor** (`Reproductor.astro`): estilo app de música, sobre oscuro. Portada del tema con forma de disco,
   título y artista, barra de avance con forma de onda (control deslizante con el tiempo en palabras), botones
@@ -64,12 +64,17 @@ Base del navegador (16 px): el texto corrido queda en 17 px.
   (todos los temas) y en la página de cada artista. Las secciones con artistas se ven sobre blanco (`.musica-clara`).
 
 - **Obras de portada** (`public/js/portadas/`): obras p5 a pantalla completa, con pausa y sin dibujar fuera de pantalla.
-  Pulso: un cero de puntos (`public/pages/sketch-portada-about.js`); debajo del encabezado, el retrato con glitch
+  Pulso: dos discos que laten y velos plegados (`src/scripts/pulso/discos.ts`, WebGL 2); debajo del encabezado, el retrato con glitch
   en un círculo centrado (`pulso-glitch.js`). Las secciones automáticas eligen la suya
-  en el gestor (Secciones → Obra de portada): Música, partitura gráfica en franjas donde el
-  cursor deja notas (`musica-partitura.js`); Visuales, montaña de hilos que se vuelve paisaje (`visuales-cordillera.js`).
+  en el gestor (Secciones → Obra de portada): Música, partitura gráfica en franjas, sin reacción
+  al cursor (`musica-partitura.js`); Visuales, montaña de hilos que se vuelve paisaje (`visuales-cordillera.js`).
   Siguen disponibles las anteriores (`musica-estocastica.js`, `visuales-cristal.js`). Obra nueva → `src/lib/portadas.ts` y `config.yml`.
   Las portadas no llevan flecha para bajar.
+- **Portada** (`Portada.astro`): toda portada lleva el título encima, sobre negro: a la izquierda de la obra en
+  escritorio y debajo en celular. La obra p5 ocupa el resto y sale del negro con un degradé; con `completa` la obra
+  cubre todo y deja ella misma el espacio (en Pulso, un disco enorme).
+- **Cartografías mutantes** (`PortadaPosdata.astro`): portada de Posdata, con el encabezado sobre negro al lado de la obra.
+  Guía y parámetros en `docs/cartografias-mutantes.md`.
 - **Obras de tarjeta**: Ensayos (`public/js/tarjetas/ensayos.js`, según `visual.contenedor`) y Fungarium.
 - **Fungarium** (`src/pages/posdata/fungarium.astro` + `public/js/obras/fungarium.js`): obra con datos del tiempo de Open-Meteo.
 - **Música en claro**: `.musica-clara` invierte los tokens oscuros del reproductor. Portada negra → lo que sigue, blanco.
