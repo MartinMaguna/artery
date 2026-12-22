@@ -9,7 +9,9 @@ fecha: ''
 autoria: Martín Maguna
 orden: 5
 estado: proximamente
-visual: null
+visual:
+  contenedor: musica-ensayo-container
+  descripcion: "Catorce tiras horizontales con ondas, ritmos y alturas en blanco sobre negro. Cada tanto una se cambia por otra y la música posible es distinta; cerca del cursor vibran en color."
 linea_tiempo: null
 categorias: []
 referencias: []

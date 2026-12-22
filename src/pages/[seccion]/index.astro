@@ -1,6 +1,6 @@
 ---
 // Página automática de una sección creada desde el gestor (sin "ruta" propia).
-// Si la sección tiene artistas (como Música), se ve como un reproductor: fondo oscuro, todos los temas
+// Si la sección tiene artistas (como Música), se ve como un reproductor: fondo blanco, todos los temas
 // en un reproductor y la lista de artistas (cada uno lleva a su página). Las piezas sin artista van como tarjetas.
 import Base from '../../layouts/Base.astro';
 import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
@@ -43,7 +43,7 @@ const fecha = (d: Date, dia = false) =>
       <img src={seccion.data.imagen} alt={seccion.data.alt} />
     </div>
   )}
-  <div class:list={[{ 'musica sobre-oscuro': artistas.length > 0 }]}>
+  <div class:list={[{ 'musica musica-clara': artistas.length > 0 }]}>
   <EncabezadoSeccion seccion={seccion.id} />
   <div class="contenedor">
     {conAudio.length > 0 && (

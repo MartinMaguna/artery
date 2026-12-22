@@ -6,6 +6,10 @@ import Tarjeta from '../../components/Tarjeta.astro';
 import { getCollection } from 'astro:content';
 
 // Obras de Posdata: piezas de la sección «posdata» (gestor → Piezas). Enlazan a su obra (campo «enlace»).
+// Obras hechas a medida: página propia y obra p5 en la tarjeta (se describe con el «alt» de la pieza).
+const PROPIAS: Record<string, { href: string; contenedor: string }> = {
+  fungarium: { href: '/posdata/fungarium/', contenedor: 'fungarium-tarjeta' },
+};
 const obras = (await getCollection('piezas', ({ data }) => data.estado !== 'borrador' && data.seccion.id === 'posdata'))
   .sort((a, b) => a.data.orden - b.data.orden);
 ---
@@ -23,18 +27,20 @@ const obras = (await getCollection('piezas', ({ data }) => data.estado !== 'borr
   {obras.length > 0 && (
     <div class="contenedor">
       <ul class="tarjetas">
-        {obras.map(({ data }) => (
+        {obras.map(({ id, data }) => (
           <li>
             <Tarjeta
               titulo={data.titulo}
               resumen={data.resumen}
               imagen={data.imagen}
               alt={data.alt}
-              href={data.estado === 'publicado' ? data.enlace : undefined}
+              href={data.estado === 'publicado' ? (PROPIAS[id]?.href ?? data.enlace) : undefined}
+              visual={PROPIAS[id] && !data.imagen && data.alt ? { contenedor: PROPIAS[id].contenedor, descripcion: data.alt } : undefined}
             />
           </li>
         ))}
       </ul>
     </div>
   )}
+  <script is:inline src="/js/obras/fungarium.js" defer></script>
 </Base>
