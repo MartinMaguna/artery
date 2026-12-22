@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Portada from '../../components/Portada.astro';
-import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
+import PortadaPosdata from '../../components/PortadaPosdata.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import { getCollection } from 'astro:content';
 
@@ -18,12 +17,7 @@ const obras = (await getCollection('piezas', ({ data }) => data.estado !== 'borr
   descripcion="Posdata: poesía basada en datos. Ciencia de datos, periodismo de datos y creación poética, entre lo racional y lo sensible."
   conP5
 >
-  <Portada
-    id="sketchPortadaPosdata"
-    sketch="/pages/sketch-portada-posdata.js"
-    descripcion="Un punto blanco late dentro de un círculo sobre fondo negro."
-  />
-  <EncabezadoSeccion seccion="posdata" />
+  <PortadaPosdata />
   {obras.length > 0 && (
     <div class="contenedor">
       <ul class="tarjetas">

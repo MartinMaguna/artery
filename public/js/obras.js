@@ -4,7 +4,8 @@
  *
  * - Registra cada instancia de p5 (modo instancia) para poder pausarlas.
  * - Pausa también el sketch en modo global, si existe.
- * - Botones con [data-pausa] alternan pausa/reanudar (WCAG 2.2.2).
+ * - El control [data-pausa] alterna pausa/reanudar (WCAG 2.2.2). No está a la vista: aparece al llegar con Tab (Base.astro).
+ * - Una obra que no usa p5 se suma con ArteriaObras.instancias.push({ loop, noLoop, redraw }).
  * - Con prefers-reduced-motion, las animaciones se detienen a los 3 segundos.
  */
 (function () {
@@ -31,10 +32,7 @@
       try { pausado ? window.noLoop() : window.loop(); } catch (e) { /* modo global sin iniciar */ }
     }
     document.querySelectorAll('[data-pausa]').forEach(function (b) {
-      var texto = b.querySelector('[data-pausa-texto]');
-      var icono = b.querySelector('[data-pausa-icono]');
-      if (texto) texto.textContent = pausado ? 'Reanudar animación' : 'Pausar animación';
-      if (icono) icono.textContent = pausado ? '▶' : '❚❚';
+      b.textContent = pausado ? 'Reanudar animación' : 'Pausar animación';
     });
   }
 

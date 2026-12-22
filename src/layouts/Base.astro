@@ -6,7 +6,7 @@ import { obtenerSecciones, urlSeccion, numero } from '../lib/secciones';
 interface Props {
   titulo: string;
   descripcion: string;
-  /** Carga p5.js y el control de pausa de las obras de la página. */
+  /** Carga p5.js y el control de pausa de las obras (sin botón a la vista: aparece al llegar con Tab, como «Saltar al contenido»). */
   conP5?: boolean;
   /** Páginas internas (panel de moderación): no las indexan los buscadores. */
   sinIndexar?: boolean;
@@ -57,6 +57,7 @@ const actual = (href: string) => {
   </head>
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
+    {conP5 && <button class="saltar" type="button" data-pausa>Pausar animación</button>}
 
     <header class="cabecera">
       <div class="cabecera__barra">

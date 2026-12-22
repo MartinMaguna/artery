@@ -1,24 +1,30 @@
 ---
 /**
- * Portada generativa a pantalla completa.
- * El sketch p5 se monta en el contenedor con el id indicado (los sketches existentes lo buscan por id).
- * Requiere que la página use <Base conP5>.
+ * Portada: obra generativa (o imagen) con el título de la página encima, siempre sobre fondo negro.
+ * Escritorio: el título a la izquierda y la obra a la derecha, que sale del negro. Celular: la obra y, debajo, el título.
+ * El título va en el <slot> (por ejemplo, <EncabezadoSeccion />). Sin botones a la vista (la pausa está en Base.astro, con Tab).
+ * El sketch p5 se monta en el contenedor con el id indicado y toma su tamaño. Requiere <Base conP5>.
  */
 interface Props {
-  /** id del contenedor que usa el sketch */
-  id: string;
-  /** Descripción textual de la obra para lectores de pantalla */
+  /** Descripción textual de la obra para lectores de pantalla (o texto alternativo de la imagen) */
   descripcion: string;
-  /** Ruta del script del sketch (en public/) */
-  sketch: string;
+  /** id del contenedor que usa el sketch */
+  id?: string;
+  /** Ruta del script del sketch (en public/). Sin esto, la página monta la obra con su propio script. */
+  sketch?: string;
+  /** Imagen fija en lugar de una obra */
+  imagen?: string;
+  /** La obra ocupa toda la portada y ella misma deja libre el espacio negro del título (Posdata, Pulso) */
+  completa?: boolean;
+  /** Datos extra para la obra (atributos data-*) */
+  [dato: `data-${string}`]: string;
 }
-const { id, descripcion, sketch } = Astro.props;
+const { id, descripcion, sketch, imagen, completa, ...datos } = Astro.props;
 ---
-<section class="portada" aria-label="Obra generativa de portada">
-  <div class="portada__lienzo" id={id} role="img" aria-label={descripcion}></div>
-  <button class="pausa" type="button" data-pausa>
-    <span class="pausa__icono" data-pausa-icono aria-hidden="true">❚❚</span>
-    <span data-pausa-texto>Pausar animación</span>
-  </button>
-  <script is:inline src={sketch} defer></script>
+<section class:list={['portada', 'sobre-oscuro', { 'portada--completa': completa }]} aria-label="Portada">
+  {imagen
+    ? <div class="portada__lienzo"><img src={imagen} alt={descripcion} /></div>
+    : <div class="portada__lienzo" id={id} role="img" aria-label={descripcion} {...datos}></div>}
+  <div class="portada__texto"><slot /></div>
+  {sketch && <script is:inline src={sketch} defer></script>}
 </section>

@@ -3,7 +3,7 @@
  * Portada generativa (p5.js, modo instancia). Una hoja de notación gráfica en franjas horizontales,
  * en homenaje a las partituras de la primera música hecha con computadoras (Londres, 1968): escaleras
  * de registro, cuñas, haces de rectas, barras de duración, tramas y diagonales que cruzan los sistemas.
- * Cada franja se corre muy despacio, a su velocidad. Al cursor o al dedo solo aparecen algunas notas.
+ * Cada franja se corre muy despacio, a su velocidad. No reacciona al cursor.
  *
  * Las franjas se dibujan una vez y después solo se desplazan. La pausa y el movimiento reducido los
  * maneja /js/obras.js; fuera de pantalla no dibuja.
@@ -14,9 +14,8 @@
   var TINTA = '#ececec', PAPEL = '#0b0b0d';
 
   new p5(function (p) {
-    var franjas = [], notas = [], cruces = [];
+    var franjas = [], cruces = [];
     var visible = true, listo = false;
-    var ultima = { x: -999, y: -999, t: -9999 };
     var densidad = 1;
 
     p.setup = function () {
@@ -138,7 +137,6 @@
     function componer() {
       p.randomSeed(1968);
       franjas = [];
-      notas = [];
       var arriba = p.height * 0.06, abajo = p.height * 0.97;
       var pesos = p.width < 600 ? [1, 0.6, 1.2, 0.7, 1, 0.8, 1.2] : [1, 0.55, 1.15, 0.7, 1, 0.6, 1.2, 0.8];
       var suma = pesos.reduce(function (a, b) { return a + b; }, 0);
@@ -172,56 +170,6 @@
       }
     }
 
-    // ---------- Notas: la única respuesta al cursor ----------
-    function mover(x, y) {
-      if (!listo || x < 0 || y < 0 || x > p.width || y > p.height) return;
-      if (p.dist(x, y, ultima.x, ultima.y) < 55 || p.millis() - ultima.t < 140) return;
-      ultima = { x: x, y: y, t: p.millis() };
-      notas.push({
-        x: x + p.random(-26, 26), y: y + p.random(-26, 26), s: p.random(15, 24), nace: p.millis(),
-        tipo: p.random(['negra', 'corchea', 'corchea', 'blanca', 'dos']), giro: p.random(-0.12, 0.12),
-      });
-      if (notas.length > 14) notas.shift();
-    }
-    p.mouseMoved = function () { mover(p.mouseX, p.mouseY); };
-    p.mouseDragged = p.mouseMoved;
-    p.touchStarted = p.touchMoved = function () {
-      if (p.touches.length) mover(p.touches[0].x, p.touches[0].y);
-      return true;
-    };
-
-    function trazarNota(c, n, s) {
-      var alto = s * 2.7;
-      function cabeza(x, y) {
-        c.save();
-        c.translate(x, y);
-        c.rotate(-0.38);
-        c.beginPath();
-        c.ellipse(0, 0, s * 0.62, s * 0.44, 0, 0, Math.PI * 2);
-        if (n.tipo === 'blanca') { c.lineWidth += s * 0.13; c.stroke(); } else { c.fill(); c.stroke(); }
-        c.restore();
-      }
-      function plica(x, y, h) { c.beginPath(); c.moveTo(x + s * 0.55, y - s * 0.12); c.lineTo(x + s * 0.55, y - h); c.stroke(); }
-      cabeza(0, 0);
-      plica(0, 0, alto);
-      if (n.tipo === 'corchea') {
-        c.beginPath();
-        c.moveTo(s * 0.55, -alto);
-        c.bezierCurveTo(s * 0.7, -alto + s * 0.8, s * 1.6, -alto + s * 0.9, s * 1.15, -alto + s * 1.9);
-        c.bezierCurveTo(s * 1.35, -alto + s * 1.2, s * 0.8, -alto + s * 1.05, s * 0.55, -alto + s * 0.85);
-        c.fill();
-        c.stroke();
-      } else if (n.tipo === 'dos') {
-        cabeza(s * 1.9, -s * 0.3);
-        plica(s * 1.9, -s * 0.3, alto - s * 0.1);
-        c.beginPath();
-        c.moveTo(s * 0.55, -alto); c.lineTo(s * 2.45, -alto - s * 0.3); c.lineTo(s * 2.45, -alto + s * 0.15); c.lineTo(s * 0.55, -alto + s * 0.45);
-        c.closePath();
-        c.fill();
-        c.stroke();
-      }
-    }
-
     p.draw = function () {
       if (!visible) return;
       var c = p.drawingContext;
@@ -243,25 +191,6 @@
       c.moveTo(p.width / 2, p.height * 0.06);
       c.lineTo(p.width / 2, p.height * 0.97);
       c.stroke();
-
-      for (var i = notas.length - 1; i >= 0; i--) {
-        var n = notas[i], edad = (p.millis() - n.nace) / 1000;
-        if (edad > 2.6) { notas.splice(i, 1); continue; }
-        var alfa = Math.min(1, edad * 6) * Math.min(1, (2.6 - edad) / 0.9);
-        c.save();
-        c.globalAlpha = alfa;
-        c.translate(n.x, n.y - edad * 7);
-        c.rotate(n.giro);
-        c.lineJoin = 'round';
-        // Halo del color del papel para que se lea sobre la partitura
-        c.fillStyle = c.strokeStyle = PAPEL;
-        c.lineWidth = 13;
-        trazarNota(c, n, n.s);
-        c.fillStyle = c.strokeStyle = '#fff';
-        c.lineWidth = 2.2;
-        trazarNota(c, n, n.s);
-        c.restore();
-      }
     };
   });
 })();

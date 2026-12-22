@@ -36,10 +36,6 @@ const datos = [
         role="img"
         aria-label="Colonia de hongos en blanco y negro sobre fondo oscuro. Se ven sus láminas, finas y onduladas, que crecen, se abren y se mecen según la temperatura, la humedad, la lluvia y el viento del lugar elegido; entre ellos flotan esporas."
       ></div>
-      <button class="pausa" type="button" data-pausa>
-        <span class="pausa__icono" data-pausa-icono aria-hidden="true">❚❚</span>
-        <span data-pausa-texto>Pausar animación</span>
-      </button>
     </section>
 
     <section class="panel sobre-oscuro" aria-labelledby="titulo-datos">
@@ -64,7 +60,7 @@ const datos = [
       <p>
         De <a href="https://open-meteo.com/">Open-Meteo</a>, un servicio público y gratuito (licencia
         <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>). Son estimaciones de modelos
-        meteorológicos para cada lugar, no mediciones de una estación, y la obra las vuelve a pedir cada 15 minutos.
+        meteorológicos para cada lugar, no mediciones de una estación, y la obra las vuelve a pedir cada 30 minutos.
       </p>
       <p class="acciones"><a class="boton" href="/posdata/">Volver a Posdata</a></p>
     </div>
@@ -117,7 +113,7 @@ const datos = [
   }
 
   lugar.addEventListener('change', actualizar);
-  setInterval(() => { if (!document.hidden) actualizar(); }, 15 * 60 * 1000);
+  setInterval(() => { if (!document.hidden) actualizar(); }, 30 * 60 * 1000);
   // La obra (script con defer) ya está lista cuando corre este módulo o al cargar la página
   if (document.readyState === 'complete') actualizar(); else window.addEventListener('load', actualizar);
 </script>
