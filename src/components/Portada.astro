@@ -1,6 +1,6 @@
 ---
 /**
- * Portada generativa a pantalla completa.
+ * Portada generativa a pantalla completa, sin botones a la vista (la pausa está en Base.astro, con Tab).
  * El sketch p5 se monta en el contenedor con el id indicado (los sketches existentes lo buscan por id).
  * Requiere que la página use <Base conP5>.
  */
@@ -9,16 +9,12 @@ interface Props {
   id: string;
   /** Descripción textual de la obra para lectores de pantalla */
   descripcion: string;
-  /** Ruta del script del sketch (en public/) */
-  sketch: string;
+  /** Ruta del script del sketch (en public/). Sin esto, la página monta la obra con su propio script. */
+  sketch?: string;
 }
 const { id, descripcion, sketch } = Astro.props;
 ---
 <section class="portada" aria-label="Obra generativa de portada">
   <div class="portada__lienzo" id={id} role="img" aria-label={descripcion}></div>
-  <button class="pausa" type="button" data-pausa>
-    <span class="pausa__icono" data-pausa-icono aria-hidden="true">❚❚</span>
-    <span data-pausa-texto>Pausar animación</span>
-  </button>
-  <script is:inline src={sketch} defer></script>
+  {sketch && <script is:inline src={sketch} defer></script>}
 </section>

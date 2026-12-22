@@ -17,7 +17,7 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 ## Estado actual (Etapas 0 a 7 hechas)
 - Astro 7 (estático). `npm run build` genera `dist/`, que es lo que publica Netlify (`netlify.toml`, Node 24).
 - `src/`: layout único (`layouts/Base.astro`: cabecera, menú accesible, saltar al contenido, pie),
-  componente `Portada.astro` (obra p5 a pantalla completa con botón de pausa), estilos mobile first
+  componente `Portada.astro` (obra a pantalla completa), estilos mobile first
   en `styles/base.css` (tokens en `:root`), y las páginas `/`, `/ensayos/`, `/poesia/`, `/posdata/`, `/pulso/`.
 - `src/content/` (esquemas en `src/content.config.ts`; el build falla si falta un campo obligatorio):
   - `ensayos/*.md`: un ensayo por archivo. Cuerpo = texto; frontmatter = título, resumen, orden, estado
@@ -43,7 +43,7 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - `public/`: todo lo anterior a Astro, publicado tal cual y con sus URL de siempre: obras (`ensayos/`, `poesia/`),
   medios (`asset/`), sketches de portada (`pages/*.js`), borradores (`laboratorio/borradores/`) y los
   `style.css`/`script.js` que usan las obras viejas. No editar el HTML viejo salvo para arreglos puntuales.
-- `public/js/obras.js`: se carga tras p5.js; registra las instancias de p5 para pausarlas (botones `[data-pausa]`)
+- `public/js/obras.js`: se carga tras p5.js; registra las instancias de p5 para pausarlas (control `[data-pausa]` de `Base.astro`)
   y las detiene a los 3 s con `prefers-reduced-motion`. Las páginas que usan p5 llevan `<Base conP5>`.
 - Las URL viejas (`/pages/*.html`, borradores movidos) redirigen con 301 desde `netlify.toml`.
 - Medios que no usaba ninguna página: copiados fuera del repo en `Downloads/arteria-medios-archivo/`
@@ -53,6 +53,10 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
   `firestore.rules` refleja las reglas EN PRODUCCIÓN (Etapa 6 final desde el 14/12/2026: el público lee solo
   `aprobado` y crea solo `pendiente`; la cuenta moderadora, por UID, lee todo y solo cambia `estado`; nadie borra).
   Historia en `docs/firestore-reglas-propuesta.md` y `docs/etapa-6-moderacion.md`; `reglas/` guarda la transición.
+
+- Obras en WebGL 2 (sin p5): `src/scripts/obra-gl.ts` es la base común; la usan la portada de Posdata
+  (`src/scripts/cartografias/`, ver `docs/cartografias-mutantes.md`) y la de Pulso (`src/scripts/pulso/discos.ts`).
+  Lo procedural nunca se presenta como dato real.
 
 ## Hacia dónde va
 - Firestore solo para la participación del público, con configuración única en `src/lib/firebase.ts` y reglas en `firestore.rules`.
@@ -72,7 +76,7 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - Mobile first: CSS con `min-width` desde 320 px, áreas táctiles de al menos 44 px, canvas con `dvh` y pausa fuera de pantalla.
 - WCAG 2.2 AA: un `h1` por página, landmarks, «Saltar al contenido», foco visible, contraste ≥ 4,5:1,
   `alt` obligatorio, transcripción para audio y subtítulos para video.
-- Toda obra interactiva tiene título, descripción textual, botón de pausa, respeto a `prefers-reduced-motion`
+- Toda obra interactiva tiene título, descripción textual, pausa con el teclado (sin botón a la vista: pedido de Martín; aparece con Tab), respeto a `prefers-reduced-motion`
   y manejo con teclado y tacto. Ningún contenido existe solo dentro de un canvas.
 - Contenido editorial en Markdown en `src/content/`; nunca texto editorial dentro de código.
 - Participación del público: solo crear documentos validados, leer solo lo aprobado, moderación por defecto.

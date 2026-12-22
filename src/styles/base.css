@@ -130,6 +130,7 @@ h1, h2, h3 { color: var(--tinta); line-height: 1.15; font-weight: 600; }
   border-radius: var(--radio);
 }
 .saltar:focus { top: 0.5rem; }
+button.saltar { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
 
 /* ---------- Cabecera y menú ---------- */
 .cabecera {
@@ -284,29 +285,6 @@ h1, h2, h3 { color: var(--tinta); line-height: 1.15; font-weight: 600; }
   inset: 0;
   touch-action: pan-y; /* deja scrollear con el dedo sobre la obra */
 }
-
-.pausa {
-  position: absolute;
-  right: var(--espacio);
-  bottom: var(--espacio);
-  z-index: 10;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: var(--tactil);
-  padding: 0 1.1rem;
-  background: rgba(17, 17, 17, 0.85);
-  color: var(--blanco);
-  border: 1px solid #777;
-  border-radius: var(--radio-pildora);
-  font: inherit;
-  font-size: var(--t-etiqueta);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.pausa:hover { background: #000; }
-.pausa__icono { font-size: 0.7rem; line-height: 1; }
 
 /* ---------- Contenedor y encabezados de sección ---------- */
 .contenedor {
