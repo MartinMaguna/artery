@@ -334,7 +334,9 @@ collections:
         required: false
         hint: 'Opcional. Obra animada a pantalla completa arriba de la página de la sección (en lugar de la imagen).'
         options:
+          - { label: Partitura gráfica (Música), value: musica-partitura }
           - { label: Música · Partitura estocástica, value: musica-estocastica }
+          - { label: Cordillera de hilos (Visuales), value: visuales-cordillera }
           - { label: Visuales · Mineral (color líquido al pasar el cursor), value: visuales-cristal }
       - name: portada_descripcion
         label: Descripción de la obra de portada

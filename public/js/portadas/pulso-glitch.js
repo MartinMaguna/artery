@@ -26,13 +26,13 @@
     };
 
     function encuadrar() {
-      // Cubrir el círculo con la foto (es vertical), con la cabeza en el centro
+      // La cabeza entera en el centro del círculo, con aire alrededor: la foto entra completa a lo
+      // ancho y sus bordes se funden con el fondo (ver fundirBordes)
       var w = p.width, h = p.height;
-      var r = img.width / img.height;
-      dw = Math.max(w, h * r);
-      dh = dw / r;
-      ox = (w - dw) / 2;
-      oy = (h - dh) * 0.4;
+      dh = h * 1.04;
+      dw = dh * (img.width / img.height);
+      ox = w * 0.5 - dw * 0.56;
+      oy = h * 0.5 - dh * 0.41;
       escala = img.width / dw;
       k = Math.max(0.35, w / 800);
     }
@@ -45,10 +45,11 @@
       chica = img.get();
       chica.resize(Math.max(1, Math.round(img.width / 8)), 0);
       chica.loadPixels();
-      // Fondo: el gris claro del papel de la foto (promedio de la franja de arriba a la derecha)
+      // Fondo: el gris claro del papel de la foto (promedio de los bordes izquierdo y derecho)
       var suma = 0, n = 0;
-      for (var fx = 0.7; fx < 0.98; fx += 0.04) for (var fy = 0.02; fy < 0.12; fy += 0.03) { suma += img.get(Math.floor(img.width * fx), Math.floor(img.height * fy))[0]; n++; }
+      for (var fx = 0.03; fx < 1; fx += 0.93) for (var fy = 0.05; fy < 0.7; fy += 0.03) { suma += img.get(Math.floor(img.width * fx), Math.floor(img.height * fy))[0]; n++; }
       fondo = p.color(suma / n);
+      fundirBordes();
       encuadrar();
       p.noStroke();
 
@@ -56,6 +57,23 @@
         new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(lienzo);
       }
     };
+
+    // Desvanece los bordes izquierdo, derecho y superior de la foto para que no se vea el rectángulo
+    function fundirBordes() {
+      var ctx = img.drawingContext, w = img.width, h = img.height;
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-in';
+      [[0, 0, w, 0, 0.2, 0.07], [0, 0, 0, h, 0.1, 0]].forEach(function (b) {
+        var g = ctx.createLinearGradient(b[0], b[1], b[2], b[3]);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(b[4], '#000');
+        g.addColorStop(1 - b[5], '#000');
+        g.addColorStop(1, b[5] ? 'rgba(0,0,0,0)' : '#000');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      });
+      ctx.restore();
+    }
 
     p.windowResized = function () {
       if (!fondo) return; // todavía cargando

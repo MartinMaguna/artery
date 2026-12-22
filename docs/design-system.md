@@ -61,14 +61,18 @@ Base del navegador (16 px): el texto corrido queda en 17 px.
   redondos anterior / reproducir / siguiente y la lista de temas con miniatura y duración (campo `duracion` de la pieza).
   Elegir un tema lo reproduce y al terminar sigue el próximo; también responde a los controles del celular
   (pantalla bloqueada). Sin JavaScript queda el reproductor del navegador. Se usa en el índice de Música
-  (todos los temas) y en la página de cada artista. Las secciones con artistas se ven enteras sobre oscuro.
+  (todos los temas) y en la página de cada artista. Las secciones con artistas se ven sobre blanco (`.musica-clara`).
 
 - **Obras de portada** (`public/js/portadas/`): obras p5 a pantalla completa, con pausa y sin dibujar fuera de pantalla.
   Pulso: un cero de puntos (`public/pages/sketch-portada-about.js`); debajo del encabezado, el retrato con glitch
   en un círculo centrado (`pulso-glitch.js`). Las secciones automáticas eligen la suya
-  en el gestor (Secciones → Obra de portada): Música, partitura estocástica (`musica-estocastica.js`); Visuales, mineral en
-  grises que se tiñe de color líquido al pasar el cursor (`visuales-cristal.js`). Obra nueva → `src/lib/portadas.ts` y `config.yml`.
+  en el gestor (Secciones → Obra de portada): Música, partitura gráfica en franjas donde el
+  cursor deja notas (`musica-partitura.js`); Visuales, montaña de hilos que se vuelve paisaje (`visuales-cordillera.js`).
+  Siguen disponibles las anteriores (`musica-estocastica.js`, `visuales-cristal.js`). Obra nueva → `src/lib/portadas.ts` y `config.yml`.
   Las portadas no llevan flecha para bajar.
+- **Obras de tarjeta**: Ensayos (`public/js/tarjetas/ensayos.js`, según `visual.contenedor`) y Fungarium.
+- **Fungarium** (`src/pages/posdata/fungarium.astro` + `public/js/obras/fungarium.js`): obra con datos del tiempo de Open-Meteo.
+- **Música en claro**: `.musica-clara` invierte los tokens oscuros del reproductor. Portada negra → lo que sigue, blanco.
 - **Ficha de obra** (`src/pages/poesia/[slug].astro`): entrada de catálogo para una obra de Poesía con texto propio.
   Cabecera oscura con pieza gráfica, índice lateral en escritorio, texto, ficha técnica, próxima etapa y referencias.
 

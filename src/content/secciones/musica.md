@@ -7,8 +7,8 @@ en_menu: true
 en_inicio: true
 imagen: ''
 alt: ''
-portada: musica-estocastica
-portada_descripcion: 'Partitura gráfica en blanco sobre negro que avanza hacia la izquierda: nubes de puntos, haces de líneas en glissando, barras, cintas en bucle y notas aparecen al azar y se encienden al cruzar una línea vertical, mientras una onda de osciloscopio vibra en el centro. Al pasar el cursor o el dedo aparecen más eventos a esa altura y cambia la frecuencia de la onda.'
+portada: musica-partitura
+portada_descripcion: "Partitura gráfica en blanco sobre negro, como las de la primera música hecha con computadoras: franjas horizontales con escaleras, cuñas, haces de rectas, barras de duración y tramas que se corren muy despacio. Al pasar el cursor o el dedo aparecen algunas notas musicales que se desvanecen."
 ruta: ''
 estado: publicado
 ---
