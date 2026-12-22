@@ -24,7 +24,8 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
     (`borrador` no se publica), `visual` (obra p5 de portada), `linea_tiempo.hitos`, `categorias`, `referencias`.
     Página: `src/pages/ensayos/[slug].astro` → `/ensayos/<archivo>/`. Con línea de tiempo y categorías, pestañas ARIA.
   - `poesia/*.md`: tarjeta de cada obra (las obras interactivas siguen en `public/poesia/`).
-  - `paginas/pulso.md`: versos del poema de Pulso.
+    Si el archivo tiene texto, además genera su ficha de catálogo en `/poesia/<archivo>/` (`src/pages/poesia/[slug].astro`).
+  - `paginas/pulso.md`: nombre y bio de Pulso.
   - `obras/**/*.md`: obras interactivas con audio y visuales (ficha, descripción, transcripción, medios).
     Página: `src/pages/poesia/[...ruta].astro` → `/poesia/<ruta>/`, con «Iniciar obra», pausa, silencio,
     pausa al cambiar de pestaña y movimiento reducido. El campo `motor` elige el script de `public/js/obras/`

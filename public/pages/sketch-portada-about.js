@@ -26,6 +26,7 @@ function setup() {
 }
 
 function windowResized() {
+  if (!canvas) return; // todavía cargando
   const container = document.getElementById('sketchPortadaAbout');
   resizeCanvas(container.offsetWidth, container.offsetHeight);
   generateLetter(currentChar, width / 3);

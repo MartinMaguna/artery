@@ -4,14 +4,29 @@ import Portada from '../../components/Portada.astro';
 import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import { getCollection } from 'astro:content';
+import { urlObra } from '../../lib/poesia';
 
 const obras = (await getCollection('poesia', ({ data }) => data.estado !== 'borrador'))
   .sort((a, b) => a.data.orden - b.data.orden)
-  .map(({ data }) => ({ titulo: data.titulo, resumen: data.resumen, href: data.estado === 'publicado' ? data.enlace : undefined, imagen: data.imagen, alt: data.alt }));
+  .map((obra) => {
+    const { data } = obra;
+    return {
+      titulo: data.titulo,
+      bajada: data.bajada,
+      autoria: data.autoria,
+      resumen: data.resumen,
+      etiqueta: data.situacion,
+      accion: data.accion,
+      href: urlObra(obra),
+      imagen: data.imagen,
+      alt: data.alt,
+      completa: Boolean(data.situacion),
+    };
+  });
 ---
 <Base
   titulo="Poesía"
-  descripcion="Poesía de ARTERIA: creación literaria expandida, interactiva y participativa. Poéticas Transfronterizas, Acróstico y Poesía sin Tierra."
+  descripcion="Poesía de ARTERIA: creación literaria expandida, interactiva y participativa. Poéticas Transfronterizas, Acróstico, Poesía sin Tierra y Guachín Learning."
   conP5
 >
   <Portada
@@ -23,7 +38,7 @@ const obras = (await getCollection('poesia', ({ data }) => data.estado !== 'borr
   <div class="contenedor">
     <ul class="tarjetas">
       {obras.map((o) => (
-        <li><Tarjeta titulo={o.titulo} resumen={o.resumen} href={o.href} imagen={o.imagen} alt={o.alt} /></li>
+        <li><Tarjeta {...o} /></li>
       ))}
     </ul>
   </div>
