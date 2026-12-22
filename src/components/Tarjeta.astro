@@ -7,6 +7,11 @@ interface Props {
   titulo: string;
   resumen?: string;
   href?: string;
+  /** Bajada y autoría de una obra, entre el título y el resumen */
+  bajada?: string;
+  autoria?: string;
+  /** Toda la tarjeta lleva al enlace (sigue habiendo un solo enlace) */
+  completa?: boolean;
   /** Texto del botón */
   accion?: string;
   imagen?: string;
@@ -17,11 +22,11 @@ interface Props {
   etiqueta?: string;
   nivel?: 'h2' | 'h3';
 }
-const { titulo, resumen, href, accion = 'Entrar', imagen, alt, visual, etiqueta, nivel = 'h2' } = Astro.props;
+const { titulo, resumen, bajada, autoria, completa = false, href, accion = 'Entrar', imagen, alt, visual, etiqueta, nivel = 'h2' } = Astro.props;
 const Titulo = nivel;
 const inicial = titulo.replace(/^[^\p{L}\p{N}]+/u, '').slice(0, 1).toUpperCase();
 ---
-<article class="tarjeta">
+<article class:list={['tarjeta', completa && href && 'tarjeta--completa']}>
   {visual ? (
     <div class="tarjeta__visual" id={visual.contenedor} role="img" aria-label={visual.descripcion}></div>
   ) : imagen ? (
@@ -31,6 +36,8 @@ const inicial = titulo.replace(/^[^\p{L}\p{N}]+/u, '').slice(0, 1).toUpperCase()
   )}
   {(etiqueta || !href) && <p class="etiqueta">{href ? etiqueta : 'Próximamente'}</p>}
   <Titulo>{titulo}</Titulo>
+  {bajada && <p class="tarjeta__bajada">{bajada}</p>}
+  {autoria && <p>{autoria}</p>}
   {resumen && <p>{resumen}</p>}
   {href && <a class="boton" href={href}>{accion}<span class="sr-only">: {titulo}</span></a>}
 </article>

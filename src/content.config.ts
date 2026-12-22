@@ -78,6 +78,22 @@ const poesia = defineCollection({
     alt: z.string().min(5),
     orden: z.number().default(100),
     estado,
+    /** Texto del botón de la tarjeta (por defecto «Entrar») */
+    accion: opcional(z.string()),
+    /*
+     * Ficha de catálogo: si el archivo tiene texto (cuerpo), la obra tiene su página en /poesia/<archivo>/.
+     * Estos campos son los de esa ficha; bajada, autoría y situación también se ven en la tarjeta.
+     */
+    bajada: opcional(z.string()),
+    autoria: opcional(z.string()),
+    /** Etapa de la obra, por ejemplo «Obra en desarrollo» */
+    situacion: opcional(z.string()),
+    epigrafe: opcional(z.string()),
+    ficha: lista(z.object({ etiqueta: z.string(), valor: z.string() })),
+    proxima_etapa_titulo: opcional(z.string()),
+    proxima_etapa: opcional(z.string()),
+    referencias: lista(z.string()),
+    referencias_nota: opcional(z.string()),
   }),
 });
 

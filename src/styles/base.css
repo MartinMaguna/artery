@@ -386,6 +386,9 @@ h1, h2, h3 { color: var(--tinta); line-height: 1.15; font-weight: 600; }
   margin-top: 0.5rem;
 }
 .tarjeta p { color: var(--texto-suave); font-size: var(--t-chico); }
+.tarjeta .tarjeta__bajada { color: var(--tinta); font-weight: 500; }
+/* Tarjeta entera como área de clic: el enlace del botón se extiende sobre toda la tarjeta */
+.tarjeta--completa .boton::after { content: ''; position: absolute; inset: 0; border-radius: var(--radio); }
 .tarjeta .boton { margin-top: auto; align-self: flex-start; }
 
 /* ---------- Botones ---------- */
