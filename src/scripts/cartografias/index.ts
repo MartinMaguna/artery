@@ -27,8 +27,7 @@ export async function montarCartografias(nodo: HTMLElement, texto: HTMLElement |
   };
 
   const trazos = trazar(geo, chica);
-  // Empieza con la topografía ya formada
-  const control = montar(nodo, (gl) => crearObra(gl, geo, trazos, encuadre), { inicio: CONFIG.ciclo * 0.07, densidadMaxima: chica ? 2 : 1.75 });
+  const control = montar(nodo, (gl) => crearObra(gl, geo, trazos, encuadre), { inicio: CONFIG.inicio, densidadMaxima: chica ? 2 : 1.75 });
   if (!control) dibujoQuieto(nodo, geo, encuadre);
   (window as unknown as { Cartografias?: unknown }).Cartografias = control;
   return control;

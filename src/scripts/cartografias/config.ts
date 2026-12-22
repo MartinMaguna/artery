@@ -5,6 +5,11 @@
 export const CONFIG = {
   /** Duración del ciclo completo, en segundos. Se reparte en partes iguales entre los cuatro estados. */
   ciclo: 60,
+  /**
+   * Segundo del ciclo en que se entra a la obra. 26 = la red ya formada, justo cuando empieza a volverse retícula:
+   * se ve 2 → 3 → 4 → 1. Centro de cada estado: 7,5 · 22,5 · 37,5 · 52,5.
+   */
+  inicio: 26,
   /** Parte de cada estado que se va en transformarse en el siguiente (0,1 = corte rápido, 0,8 = siempre mutando) */
   transicion: 0.44,
   /** Cambia el azar de la obra: otra semilla, otra red y otro atlas */

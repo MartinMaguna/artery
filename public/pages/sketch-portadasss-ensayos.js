@@ -1,97 +1,63 @@
 // ==========================
 // Sketch Portada Ensayos
+// La palabra codificada, 3N54Y05. Una franja blanca rasgada la atraviesa y la descifra: cada tanto sola,
+// o cuando el cursor pasa por encima.
 // ==========================
 function sketchPortadaEnsayos(p) {
-  let palabraOriginal = "ENSAYOS";
-  let palabraCodificada = "3N54Y05";
-  let noiseOffset = 0;
-  let showCodificada = false;
+  const PALABRA = 'ENSAYOS', CODIGO = '3N54Y05';
+  const CADA = 9, DURA = 3.4; // segundos entre franjas y cuánto dura cada una
+  const caja = document.getElementById('sketchPortadaEnsayos');
+  let abierta = 0; // 0 = código, 1 = franja abierta
+  let ruido = 0;
 
   p.setup = function () {
-    const containerWidth = document.getElementById('sketchPortadaEnsayos').offsetWidth;
-    const canvasHeight = window.innerHeight;
-    let canvas = p.createCanvas(containerWidth, canvasHeight);
-    canvas.parent('sketchPortadaEnsayos');
+    p.createCanvas(caja.offsetWidth, caja.offsetHeight).parent(caja);
     p.textFont('Courier New');
     p.textAlign(p.CENTER, p.CENTER);
+    p.noStroke();
   };
 
   p.draw = function () {
     p.background(0);
+    const izquierda = p.width * (p.width > 500 ? 0.14 : 0.11), ancho = p.width * 0.78, paso = ancho / CODIGO.length;
+    const cuerpo = Math.min(paso * 1.25, p.height * 0.24);
+    const y = p.height * 0.5, alto = cuerpo * 1.5;
 
-    let palabra = palabraOriginal;
-    let letras = palabraOriginal.split("");
+    const encima = p.mouseX > 0 && p.mouseX < p.width && Math.abs(p.mouseY - y) < alto * 0.6;
+    const turno = (p.millis() / 1000) % CADA > CADA - DURA;
+    abierta = p.lerp(abierta, encima || turno ? 1 : 0, 0.09);
 
-    let textAreaWidth = p.width * 0.5;
-    let marginLeft = (p.width - textAreaWidth) / 2;
-    let letraWidth = textAreaWidth / letras.length;
-
-    let textSize = Math.min(p.width, p.height) / 14;
-    p.textSize(textSize);
-    p.textAlign(p.CENTER, p.CENTER);
-    p.rectMode(p.CENTER);
-
-    let y = p.height * 0.35;
-    let textHeight = textSize * 1.6;
-
-    // Hover detection
-    showCodificada =
-      p.mouseX >= marginLeft &&
-      p.mouseX <= marginLeft + textAreaWidth &&
-      p.mouseY >= y - textHeight / 2 &&
-      p.mouseY <= y + textHeight / 2;
-
-    if (showCodificada) {
-      palabra = palabraCodificada;
-      letras = palabraCodificada.split("");
-
-      // Dibuja fondo blanco rasgado extendido a todo el ancho
-      drawOrganicBarFullWidth(p, y, textHeight);
-
-      p.fill(0); // letras negras sobre fondo blanco
-    } else {
-      p.fill(255); // letras blancas normales
+    p.textSize(cuerpo);
+    p.fill(255);
+    letras(CODIGO, izquierda, paso, y);
+    if (abierta > 0.01) {
+      const c = p.drawingContext;
+      c.save();
+      franja(y, alto * abierta);
+      c.clip();
+      p.fill(0);
+      letras(PALABRA, izquierda, paso, y);
+      c.restore();
     }
-
-    // Dibujar letras
-    for (let i = 0; i < letras.length; i++) {
-      let x = marginLeft + i * letraWidth + letraWidth / 2;
-      p.text(letras[i], x, y);
-    }
-
-    noiseOffset += 0.01;
+    ruido += 0.01;
   };
 
-  // Nueva función: fondo blanco rasgado extendido a todo el ancho
-  function drawOrganicBarFullWidth(p, y, h) {
-    p.noStroke();
+  function letras(palabra, x, paso, y) {
+    for (let i = 0; i < palabra.length; i++) p.text(palabra[i], x + (i + 0.5) * paso, y);
+  }
+
+  // Franja de borde a borde, con los bordes rasgados
+  function franja(y, alto) {
+    const n = 150, borde = [];
+    for (let i = 0; i <= n; i++) borde.push([(p.width * i) / n, alto / 2 + p.noise(i * 0.1, ruido) * 25 * abierta]);
     p.fill(255);
-    let segments = 150; // más segmentos para suavidad
-    let top = [];
-    let bottom = [];
-
-    for (let i = 0; i <= segments; i++) {
-      let px = (p.width * i) / segments; // cubrir todo el ancho
-      let n = p.noise(i * 0.1, noiseOffset) * 25; // amplitud del rasgado
-      top.push([px, y - h / 2 - n]);
-      bottom.push([px, y + h / 2 + n]);
-    }
-
     p.beginShape();
-    for (let i = 0; i < top.length; i++) {
-      p.vertex(top[i][0], top[i][1]);
-    }
-    for (let i = bottom.length - 1; i >= 0; i--) {
-      p.vertex(bottom[i][0], bottom[i][1]);
-    }
+    borde.forEach(([x, d]) => p.vertex(x, y - d));
+    borde.reverse().forEach(([x, d]) => p.vertex(x, y + d));
     p.endShape(p.CLOSE);
   }
 
-  p.windowResized = function () {
-    const containerWidth = document.getElementById('sketchPortadaEnsayos').offsetWidth;
-    const canvasHeight = window.innerHeight;
-    p.resizeCanvas(containerWidth, canvasHeight);
-  };
+  p.windowResized = function () { p.resizeCanvas(caja.offsetWidth, caja.offsetHeight); };
 }
 
 new p5(sketchPortadaEnsayos);

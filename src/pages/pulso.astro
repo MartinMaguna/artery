@@ -12,9 +12,11 @@ const { nombre, bio } = pulso.data;
 <Base titulo={pulso.data.titulo} descripcion={pulso.data.descripcion} conP5>
   <Portada
     id="portada-pulso"
-    descripcion="Composición abstracta en blanco y negro que late apenas, con el doble golpe de un corazón. Dos discos negros, uno grande y uno chico, sobre papel claro; los atraviesan velos plegados como humo, que son sombra sobre el papel y luz dentro de los discos. Alrededor hay contornos escalonados, rectas finas y pequeñas marcas rojas."
-  />
-  <EncabezadoSeccion seccion="pulso" />
+    completa
+    descripcion="Composición abstracta en blanco y negro que late apenas, con el doble golpe de un corazón. Dos discos negros, uno grande y uno chico, sobre papel claro; los atraviesan velos plegados como humo, que son sombra sobre el papel y luz dentro de los discos. Alrededor hay contornos escalonados, rectas finas y pequeñas marcas rojas. Un tercer disco, enorme, asoma por el borde: sobre su negro está el título."
+  >
+    <EncabezadoSeccion seccion="pulso" />
+  </Portada>
   <div class="contenedor">
     <section class="autor" aria-label={nombre ?? 'Autoría'}>
       <div class="autor__retrato">
@@ -35,7 +37,7 @@ const { nombre, bio } = pulso.data;
 <script>
   import { montarDiscos } from '../scripts/pulso/discos';
   const nodo = document.querySelector<HTMLElement>('#portada-pulso');
-  if (nodo) montarDiscos(nodo);
+  if (nodo) montarDiscos(nodo, document.querySelector('.portada__texto'));
 </script>
 
 <style>
@@ -45,6 +47,15 @@ const { nombre, bio } = pulso.data;
       radial-gradient(circle at 46% 40%, #000 min(37vh, 40vw), transparent calc(min(37vh, 40vw) + 1px)),
       radial-gradient(circle at 66% 78%, #000 min(16vh, 20vw), transparent calc(min(16vh, 20vw) + 1px)),
       var(--fondo);
+  }
+  @media (min-width: 62rem) {
+    :global(#portada-pulso) {
+      background:
+        linear-gradient(to right, #000 49%, transparent calc(49% + 1px)),
+        radial-gradient(circle at 76% 34%, #000 min(25vh, 19vw), transparent calc(min(25vh, 19vw) + 1px)),
+        radial-gradient(circle at 73% 80%, #000 min(12vh, 9vw), transparent calc(min(12vh, 9vw) + 1px)),
+        var(--fondo);
+    }
   }
 
   .autor {

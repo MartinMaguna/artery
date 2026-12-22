@@ -4,50 +4,28 @@
  * El texto es HTML, independiente del lienzo. Va dentro de <Base conP5> por el control de pausa común.
  */
 import EncabezadoSeccion from './EncabezadoSeccion.astro';
+import Portada from './Portada.astro';
 ---
-<section class="cartografia sobre-oscuro" aria-label="Portada">
-  <div
-    class="cartografia__lienzo"
-    data-geografia="/asset/geo/america-latina-y-el-caribe.json"
-    role="img"
-    aria-label="Cartografías mutantes, obra generativa. El contorno real de América Latina y el Caribe, en blanco sobre negro, se transforma sin pausa: primero lo recorren curvas de nivel que respiran; las curvas se sueltan en miles de puntos que tejen una red con algún filamento cobrizo; la red se endereza en una retícula de líneas y circuitos; y la retícula se parte en un mosaico de celdas con texturas de campo y de ciudad, algunas vacías. Después vuelve a empezar."
-  ></div>
-  <div class="cartografia__texto">
-    <EncabezadoSeccion seccion="posdata" />
-    <p class="cartografia__ficha">
-      <cite>Cartografías mutantes</cite>. Obra generativa sobre geometría de{' '}
-      <a href="https://www.naturalearthdata.com/">Natural Earth</a>.
-    </p>
-  </div>
-</section>
+<Portada
+  id="cartografias"
+  completa
+  data-geografia="/asset/geo/america-latina-y-el-caribe.json"
+  descripcion="Cartografías mutantes, obra generativa. El contorno real de América Latina y el Caribe, en blanco sobre negro, se transforma sin pausa: primero es una red de miles de puntos con algún filamento cobrizo; la red se endereza en una retícula de líneas y circuitos; la retícula se parte en un mosaico de celdas con texturas de campo y de ciudad, algunas vacías; y el mosaico se disuelve en curvas de nivel que respiran. Después vuelve a empezar."
+>
+  <EncabezadoSeccion seccion="posdata" />
+  <p class="ficha">
+    <cite>Cartografías mutantes</cite>. Obra generativa sobre geometría de{' '}
+    <a href="https://www.naturalearthdata.com/">Natural Earth</a>.
+  </p>
+</Portada>
 
 <script>
   import { montarCartografias } from '../scripts/cartografias';
-  const nodo = document.querySelector<HTMLElement>('.cartografia__lienzo');
-  if (nodo) montarCartografias(nodo, document.querySelector('.cartografia__texto')).catch((e) => console.error('Cartografías mutantes:', e));
+  const nodo = document.querySelector<HTMLElement>('#cartografias');
+  if (nodo) montarCartografias(nodo, document.querySelector('.portada__texto')).catch((e) => console.error('Cartografías mutantes:', e));
 </script>
 
 <style>
-  .cartografia { position: relative; background: var(--negro); overflow: hidden; }
-  .cartografia__lienzo { position: relative; height: min(118vw, calc(100dvh - var(--alto-cabecera))); }
-  .cartografia__texto { max-width: var(--ancho-max); margin-inline: auto; padding-bottom: var(--espacio-seccion); }
-  .cartografia__texto :global(.encabezado) { margin: 0; padding-block: 1rem 2rem; }
-  .cartografia__ficha { padding-inline: var(--espacio); font-size: var(--t-chico); color: var(--sobre-oscuro-suave); }
-  .cartografia__ficha cite { color: var(--sobre-oscuro); }
-
-  @media (min-width: 62rem) {
-    .cartografia {
-      display: grid;
-      align-items: center;
-      min-height: max(34rem, calc(100dvh - var(--alto-cabecera)));
-    }
-    .cartografia__lienzo { position: absolute; inset: 0; height: auto; }
-    .cartografia__texto {
-      /* La misma línea izquierda que el resto de la página */
-      width: min(46%, 34rem);
-      margin-inline: max(0px, (100% - var(--ancho-max)) / 2) 0;
-      padding-block: 2rem;
-      z-index: 1;
-    }
-  }
+  .ficha { margin-top: 2rem; padding-inline: var(--espacio); font-size: var(--t-chico); color: var(--sobre-oscuro-suave); }
+  .ficha cite { color: var(--sobre-oscuro); }
 </style>

@@ -28,6 +28,7 @@ recorridos no son rutas y los vacíos no son faltantes de datos. Lo único real,
 
 ## Cambiar cómo se ve
 Todo está en `config.ts`:
+- `inicio`: en qué momento del ciclo se entra a la página (hoy, justo antes de que la red se vuelva retícula).
 - `ciclo`: segundos de la vuelta completa. `transicion`: cuánto dura cada mutación.
 - `semilla`: otra red. `atlas.semilla`: otro reparto de celdas.
 - `color.acento`: el cobrizo. `densidad`: cantidad de nodos, partículas y recorridos (escritorio y pantallas chicas).

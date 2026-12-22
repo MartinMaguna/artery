@@ -32,7 +32,7 @@ const VERTICAL: Composicion = {
 const VELO = /* glsl */ `
 layout(location = 0) in vec2 a_uv;
 uniform vec2 u_c[4];
-uniform vec2 u_vista;
+uniform vec2 u_vista, u_corrido;
 uniform float u_ancho, u_t, u_golpe, u_cual;
 out vec2 v_uv;
 out float v_borde;
@@ -52,7 +52,7 @@ void main() {
   p += 0.014 * vec2(ruido(vec2(u * 17.0, v * 3.0 + t * 3.0)), ruido(vec2(u * 15.0 + 4.0, v * 3.5 - t * 3.0)));
   v_uv = a_uv;
   v_borde = smoothstep(0.0, 0.05, u) * smoothstep(1.0, 0.96, u);
-  gl_Position = vec4(p * u_vista, 0.0, 1.0);
+  gl_Position = vec4(p * u_vista + u_corrido, 0.0, 1.0);
 }`;
 
 const TELA = /* glsl */ `
@@ -76,12 +76,12 @@ void main() {
 
 const COMPONER = /* glsl */ `
 uniform sampler2D u_velo;
-uniform vec2 u_pantalla, u_vista;
-uniform vec3 u_disco[2];
+uniform vec2 u_pantalla, u_vista, u_corrido, u_centro;
+uniform vec3 u_disco[2], u_titulo; // u_titulo: el disco enorme donde va el texto
 uniform float u_t, u_golpe, u_densidad, u_unidad;
 out vec4 salida;
 ${RUIDO}
-float velo(vec2 p) { return texture(u_velo, p * u_vista * 0.5 + 0.5).r; }
+float velo(vec2 p) { return texture(u_velo, (p * u_vista + u_corrido) * 0.5 + 0.5).r; }
 float linea(float d) { return 1.0 - smoothstep(0.35, 1.0, abs(d)); } // d en píxeles
 float zona(vec2 p) { return ruido(p * 2.1 + 7.0) + 0.5 * ruido(p * 5.0 - 3.0); }
 // Relieve en bloques: sus escalones dibujan los contornos anidados
@@ -89,7 +89,7 @@ float escalon(vec2 b) { return floor((ruido(b * 5.2 + 1.7) + 0.55 * ruido(b * 13
 
 void main() {
   vec2 px = vec2(gl_FragCoord.x, u_pantalla.y * u_densidad - gl_FragCoord.y) / u_densidad;
-  vec2 p = (px - u_pantalla * 0.5) / u_unidad;
+  vec2 p = (px - u_centro) / u_unidad;
   float u = u_unidad * u_densidad; // píxeles por unidad
 
   // ---------- Glitch: en algunas zonas la imagen se lee de a bloques corridos ----------
@@ -118,6 +118,11 @@ void main() {
     disco = max(disco, 1.0 - smoothstep(-0.7, 0.7, d * u));
     cerca = min(cerca, d);
   }
+
+  // Disco del título: negro pleno; velos y trazos se apagan apenas entran, para no pelear con el texto
+  float dt = length(p - u_titulo.xy) - u_titulo.z - 0.006 * u_golpe;
+  disco = max(disco, 1.0 - smoothstep(-0.7, 0.7, dt * u));
+  float libre = smoothstep(-0.13, 0.0, dt);
 
   // ---------- Trazos ----------
   float fino = 0.0;
@@ -169,9 +174,9 @@ void main() {
   const vec3 papel = vec3(0.953, 0.953, 0.949);
   float tinta = clamp(sombra + fino * (1.0 - 0.6 * smoothstep(0.3, 0.9, sombra)), 0.0, 1.0);
   vec3 afuera = papel * (1.0 - tinta);
-  vec3 adentro = papel * clamp(sombra * 1.05 + fino * 0.42, 0.0, 1.0);
+  vec3 adentro = papel * clamp(sombra * 1.05 + fino * 0.42, 0.0, 1.0) * libre;
   vec3 color = mix(afuera, adentro, disco);
-  color = mix(color, vec3(0.76, 0.17, 0.14), clamp(rojo, 0.0, 0.85));
+  color = mix(color, vec3(0.76, 0.17, 0.14), clamp(rojo, 0.0, 0.85) * libre);
   salida = vec4(color, 1.0);
 }`;
 
@@ -182,7 +187,7 @@ function golpe(t: number) {
   return LATIDO.fuerza * (pico(c - 0.16, 0.05, 0.12) + 0.55 * pico(c - 0.38, 0.05, 0.16));
 }
 
-function crear(gl: GL): Obra {
+function crear(gl: GL, nodo: HTMLElement, texto: HTMLElement | null): Obra {
   const velos = programa(gl, VELO, TELA);
   const hoja = programa(gl, PANTALLA, COMPONER);
   // Malla de la tela, en triángulos
@@ -199,12 +204,22 @@ function crear(gl: GL): Obra {
   const marco = gl.createFramebuffer();
   let ancho = 1, alto = 1, densidad = 1, W = 1, H = 1;
   let comp = APAISADA, unidad = 1;
+  let centro = [0, 0], titulo = [0, 0, 1];
 
   return {
     medir(w, h, d) {
       [ancho, alto, densidad, W, H] = [w, h, d, gl.drawingBufferWidth, gl.drawingBufferHeight];
-      comp = w > h ? APAISADA : VERTICAL;
-      unidad = w > h ? Math.min(h, w * 0.68) : Math.min(w * 1.02, h * 0.62);
+      // La composición se acomoda en lo que deja libre el título: a su derecha en escritorio, arriba en celular
+      const caja = nodo.getBoundingClientRect(), otra = texto?.getBoundingClientRect();
+      const alLado = !!otra && otra.top < caja.bottom - 40;
+      const borde = alLado ? otra.right - caja.left : 0;
+      const libre = w - borde;
+      comp = libre > h ? APAISADA : VERTICAL;
+      unidad = libre > h ? Math.min(h, libre * 0.68) : Math.min(libre * 1.02, h * 0.62);
+      centro = [borde + libre / 2, h / 2];
+      const r = alLado ? h * 1.5 : w * 1.6;
+      const [x, y] = alLado ? [borde + 24 - r, h / 2] : [w / 2, h - 44 + r];
+      titulo = [(x - centro[0]) / unidad, (y - centro[1]) / unidad, r / unidad];
       gl.bindTexture(gl.TEXTURE_2D, lamina);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR);
@@ -216,6 +231,7 @@ function crear(gl: GL): Obra {
     dibujar(t) {
       const g = golpe(t);
       const vista = [(2 * unidad) / ancho, (-2 * unidad) / alto] as const;
+      const corrido = [(2 * centro[0]) / ancho - 1, 1 - (2 * centro[1]) / alto] as const;
       gl.bindFramebuffer(gl.FRAMEBUFFER, marco);
       gl.clearColor(0, 0, 0, 1);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -226,6 +242,7 @@ function crear(gl: GL): Obra {
       gl.uniform1f(velos.u('u_golpe'), g);
       gl.uniform1f(velos.u('u_px'), 1 / (unidad * densidad));
       gl.uniform2f(velos.u('u_vista'), ...vista);
+      gl.uniform2f(velos.u('u_corrido'), ...corrido);
       comp.velos.forEach((v, i) => {
         gl.uniform2fv(velos.u('u_c'), v.curva);
         gl.uniform1f(velos.u('u_ancho'), v.ancho);
@@ -238,6 +255,9 @@ function crear(gl: GL): Obra {
       gl.bindTexture(gl.TEXTURE_2D, lamina);
       gl.uniform2f(hoja.u('u_pantalla'), ancho, alto);
       gl.uniform2f(hoja.u('u_vista'), ...vista);
+      gl.uniform2f(hoja.u('u_corrido'), ...corrido);
+      gl.uniform2fv(hoja.u('u_centro'), centro);
+      gl.uniform3fv(hoja.u('u_titulo'), titulo);
       gl.uniform3fv(hoja.u('u_disco'), comp.discos.flat());
       gl.uniform1f(hoja.u('u_t'), t);
       gl.uniform1f(hoja.u('u_golpe'), g);
@@ -250,4 +270,4 @@ function crear(gl: GL): Obra {
 }
 
 /** Monta la obra. Sin WebGL 2 queda el dibujo en CSS de los dos discos (ver pulso.astro). */
-export const montarDiscos = (nodo: HTMLElement) => montar(nodo, crear, { inicio: 12 });
+export const montarDiscos = (nodo: HTMLElement, texto: HTMLElement | null) => montar(nodo, (gl) => crear(gl, nodo, texto), { inicio: 12 });

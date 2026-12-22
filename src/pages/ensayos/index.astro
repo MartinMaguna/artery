@@ -16,9 +16,10 @@ const ensayos = (await getCollection('ensayos', ({ data }) => data.estado !== 'b
   <Portada
     id="sketchPortadaEnsayos"
     sketch="/pages/sketch-portadasss-ensayos.js"
-    descripcion="La palabra ENSAYOS sobre fondo negro, con barras orgánicas en movimiento; por momentos se codifica como 3N54Y05."
-  />
-  <EncabezadoSeccion seccion="ensayos" />
+    descripcion="La palabra ENSAYOS codificada como 3N54Y05, en blanco sobre negro. Cada tanto, o al pasar el cursor, una franja blanca de bordes rasgados la atraviesa y la descifra."
+  >
+    <EncabezadoSeccion seccion="ensayos" />
+  </Portada>
   <div class="contenedor">
     <ul class="tarjetas">
       {ensayos.map(({ id, data }) => (

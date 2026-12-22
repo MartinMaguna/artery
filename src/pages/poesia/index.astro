@@ -33,8 +33,9 @@ const obras = (await getCollection('poesia', ({ data }) => data.estado !== 'borr
     id="sketchPortadaPoesia"
     sketch="/pages/sketch-portada-poesia.js"
     descripcion="Letras de la palabra P0ES1A aparecen y se desvanecen sobre fondo negro."
-  />
-  <EncabezadoSeccion seccion="poesia" />
+  >
+    <EncabezadoSeccion seccion="poesia" />
+  </Portada>
   <div class="contenedor">
     <ul class="tarjetas">
       {obras.map((o) => (

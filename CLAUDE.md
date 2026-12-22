@@ -17,7 +17,7 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 ## Estado actual (Etapas 0 a 7 hechas)
 - Astro 7 (estático). `npm run build` genera `dist/`, que es lo que publica Netlify (`netlify.toml`, Node 24).
 - `src/`: layout único (`layouts/Base.astro`: cabecera, menú accesible, saltar al contenido, pie),
-  componente `Portada.astro` (obra a pantalla completa), estilos mobile first
+  componente `Portada.astro` (obra a pantalla completa con el título encima, siempre sobre negro), estilos mobile first
   en `styles/base.css` (tokens en `:root`), y las páginas `/`, `/ensayos/`, `/poesia/`, `/posdata/`, `/pulso/`.
 - `src/content/` (esquemas en `src/content.config.ts`; el build falla si falta un campo obligatorio):
   - `ensayos/*.md`: un ensayo por archivo. Cuerpo = texto; frontmatter = título, resumen, orden, estado

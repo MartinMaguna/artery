@@ -70,6 +70,9 @@ Base del navegador (16 px): el texto corrido queda en 17 px.
   al cursor (`musica-partitura.js`); Visuales, montaña de hilos que se vuelve paisaje (`visuales-cordillera.js`).
   Siguen disponibles las anteriores (`musica-estocastica.js`, `visuales-cristal.js`). Obra nueva → `src/lib/portadas.ts` y `config.yml`.
   Las portadas no llevan flecha para bajar.
+- **Portada** (`Portada.astro`): toda portada lleva el título encima, sobre negro: a la izquierda de la obra en
+  escritorio y debajo en celular. La obra p5 ocupa el resto y sale del negro con un degradé; con `completa` la obra
+  cubre todo y deja ella misma el espacio (en Pulso, un disco enorme).
 - **Cartografías mutantes** (`PortadaPosdata.astro`): portada de Posdata, con el encabezado sobre negro al lado de la obra.
   Guía y parámetros en `docs/cartografias-mutantes.md`.
 - **Obras de tarjeta**: Ensayos (`public/js/tarjetas/ensayos.js`, según `visual.contenedor`) y Fungarium.
