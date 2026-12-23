@@ -70,7 +70,10 @@
     var hilos, paisaje, tinta, capa;
     var esc = 0.5; // resolución de la tinta: más baja, más líquida
     var visible = true, listo = false;
-    var cursor = { x: 0, y: 0, px: 0, py: 0, ultimo: -9999 };
+    var cursor = { x: 0, y: 0, ultimo: -9999 };
+    // La tinta no sale del cursor: lo sigue de lejos, como agua que tarda en llegar
+    var rastro = { x: 0, y: 0, fuerza: 0 };
+    var VELO = 0.66; // cuánto se deja ver el paisaje, como máximo (0 a 1)
     var tactil = window.matchMedia('(hover: none)').matches;
     var gota = 0;
 
@@ -231,9 +234,7 @@
     }
 
     function mover(x, y) {
-      var nuevo = p.millis() - cursor.ultimo > 400; // al volver a entrar no traza una línea desde lejos
-      cursor.px = nuevo ? x : cursor.x;
-      cursor.py = nuevo ? y : cursor.y;
+      if (rastro.fuerza < 0.02) { rastro.x = x; rastro.y = y; } // al volver a entrar no viene desde lejos
       cursor.x = x; cursor.y = y;
       cursor.ultimo = p.millis();
     }
@@ -247,11 +248,14 @@
     function manchar(x, y, r, fuerza) {
       var ctx = tinta.getContext('2d');
       x *= esc; y *= esc; r *= esc;
-      for (var i = 0; i < 4; i++) {
-        var gx = x + p.randomGaussian(0, r * 0.35), gy = y + p.randomGaussian(0, r * 0.35), gr = r * p.random(0.45, 1);
+      // Lóbulos que derivan con ruido: el contorno cambia despacio y nunca es un círculo
+      var t = p.millis() / 2600;
+      for (var i = 0; i < 5; i++) {
+        var a = p.noise(i * 9 + 3, t) * p.TWO_PI * 2, l = r * (0.15 + 0.75 * p.noise(i * 9 + 40, t));
+        var gx = x + Math.cos(a) * l, gy = y + Math.sin(a) * l * 0.8, gr = r * (0.35 + 0.6 * p.noise(i * 9 + 80, t));
         var g = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
         g.addColorStop(0, 'rgba(0,0,0,' + fuerza + ')');
-        g.addColorStop(0.6, 'rgba(0,0,0,' + fuerza * 0.6 + ')');
+        g.addColorStop(0.45, 'rgba(0,0,0,' + fuerza * 0.55 + ')');
         g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g;
         ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
@@ -264,25 +268,25 @@
       // La tinta chorrea hacia abajo, como las columnas del paisaje, y se va secando
       ctx.save();
       ctx.globalCompositeOperation = 'copy';
-      ctx.filter = 'blur(1px)';
-      ctx.drawImage(tinta, 0, 0.8, tw, th);
+      ctx.filter = 'blur(0.6px)';
+      ctx.drawImage(tinta, 0, 0.35, tw, th);
       ctx.restore();
       ctx.save();
       ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0,0,0,0.012)';
+      ctx.fillStyle = 'rgba(0,0,0,0.014)';
       ctx.fillRect(0, 0, tw, th);
       ctx.restore();
 
-      if (p.millis() - cursor.ultimo < 120) {
-        var d = p.dist(cursor.x, cursor.y, cursor.px, cursor.py);
-        var pasos = Math.min(30, Math.max(1, Math.floor(d / 18)));
-        for (var s = 0; s < pasos; s++) {
-          manchar(p.lerp(cursor.px, cursor.x, s / pasos), p.lerp(cursor.py, cursor.y, s / pasos), p.constrain(p.width * 0.1, 70, 130), 0.8);
-        }
+      var dentro = cursor.x > 0 && cursor.x < p.width && cursor.y > 0 && cursor.y < p.height;
+      rastro.fuerza = p.lerp(rastro.fuerza, dentro && p.millis() - cursor.ultimo < 500 ? 1 : 0, 0.035);
+      rastro.x = p.lerp(rastro.x, cursor.x, 0.045);
+      rastro.y = p.lerp(rastro.y, cursor.y, 0.045);
+      if (rastro.fuerza > 0.02) {
+        manchar(rastro.x, rastro.y, p.constrain(p.width * 0.1, 65, 115), 0.05 * rastro.fuerza);
       } else if (tactil && p.millis() > 4000 && p.millis() - cursor.ultimo > 3000) {
         // Sin cursor (celular), una gota recorre la montaña para mostrar que el paisaje está ahí
         gota += 0.004;
-        manchar(p.noise(gota) * p.width, p.noise(gota + 50) * p.height, 55, 0.12);
+        manchar(p.noise(gota) * p.width, p.noise(gota + 50) * p.height, 55, 0.03);
       }
 
       var c2 = capa.getContext('2d');
@@ -291,7 +295,9 @@
       c2.globalCompositeOperation = 'source-in';
       c2.drawImage(paisaje, 0, 0);
       p.drawingContext.drawImage(hilos, 0, 0);
+      p.drawingContext.globalAlpha = VELO;
       p.drawingContext.drawImage(capa, 0, 0);
+      p.drawingContext.globalAlpha = 1;
     };
   });
 })();

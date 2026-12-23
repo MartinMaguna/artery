@@ -22,4 +22,6 @@ Los hongos pasan casi toda su vida bajo tierra. Lo que vemos, el sombrero y sus 
 
 Al pasar el cursor o el dedo, los hongos cercanos se abren y se iluminan.
 
+Para comprobarlo, tocá «Simular otros valores»: podés inventar una tormenta, una helada o una sequía y ver qué hace la colonia. «Restablecer valores reales» la devuelve al tiempo de hoy.
+
 La relación entre cada dato y cada gesto es una decisión poética inspirada en la vida de los hongos, no un modelo biológico.

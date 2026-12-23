@@ -123,6 +123,7 @@
   if (!nodo) return;
 
   var clima = { temperatura: 18, humedad: 75, lluvia: 0, viento: 10, nubes: 40, dia: true };
+  var apuro = 0; // cuadros en los que la colonia avanza más rápido, para que un cambio simulado se note enseguida
   var colonia = [], esporas = [], gotas = [], inst = null, viento = 0, luz = 0.8, tiempo = 0;
   var MAX = 26;
 
@@ -224,12 +225,17 @@
       inst = p;
       for (var i = 0; i < 260; i++) avanzar(p); // empieza con la colonia ya crecida
     },
-    dibujar: function (p, cursor) { avanzar(p); dibujar(p, cursor); },
+    dibujar: function (p, cursor) {
+      for (var i = apuro > 0 ? 7 : 1; i > 0; i--) avanzar(p);
+      if (apuro > 0) apuro--;
+      dibujar(p, cursor);
+    },
   });
 
   window.Fungarium = {
-    /** Datos nuevos. Si la animación está en pausa, muestra igual el estado al que llegaría. */
-    clima: function (datos) {
+    /** Datos nuevos. Con `rapido`, la colonia llega antes al estado nuevo. En pausa, lo muestra directamente. */
+    clima: function (datos, rapido) {
+      if (rapido) apuro = 70;
       Object.keys(clima).forEach(function (k) { if (datos[k] !== undefined && datos[k] !== null) clima[k] = datos[k]; });
       if (inst && !inst.isLooping()) {
         for (var i = 0; i < 260; i++) avanzar(inst);

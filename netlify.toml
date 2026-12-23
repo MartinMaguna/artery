@@ -136,16 +136,6 @@
   to = "/poesia/acrostico/"
   status = 301
 
-[[redirects]]
-  from = "/poesia/poesia-sin-tierra"
-  to = "/poesia/poesia-sin-tierra/rompendo-o-silencio/"
-  status = 301
-
-[[redirects]]
-  from = "/poesia/poesia-sin-tierra/"
-  to = "/poesia/poesia-sin-tierra/rompendo-o-silencio/"
-  status = 301
-
 # Etapa 3: los ensayos se generan desde src/content/ensayos con URL /ensayos/<nombre>/.
 [[redirects]]
   from = "/ensayos/copiar-pegar-crear.html"
