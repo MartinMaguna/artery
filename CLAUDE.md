@@ -61,6 +61,8 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
   Datos en `src/content/territorios/`, código en `src/scripts/brasil/`, guía en `docs/poesia-sin-tierra.md`. Versos solo de dominio
   público o autorizados.
 - Visuales: Fungarium y Contrapikado tienen página propia en `src/pages/visuales/` y su obra p5 en la tarjeta (`src/lib/obras-propias.ts`).
+  Contrapikado abre con un globo (WebGL 2, `src/scripts/contrapikado/`) con un punto por película y una barra de años; los datos salen de
+  `datos/contrapikado_peliculas.csv` al compilar (`src/lib/peliculas.ts`). No inventar ni completar datos que la fuente no trae. Ver `docs/contrapikado.md`.
   Los fotogramas de Contrapikado son contenido (pieza `contrapikado`): solo de dominio público o autorizados, con crédito y fuente.
 - El inicio muestra en cada sección la misma obra de su portada (`Recorrido.astro` + `src/lib/portadas.ts`), cargada al acercarse.
 

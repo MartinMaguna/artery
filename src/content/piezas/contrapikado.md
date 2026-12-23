@@ -1,7 +1,7 @@
 ---
 titulo: Contrapikado
 seccion: visuales
-resumen: Fotogramas del cine latinoamericano sobre derechos humanos, intervenidos con código. La cámara mira desde abajo y la imagen se vuelve una trama de luz.
+resumen: Un mapa del cine sobre derechos humanos. Mové la barra de tiempo para elegir un año y tocá un punto para conocer la película.
 alt: Fotograma de una película muda convertido en franjas blancas horizontales, más gruesas donde hay más luz, sobre fondo negro y en perspectiva desde abajo.
 orden: 3
 estado: publicado
@@ -47,13 +47,17 @@ fotogramas:
     credito: "Dirección: Alcides Greca. Argentina, 1917. Dominio público. Copia restaurada, vía Wikimedia Commons."
     enlace: "https://commons.wikimedia.org/wiki/File:El_%C3%BAltimo_mal%C3%B3n_(1918).webm"
 ---
-## La obra
+## El mapa
 
-En el cine, un contrapicado es un plano tomado desde abajo: quien aparece en cuadro se agranda. *Contrapikado* toma fotogramas de películas latinoamericanas sobre derechos humanos y los vuelve a mirar desde ahí. El código lee la luz de cada imagen y la dibuja con franjas: donde había más luz, la franja se engrosa. Un fotograma se deshace en el siguiente.
+Cada punto es una película que pasó por un festival de cine y derechos humanos de Uruguay, España, Argentina, Brasil o Colombia. La barra de tiempo elige el año y el globo muestra en qué países se produjo.
 
-Al pasar el cursor o el dedo aparece el color.
+Los datos salen de los catálogos y archivos de esos festivales. Todavía les falta una revisión editorial, así que puede haber errores: cada ficha enlaza a su fuente.
 
-Es una primera versión. Empieza con una sola película y va a sumar otras.
+## Los fotogramas
+
+En el cine, un contrapicado es un plano tomado desde abajo: quien aparece en cuadro se agranda. *Contrapikado* toma fotogramas de películas sobre derechos humanos y los vuelve a mirar desde ahí. El código lee la luz de cada imagen y la dibuja con franjas: donde había más luz, la franja se engrosa. Un fotograma se deshace en el siguiente. Al pasar el cursor o el dedo aparece el color.
+
+Por ahora hay fotogramas de una sola película y se van a sumar otros.
 
 ## La película
 
