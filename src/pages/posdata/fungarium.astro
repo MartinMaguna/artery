@@ -16,12 +16,20 @@ const lugares: [string, number, number][] = [
   ['Rivera', -30.9, -55.55], ['Rocha', -34.48, -54.34], ['Salto', -31.38, -57.96], ['San José de Mayo', -34.34, -56.71],
   ['Tacuarembó', -31.71, -55.98], ['Treinta y Tres', -33.23, -54.38], ['Trinidad', -33.52, -56.9],
 ];
-const datos = [
-  ['temperatura', 'Temperatura'], ['humedad', 'Humedad'], ['lluvia', 'Lluvia'], ['viento', 'Viento'], ['nubes', 'Nubes'],
+// Dato, nombre y límites del control de simulación
+const datos: { id: string; nombre: string; min: number; max: number; paso: number }[] = [
+  { id: 'temperatura', nombre: 'Temperatura', min: -2, max: 40, paso: 1 },
+  { id: 'humedad', nombre: 'Humedad', min: 10, max: 100, paso: 1 },
+  { id: 'lluvia', nombre: 'Lluvia', min: 0, max: 8, paso: 0.5 },
+  { id: 'viento', nombre: 'Viento', min: 0, max: 90, paso: 1 },
+  { id: 'nubes', nombre: 'Nubes', min: 0, max: 100, paso: 5 },
+];
+const escenas = [
+  ['tormenta', 'Tormenta'], ['helada', 'Helada'], ['sequia', 'Sequía'], ['primavera', 'Primavera húmeda'],
 ];
 ---
 <Base titulo={titulo} descripcion={resumen ?? titulo} conP5>
-  <article>
+  <article data-fungarium>
     <header class="encabezado">
       <p class="etiqueta"><a class="volver" href="/posdata/">Posdata</a></p>
       <h1 class="titulo">{titulo}</h1>
@@ -40,16 +48,34 @@ const datos = [
 
     <section class="panel sobre-oscuro" aria-labelledby="titulo-datos">
       <div class="panel__interior">
-        <h2 id="titulo-datos" class="etiqueta">El tiempo ahora</h2>
+        <h2 id="titulo-datos" class="etiqueta" data-titulo-datos>El tiempo ahora</h2>
         <div class="panel__lugar">
           <label for="lugar">Lugar</label>
           <select id="lugar">
             {lugares.map(([n, lat, lon]) => <option value={`${lat},${lon}`} selected={n === 'Montevideo'}>{n}</option>)}
           </select>
         </div>
+        <p class="panel__acciones">
+          <button type="button" class="boton" aria-expanded="false" aria-controls="simular" data-abrir>Simular otros valores</button>
+          <button type="button" class="boton" hidden data-restablecer>Restablecer valores reales</button>
+        </p>
         <dl class="panel__datos">
-          {datos.map(([id, nombre]) => <div><dt>{nombre}</dt><dd data-dato={id}>—</dd></div>)}
+          {datos.map(({ id, nombre }) => <div><dt>{nombre}</dt><dd data-dato={id}>—</dd></div>)}
         </dl>
+        <div class="simular" id="simular" hidden data-simular>
+          <div class="simular__escenas" role="group" aria-label="Situaciones para probar">
+            {escenas.map(([id, nombre]) => <button type="button" class="simular__escena" data-escena={id}>{nombre}</button>)}
+          </div>
+          <div class="simular__controles">
+            {datos.map(({ id, nombre, min, max, paso }) => (
+              <label class="simular__control">
+                <span>{nombre}</span>
+                <input type="range" min={min} max={max} step={paso} data-control={id} />
+              </label>
+            ))}
+            <label class="simular__noche"><input type="checkbox" data-control-noche /> <span>Es de noche</span></label>
+          </div>
+        </div>
         <p class="panel__estado" role="status" data-estado>Buscando los datos…</p>
       </div>
     </section>
@@ -70,22 +96,89 @@ const datos = [
 
 <script>
   type Clima = { temperatura: number; humedad: number; lluvia: number; viento: number; nubes: number; dia: boolean };
-  const obra = () => (window as unknown as { Fungarium?: { clima(d: Clima): void } }).Fungarium;
+  const obra = () => (window as unknown as { Fungarium?: { clima(d: Clima, rapido?: boolean): void } }).Fungarium;
   const lugar = document.querySelector<HTMLSelectElement>('#lugar')!;
   const estado = document.querySelector<HTMLElement>('[data-estado]')!;
   const n = (v: number, dec = 0) => v.toLocaleString('es-UY', { maximumFractionDigits: dec });
   // Si el servicio no responde, la obra sigue con estos valores y la página lo avisa
   const EJEMPLO: Clima = { temperatura: 18, humedad: 80, lluvia: 0, viento: 12, nubes: 50, dia: true };
   let pedido = 0;
+  let reales = EJEMPLO; // lo último que se supo del lugar elegido
+  let textoReal = '';
+  let simulando = false;
+  let abierto = false;
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const controles = [...document.querySelectorAll<HTMLInputElement>('[data-control]')];
+  const noche = $<HTMLInputElement>('[data-control-noche]');
+  const abrir = $<HTMLButtonElement>('[data-abrir]');
+  const restablecer = $<HTMLButtonElement>('[data-restablecer]');
 
-  function mostrar(c: Clima) {
+  function mostrar(c: Clima, rapido = false) {
     const textos: Record<string, string> = {
       temperatura: `${n(c.temperatura, 1)} °C`, humedad: `${n(c.humedad)} %`, lluvia: `${n(c.lluvia, 1)} mm`,
       viento: `${n(c.viento)} km/h`, nubes: `${n(c.nubes)} %`,
     };
     document.querySelectorAll<HTMLElement>('[data-dato]').forEach((e) => { e.textContent = textos[e.dataset.dato!]; });
-    obra()?.clima(c);
+    for (const e of controles) e.setAttribute('aria-valuetext', textos[e.dataset.control!]);
+    obra()?.clima(c, rapido);
   }
+
+  /** Datos que llegan del servicio. Si hay una simulación en curso, se guardan para cuando se restablezca. */
+  function recibir(c: Clima, texto: string) {
+    reales = c;
+    textoReal = texto;
+    if (simulando) return;
+    mostrar(c);
+    estado.textContent = texto;
+    acomodar(c);
+  }
+
+  // ---------- Simulación ----------
+  const ESCENAS: Record<string, Clima> = {
+    tormenta: { temperatura: 22, humedad: 98, lluvia: 7, viento: 80, nubes: 100, dia: true },
+    helada: { temperatura: -1, humedad: 60, lluvia: 0, viento: 4, nubes: 0, dia: false },
+    sequia: { temperatura: 39, humedad: 12, lluvia: 0, viento: 25, nubes: 0, dia: true },
+    primavera: { temperatura: 21, humedad: 95, lluvia: 1, viento: 8, nubes: 30, dia: true },
+  };
+  /** Pone los controles en los valores de `c` */
+  function acomodar(c: Clima) {
+    for (const e of controles) e.value = String(c[e.dataset.control as keyof Clima]);
+    noche.checked = !c.dia;
+  }
+  function simular(c: Clima) {
+    simulando = true;
+    mostrar(c, true);
+    $('[data-titulo-datos]').textContent = 'Valores simulados';
+    estado.textContent = 'Simulación: estos valores los elegiste vos, no son el tiempo real.';
+    restablecer.hidden = false;
+  }
+  function volver() {
+    simulando = false;
+    acomodar(reales);
+    mostrar(reales, true);
+    $('[data-titulo-datos]').textContent = 'El tiempo ahora';
+    estado.textContent = `Valores reales restablecidos. ${textoReal}`;
+    restablecer.hidden = true;
+  }
+  const leer = (): Clima => ({
+    ...(Object.fromEntries(controles.map((e) => [e.dataset.control, Number(e.value)])) as unknown as Clima),
+    dia: !noche.checked,
+  });
+  controles.forEach((e) => e.addEventListener('input', () => simular(leer())));
+  noche.addEventListener('change', () => simular(leer()));
+  document.querySelectorAll<HTMLButtonElement>('[data-escena]').forEach((b) =>
+    b.addEventListener('click', () => { const c = ESCENAS[b.dataset.escena!]; acomodar(c); simular(c); }));
+  restablecer.addEventListener('click', () => { volver(); abrir.focus(); });
+  abrir.addEventListener('click', () => {
+    abierto = !abierto;
+    $('[data-simular]').hidden = !abierto;
+    abrir.setAttribute('aria-expanded', String(abierto));
+    abrir.textContent = abierto ? 'Cerrar los controles' : 'Simular otros valores';
+    // La obra se achica para verla junto con los controles
+    $('[data-fungarium]').classList.toggle('con-simulacion', abierto);
+    window.dispatchEvent(new Event('resize'));
+    if (abierto) $('.obra').scrollIntoView({ block: 'start' });
+  });
 
   async function actualizar() {
     const este = ++pedido;
@@ -103,16 +196,15 @@ const datos = [
       if (este !== pedido) return; // ya se eligió otro lugar
       const c = { temperatura: a.temperature_2m, humedad: a.relative_humidity_2m, lluvia: a.precipitation, viento: a.wind_speed_10m, nubes: a.cloud_cover, dia: a.is_day === 1 };
       if (Object.values(c).some((v) => v === undefined || v === null)) throw new Error('Datos incompletos');
-      mostrar(c);
-      estado.textContent = `${nombre}, ${a.time.slice(11, 16)} h. ${c.dia ? 'Es de día.' : 'Es de noche.'}`;
+      recibir(c, `${nombre}, ${a.time.slice(11, 16)} h. ${c.dia ? 'Es de día.' : 'Es de noche.'}`);
     } catch {
       if (este !== pedido) return;
-      mostrar(EJEMPLO);
-      estado.textContent = 'No se pudieron traer los datos. La obra usa valores de ejemplo; probá de nuevo en un rato.';
+      recibir(EJEMPLO, 'No se pudieron traer los datos. La obra usa valores de ejemplo; probá de nuevo en un rato.');
     }
   }
 
-  lugar.addEventListener('change', actualizar);
+  // Elegir otro lugar vuelve a los valores reales
+  lugar.addEventListener('change', () => { if (simulando) volver(); actualizar(); });
   setInterval(() => { if (!document.hidden) actualizar(); }, 30 * 60 * 1000);
   // La obra (script con defer) ya está lista cuando corre este módulo o al cargar la página
   if (document.readyState === 'complete') actualizar(); else window.addEventListener('load', actualizar);
@@ -124,6 +216,32 @@ const datos = [
   .obra { position: relative; height: min(85dvh, 130vw); min-height: 22rem; background: var(--oscuro); overflow: hidden; }
   @media (min-width: 62rem) { .obra { height: calc(100dvh - var(--alto-cabecera)); } }
   .obra__lienzo { position: absolute; inset: 0; touch-action: pan-y; }
+
+  .con-simulacion .obra { height: 46dvh; min-height: 16rem; }
+  @media (min-width: 62rem) { .con-simulacion .obra { height: calc(100dvh - var(--alto-cabecera) - 25rem); } }
+  .panel__acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .panel__acciones .boton { margin: 0; }
+  .simular { display: grid; gap: 1.25rem; }
+  .simular[hidden], .panel__acciones .boton[hidden] { display: none; }
+  .simular__escenas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .simular__escena {
+    min-height: var(--tactil);
+    padding: 0 1rem;
+    font: inherit;
+    font-size: var(--t-chico);
+    color: var(--sobre-oscuro);
+    background: transparent;
+    border: 1px solid var(--sobre-oscuro-suave);
+    border-radius: var(--radio-pildora);
+    cursor: pointer;
+  }
+  .simular__escena:hover { background: var(--oscuro-2); }
+  .simular__controles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem 1rem; align-items: end; }
+  @media (min-width: 40rem) { .simular__controles { grid-template-columns: repeat(5, 1fr); } }
+  .simular__control { display: grid; font-size: var(--t-chico); color: var(--sobre-oscuro-suave); }
+  .simular__control input { width: 100%; min-height: var(--tactil); accent-color: var(--sobre-oscuro); }
+  .simular__noche { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--tactil); font-size: var(--t-chico); }
+  .simular__noche input { width: 1.25rem; height: 1.25rem; accent-color: var(--sobre-oscuro); }
 
   .panel__interior { max-width: var(--ancho-max); margin-inline: auto; padding: 2rem var(--espacio); display: grid; gap: 1.25rem; }
   .panel__lugar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }

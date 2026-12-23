@@ -77,6 +77,8 @@ Base del navegador (16 px): el texto corrido queda en 17 px.
   Guía y parámetros en `docs/cartografias-mutantes.md`.
 - **Obras de tarjeta**: Ensayos (`public/js/tarjetas/ensayos.js`, según `visual.contenedor`) y Fungarium.
 - **Fungarium** (`src/pages/posdata/fungarium.astro` + `public/js/obras/fungarium.js`): obra con datos del tiempo de Open-Meteo.
+  «Simular otros valores» abre controles y situaciones de prueba; «Restablecer valores reales» vuelve a los datos.
+- **Poesía sin Tierra**: atlas de Brasil sobre negro (mapa, pistas Poesía y Música) y ficha sobre blanco. Ver `docs/poesia-sin-tierra.md`.
 - **Música en claro**: `.musica-clara` invierte los tokens oscuros del reproductor. Portada negra → lo que sigue, blanco.
 - **Ficha de obra** (`src/pages/poesia/[slug].astro`): entrada de catálogo para una obra de Poesía con texto propio.
   Cabecera oscura con pieza gráfica, índice lateral en escritorio, texto, ficha técnica, próxima etapa y referencias.
@@ -89,4 +91,4 @@ El menú, el pie y el recorrido del inicio salen de `src/content/secciones/` (ge
   **Piezas** (gestor → Piezas) como tarjetas, y cada pieza su página `/<sección>/<pieza>/`.
 - Sin piezas, la sección muestra «Próximamente».
 - Una sección con **Artistas** (gestor → Artistas) muestra primero sus artistas; cada uno tiene su página
-  `/<sección>/<artista>/` con la lista de reproducción de sus piezas con audio.
+  `/<sección>/<artista>/` con sus **Álbumes** (gestor → Álbumes) y la lista de reproducción de sus piezas con audio.

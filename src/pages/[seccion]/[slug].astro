@@ -9,13 +9,14 @@ import { comprobarSeccion } from '../../lib/rutas-reservadas';
 
 type Seccion = CollectionEntry<'secciones'>;
 type Props =
-  | { tipo: 'artista'; artista: CollectionEntry<'artistas'>; seccion: Seccion; temas: CollectionEntry<'piezas'>[] }
+  | { tipo: 'artista'; artista: CollectionEntry<'artistas'>; seccion: Seccion; temas: CollectionEntry<'piezas'>[]; albumes: CollectionEntry<'albumes'>[] }
   | { tipo: 'pieza'; pieza: CollectionEntry<'piezas'>; seccion: Seccion; artista?: CollectionEntry<'artistas'> };
 
 export async function getStaticPaths() {
   const piezas = (await getCollection('piezas', ({ data }) => data.estado === 'publicado'))
     .sort((a, b) => a.data.orden - b.data.orden || (a.data.fecha?.getTime() ?? 0) - (b.data.fecha?.getTime() ?? 0));
   const artistas = await getCollection('artistas', ({ data }) => data.estado === 'publicado');
+  const albumes = (await getCollection('albumes', ({ data }) => data.estado === 'publicado')).sort((a, b) => a.data.orden - b.data.orden);
   const rutas: { params: { seccion: string; slug: string }; props: Props }[] = [];
   const usados = new Set<string>();
   const agregar = (seccion: string, slug: string, props: Props) => {
@@ -34,7 +35,7 @@ export async function getStaticPaths() {
     if (!seccion) continue;
     comprobarSeccion(seccion.id);
     const temas = piezas.filter((p) => p.data.artista?.id === artista.id && p.data.audio);
-    agregar(seccion.id, artista.id, { tipo: 'artista', artista, seccion, temas });
+    agregar(seccion.id, artista.id, { tipo: 'artista', artista, seccion, temas, albumes: albumes.filter((a) => a.data.artista.id === artista.id) });
   }
   for (const pieza of piezas) {
     const seccion = await publicada(pieza.data.seccion);
@@ -50,6 +51,23 @@ const props = Astro.props as Props;
 const { seccion } = props;
 const fecha = (d: Date) => d.toLocaleDateString('es-UY', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const pieza = props.tipo === 'pieza' ? props.pieza : undefined;
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+// Página de artista: un grupo por álbum y, al final, los temas sueltos
+const albumes = props.tipo === 'artista' ? props.albumes : [];
+const temas = props.tipo === 'artista' ? props.temas : [];
+const sueltos = temas.filter((t) => !albumes.some((a) => a.id === t.data.album?.id));
+const resumenArtista = [albumes.length && plural(albumes.length, 'álbum', 'álbumes'), temas.length && plural(temas.length, 'tema', 'temas')]
+  .filter(Boolean).join(' · ') || 'Próximamente';
+const album = pieza?.data.album && (await getEntry(pieza.data.album));
+const paraReproducir = (lista: CollectionEntry<'piezas'>[], artista: string) => lista.map((t) => ({
+  titulo: t.data.titulo,
+  artista,
+  audio: t.data.audio!,
+  href: `/${seccion.id}/${t.id}/`,
+  imagen: t.data.imagen,
+  alt: t.data.alt,
+  duracion: t.data.duracion,
+}));
 const Contenido = pieza ? (await render(pieza)).Content : undefined;
 ---
 {props.tipo === 'artista' ? (
@@ -68,27 +86,31 @@ const Contenido = pieza ? (await render(pieza)).Content : undefined;
                 : <span>{props.artista.data.nombre.slice(0, 1).toUpperCase()}</span>}
             </span>
             <div>
-              <p class="etiqueta">Artista · {props.temas.length ? `${props.temas.length} ${props.temas.length === 1 ? 'tema' : 'temas'}` : 'Próximamente'}</p>
+              <p class="etiqueta">Artista · {resumenArtista}</p>
               <h1 class="artista__nombre">{props.artista.data.nombre}</h1>
             </div>
           </div>
           {props.artista.data.bio && <p class="bajada">{props.artista.data.bio}</p>}
         </header>
-        {props.temas.length ? (
-          <Reproductor
-            temas={props.temas.map((t) => ({
-              titulo: t.data.titulo,
-              artista: props.artista.data.nombre,
-              audio: t.data.audio!,
-              href: `/${seccion.id}/${t.id}/`,
-              imagen: t.data.imagen,
-              alt: t.data.alt,
-              duracion: t.data.duracion,
-            }))}
-          />
-        ) : (
-          <p class="artista__vacio">Pronto vas a poder escuchar sus temas acá.</p>
-        )}
+        {albumes.map((a) => {
+          const lista = temas.filter((t) => t.data.album?.id === a.id);
+          return (
+            <section class="album" aria-labelledby={`album-${a.id}`}>
+              <header class:list={['album__cabecera', !lista.length && a.data.imagen && 'album__cabecera--tapa']}>
+                {!lista.length && a.data.imagen && <img class="album__tapa" src={a.data.imagen} alt={a.data.alt} loading="lazy" decoding="async" />}
+                <div>
+                  <p class="etiqueta">Álbum{!lista.length && ' · Próximamente'}</p>
+                  <h2 class="album__titulo" id={`album-${a.id}`}>{a.data.titulo}</h2>
+                  {a.data.descripcion && <p>{a.data.descripcion}</p>}
+                  {a.data.enlace && <a class="boton" href={a.data.enlace}>{a.data.enlace_texto ?? 'Ver más'}</a>}
+                </div>
+              </header>
+              {lista.length > 0 && <Reproductor id={`temas-${a.id}`} temas={paraReproducir(lista, props.artista.data.nombre)} />}
+            </section>
+          );
+        })}
+        {sueltos.length > 0 && <Reproductor temas={paraReproducir(sueltos, props.artista.data.nombre)} />}
+        {!albumes.length && !sueltos.length && <p class="artista__vacio">Pronto vas a poder escuchar sus temas acá.</p>}
       </article>
     </div>
   </Base>
@@ -99,6 +121,7 @@ const Contenido = pieza ? (await render(pieza)).Content : undefined;
         <p class="etiqueta">
           <a href={`/${seccion.id}/`}>{seccion.data.titulo}</a>
           {props.artista && <> · <a href={`/${seccion.id}/${props.artista.id}/`}>{props.artista.data.nombre}</a></>}
+          {album && <> · Álbum: {album.data.titulo}</>}
           {pieza.data.fecha && <> · <time datetime={pieza.data.fecha.toISOString().slice(0, 10)}>{fecha(pieza.data.fecha)}</time></>}
         </p>
         <h1 class="pieza__titulo">{pieza.data.titulo}</h1>
@@ -164,6 +187,13 @@ const Contenido = pieza ? (await render(pieza)).Content : undefined;
   }
   .artista__avatar img { width: 100%; height: 100%; object-fit: cover; }
   .artista__nombre { font-size: clamp(1.75rem, 7vw, 3.5rem); line-height: 1.1; }
+  .album { display: grid; gap: 1.5rem; padding-top: clamp(1.5rem, 4vw, 2.5rem); border-top: 1px solid var(--linea-oscura); }
+  .album__cabecera { display: grid; gap: 1.25rem; align-items: center; }
+  .album__cabecera > div { display: grid; gap: 0.5rem; justify-items: start; }
+  @media (min-width: 40rem) { .album__cabecera--tapa { grid-template-columns: 14rem 1fr; gap: 2rem; } }
+  .album__tapa { width: 100%; max-width: 22rem; height: auto; border-radius: var(--radio); background: #000; }
+  .album .boton { color: #fff; } /* .musica-clara invierte --blanco */
+  .album__titulo { font-size: var(--t-h2); line-height: 1.15; }
   .artista__vacio { color: var(--sobre-oscuro-suave); }
   .pieza__titulo { font-size: clamp(2rem, 7vw, 3.5rem); max-width: 20ch; }
   .pieza__cuerpo {

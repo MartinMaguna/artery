@@ -2,6 +2,7 @@
 titulo: Subtropical
 seccion: musica
 artista: komando-disonante-del-cono-zur
+album: subtropical
 resumen: Pieza sonora instrumental de Relatos al margen, videoinstalación generativa. Un ritmo de cumbia nocturna para escuchar entre recuerdos borrados.
 fecha: 2026-12-06
 imagen: /asset/musica/subtropical.jpg
