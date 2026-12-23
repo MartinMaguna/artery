@@ -136,6 +136,8 @@ const paginas = defineCollection({
   schema: z.object({
     titulo: z.string(),
     descripcion: z.string().min(40),
+    /** Poesía sin Tierra: frase debajo del nombre del estado */
+    bajada: opcional(z.string()),
     /** Pulso: nombre y bio de quien hace ARTERIA */
     nombre: opcional(z.string()),
     bio: opcional(z.string()),
@@ -148,7 +150,7 @@ const secciones = defineCollection({
   schema: z
     .object({
       titulo: z.string(),
-      /** Título con estilo propio en los encabezados (por ejemplo P0ES1A); el menú y los lectores de pantalla usan «titulo» */
+      /** Título con estilo propio en los encabezados ; el menú y los lectores de pantalla usan «titulo» */
       titulo_visual: opcional(z.string()),
       /** Texto de portada: se ve en el inicio y arriba de la página de la sección */
       resumen: z.string().min(20),
@@ -201,6 +203,8 @@ const piezas = defineCollection({
       /** Enlace externo (Bandcamp, YouTube, otro sitio) */
       enlace: opcional(z.string().url()),
       enlace_texto: opcional(z.string()),
+      /** Contrapikado: fotogramas que la obra interviene. Solo de dominio público o con autorización. */
+      fotogramas: lista(z.object({ imagen: z.string(), alt: z.string().min(10), pelicula: z.string(), credito: z.string(), enlace: opcional(z.string().url()) })),
       estado,
     })
     .refine((p) => p.estado === 'proximamente' || !!p.resumen, { message: 'La pieza necesita un resumen (mínimo 20 caracteres).', path: ['resumen'] })
@@ -248,8 +252,7 @@ const albumes = defineCollection({
     }),
 });
 
-/** «Poesía sin Tierra»: un territorio por estado de Brasil, con su voz poética y su música (patrones de Strudel). */
-const patron = z.string().regex(/^[\w#~*<>\[\]()!@,./?| -]+$/, 'El patrón solo admite mini-notación de Strudel, por ejemplo: bd ~ ~ bd');
+/** «Poesía sin Tierra»: un territorio por estado de Brasil, con su voz poética. Suenan solo lecturas grabadas. */
 const territorios = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/territorios' }),
   schema: z.object({
@@ -265,30 +268,15 @@ const territorios = defineCollection({
     vinculo_texto: z.string(),
     obra: opcional(z.string()),
     fuentes_poesia: lista(z.string().url()),
-    /** Obras de ARTERIA con la lectura del poema: su audio suena sobre la música */
+    /** Obras de ARTERIA con la lectura del poema: suena su audio */
     lecturas: lista(reference('obras')),
     /** Versos: solo de dominio público o con autorización */
     versos_titulo: opcional(z.string()),
     versos: opcional(z.string()),
     versos_credito: opcional(z.string()),
     versos_enlace: opcional(z.string().url()),
-    /** Grabación de los versos. Sin ella, los lee la voz del navegador. */
+    /** Lectura grabada de los versos. Sin ella, el poema se lee en la ficha. */
     versos_audio: opcional(z.string()),
-    genero: z.string(),
-    compas: z.string().regex(/^\d+\/\d+$/, 'Escribí el compás como 2/4'),
-    bpm: z.number().min(30).max(240),
-    ritmo: z.string(),
-    instrumentos: z.string(),
-    fuentes_musica: lista(z.string().url()),
-    patron: z.object({
-      grave: patron,
-      caja: opcional(patron),
-      metal: opcional(patron),
-      bajo: opcional(patron),
-      melodia: opcional(patron),
-      timbre: z.enum(['cuerda', 'fuelle', 'rabeca', 'flauta', 'metales']).default('cuerda'),
-      metal_timbre: z.enum(['ganza', 'triangulo', 'casaca', 'tamanco']).default('ganza'),
-    }),
   })
   .refine((t) => !t.versos || !!t.versos_credito, { message: 'Los versos necesitan su crédito (edición y permiso o dominio público).', path: ['versos_credito'] }),
 });

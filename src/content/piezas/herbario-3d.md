@@ -1,6 +1,7 @@
 ---
-titulo: Herbario 3D
+titulo: Herbario
 seccion: visuales
-orden: 1
+resumen: Pertenece a la colección Biodiversidata. En colaboración con Biodiversidata.
+orden: 2
 estado: proximamente
 ---

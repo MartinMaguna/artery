@@ -57,9 +57,12 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - Obras en WebGL 2 (sin p5): `src/scripts/obra-gl.ts` es la base común; la usan la portada de Posdata
   (`src/scripts/cartografias/`, ver `docs/cartografias-mutantes.md`) y la de Pulso (`src/scripts/pulso/discos.ts`).
   Lo procedural nunca se presenta como dato real.
-- Poesía sin Tierra (`/poesia/poesia-sin-tierra/`): mapa de Brasil con música de Strudel y versos por estado. Datos en
-  `src/content/territorios/`, código en `src/scripts/brasil/`, guía en `docs/poesia-sin-tierra.md`. Versos solo de dominio
-  público o autorizados; Strudel es AGPL-3.0 (el repositorio tiene que seguir público y enlazado).
+- Poesía sin Tierra (`/poesia/poesia-sin-tierra/`): mapa de Brasil sobre blanco; solo suenan las lecturas grabadas, sin música.
+  Datos en `src/content/territorios/`, código en `src/scripts/brasil/`, guía en `docs/poesia-sin-tierra.md`. Versos solo de dominio
+  público o autorizados.
+- Visuales: Fungarium y Contrapikado tienen página propia en `src/pages/visuales/` y su obra p5 en la tarjeta (`src/lib/obras-propias.ts`).
+  Los fotogramas de Contrapikado son contenido (pieza `contrapikado`): solo de dominio público o autorizados, con crédito y fuente.
+- El inicio muestra en cada sección la misma obra de su portada (`Recorrido.astro` + `src/lib/portadas.ts`), cargada al acercarse.
 
 ## Hacia dónde va
 - Firestore solo para la participación del público, con configuración única en `src/lib/firebase.ts` y reglas en `firestore.rules`.

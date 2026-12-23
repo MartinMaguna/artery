@@ -73,12 +73,14 @@ Base del navegador (16 px): el texto corrido queda en 17 px.
 - **Portada** (`Portada.astro`): toda portada lleva el título encima, sobre negro: a la izquierda de la obra en
   escritorio y debajo en celular. La obra p5 ocupa el resto y sale del negro con un degradé; con `completa` la obra
   cubre todo y deja ella misma el espacio (en Pulso, un disco enorme).
-- **Cartografías mutantes** (`PortadaPosdata.astro`): portada de Posdata, con el encabezado sobre negro al lado de la obra.
+- **Mapa de América Latina** (`PortadaPosdata.astro`): portada de Posdata, con el encabezado sobre negro al lado de la obra.
   Guía y parámetros en `docs/cartografias-mutantes.md`.
-- **Obras de tarjeta**: Ensayos (`public/js/tarjetas/ensayos.js`, según `visual.contenedor`) y Fungarium.
-- **Fungarium** (`src/pages/posdata/fungarium.astro` + `public/js/obras/fungarium.js`): obra con datos del tiempo de Open-Meteo.
+- **Obras de tarjeta**: Ensayos (`public/js/tarjetas/ensayos.js`, según `visual.contenedor`), Fungarium y Contrapikado (`src/lib/obras-propias.ts`).
+- **Fungarium** (`src/pages/visuales/fungarium.astro` + `public/js/obras/fungarium.js`): obra con datos del tiempo de Open-Meteo.
   «Simular otros valores» abre controles y situaciones de prueba; «Restablecer valores reales» vuelve a los datos.
-- **Poesía sin Tierra**: atlas de Brasil sobre negro (mapa, pistas Poesía y Música) y ficha sobre blanco. Ver `docs/poesia-sin-tierra.md`.
+- **Contrapikado** (`src/pages/visuales/contrapikado.astro` + `public/js/obras/contrapikado.js`): fotogramas vueltos franjas de luz.
+- **Recorrido del inicio** (`Recorrido.astro`): bloques negros con la obra de portada de cada sección; el título también es enlace.
+- **Poesía sin Tierra**: atlas de Brasil sobre blanco (mapa, lectura y su onda) y ficha. Ver `docs/poesia-sin-tierra.md`.
 - **Música en claro**: `.musica-clara` invierte los tokens oscuros del reproductor. Portada negra → lo que sigue, blanco.
 - **Ficha de obra** (`src/pages/poesia/[slug].astro`): entrada de catálogo para una obra de Poesía con texto propio.
   Cabecera oscura con pieza gráfica, índice lateral en escritorio, texto, ficha técnica, próxima etapa y referencias.

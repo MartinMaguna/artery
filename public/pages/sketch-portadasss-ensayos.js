@@ -9,6 +9,8 @@ function sketchPortadaEnsayos(p) {
   const caja = document.getElementById('sketchPortadaEnsayos');
   let abierta = 0; // 0 = código, 1 = franja abierta
   let ruido = 0;
+  let visible = true;
+  new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(caja);
 
   p.setup = function () {
     p.createCanvas(caja.offsetWidth, caja.offsetHeight).parent(caja);
@@ -18,6 +20,7 @@ function sketchPortadaEnsayos(p) {
   };
 
   p.draw = function () {
+    if (!visible) return;
     p.background(0);
     const izquierda = p.width * (p.width > 500 ? 0.14 : 0.11), ancho = p.width * 0.78, paso = ancho / CODIGO.length;
     const cuerpo = Math.min(paso * 1.25, p.height * 0.24);
@@ -60,7 +63,7 @@ function sketchPortadaEnsayos(p) {
   p.windowResized = function () { p.resizeCanvas(caja.offsetWidth, caja.offsetHeight); };
 }
 
-new p5(sketchPortadaEnsayos);
+if (document.getElementById('sketchPortadaEnsayos')) new p5(sketchPortadaEnsayos);
 
 
 
@@ -130,7 +133,7 @@ function sketchTorresGarcia(p) {
     generateGrid();
   };
 }
-new p5(sketchTorresGarcia);
+if (document.getElementById('torres-garcia-container')) new p5(sketchTorresGarcia);
 
 
 // ==========================
@@ -200,7 +203,7 @@ function sketchLiteraturaElectronica(p) {
     generateGrid();
   };
 }
-new p5(sketchLiteraturaElectronica);
+if (document.getElementById('literatura-electronica-container')) new p5(sketchLiteraturaElectronica);
 
 
 // ==========================
@@ -282,4 +285,4 @@ function sketchCopiarPegar(p) {
   };
 }
 
-new p5(sketchCopiarPegar);
+if (document.getElementById('copiar-pegar-container')) new p5(sketchCopiarPegar);

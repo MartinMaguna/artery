@@ -6,6 +6,6 @@ imagen: "/asset/PoesiaSinTierra.png"
 alt: "Portada de la obra Poesía sin Tierra"
 orden: 3
 accion: "Escuchar el mapa"
-bajada: "Atlas poético y musical de Brasil"
+bajada: "Mapa de voces de Brasil"
 estado: publicado
 ---

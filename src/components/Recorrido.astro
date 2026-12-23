@@ -1,10 +1,13 @@
 ---
 /**
- * Recorrido de la página de inicio: un bloque oscuro numerado por sección (01, 02…),
- * con su texto de portada y, si la tiene, su imagen a la derecha.
+ * Recorrido de la página de inicio: un bloque negro numerado por sección (01, 02…) con su texto y la misma
+ * obra que tiene de portada (src/lib/portadas.ts). Cada obra se carga recién cuando su bloque está por verse.
+ * Celular: la obra arriba y el texto debajo. Escritorio: el texto a la izquierda y la obra a la derecha.
+ * El título y «Entrar» llevan a la sección.
  */
 import { getCollection } from 'astro:content';
 import { obtenerSecciones, urlSeccion, numero } from '../lib/secciones';
+import { portadaDe } from '../lib/portadas';
 
 const secciones = (await obtenerSecciones()).filter((s) => s.data.en_inicio);
 const piezas = await getCollection('piezas', ({ data }) => data.estado !== 'borrador');
@@ -12,26 +15,61 @@ const vacia = (id: string, ruta?: string) => !ruta && !piezas.some((p) => p.data
 ---
 <section class="recorrido" aria-labelledby="titulo-recorrido">
   <h2 id="titulo-recorrido" class="sr-only">Secciones</h2>
-  {secciones.map((s, i) => (
-    <article class:list={['recorrido__bloque', 'sobre-oscuro', { 'recorrido__bloque--imagen': s.data.imagen }]} aria-labelledby={`seccion-${s.id}`}>
-      <div class="recorrido__texto">
-        <p class="recorrido__numero numero"><span class="sr-only">Sección </span>{numero(i + 1)}</p>
-        <span class="filete" aria-hidden="true"></span>
-        <h3 id={`seccion-${s.id}`} class="recorrido__titulo">
-          {s.data.titulo_visual ? <><span aria-hidden="true">{s.data.titulo_visual}</span><span class="sr-only">{s.data.titulo}</span></> : s.data.titulo}
-        </h3>
-        <p class="bajada">{s.data.resumen}</p>
-        {vacia(s.id, s.data.ruta) && <p class="etiqueta">Próximamente</p>}
-        <a class="boton" href={urlSeccion(s)}>Entrar<span class="sr-only"> a {s.data.titulo}</span></a>
-      </div>
-      {s.data.imagen ? (
-        <div class="recorrido__imagen"><img src={s.data.imagen} alt={s.data.alt} loading="lazy" decoding="async" /></div>
-      ) : (
-        <p class="recorrido__fantasma" aria-hidden="true">{numero(i + 1)}</p>
-      )}
-    </article>
-  ))}
+  {secciones.map((s, i) => {
+    const obra = portadaDe(s);
+    return (
+      <article
+        class:list={['bloque', 'sobre-oscuro', { 'bloque--completa': obra?.completa }]}
+        aria-labelledby={`seccion-${s.id}`}
+        data-bloque={s.id}
+        data-sketch={obra?.sketch}
+      >
+        {obra ? (
+          <div class="portada__lienzo bloque__obra" id={obra.id} role="img" aria-label={obra.descripcion} {...obra.datos}></div>
+        ) : s.data.imagen ? (
+          <div class="portada__lienzo bloque__obra"><img src={s.data.imagen} alt={s.data.alt} loading="lazy" decoding="async" /></div>
+        ) : (
+          <p class="bloque__fantasma" aria-hidden="true">{numero(i + 1)}</p>
+        )}
+        <div class="bloque__texto">
+          <p class="bloque__numero numero"><span class="sr-only">Sección </span>{numero(i + 1)}</p>
+          <h3 id={`seccion-${s.id}`} class="bloque__titulo">
+            <a href={urlSeccion(s)}>
+              {s.data.titulo_visual ? <><span aria-hidden="true">{s.data.titulo_visual}</span><span class="sr-only">{s.data.titulo}</span></> : s.data.titulo}
+            </a>
+          </h3>
+          <span class="filete" aria-hidden="true"></span>
+          <p class="bajada">{s.data.resumen}</p>
+          {vacia(s.id, s.data.ruta) && <p class="etiqueta">Próximamente</p>}
+          <a class="boton" href={urlSeccion(s)}>Entrar<span class="sr-only"> a {s.data.titulo}</span></a>
+        </div>
+      </article>
+    );
+  })}
 </section>
+
+<script>
+  // Las obras que no son p5 se montan con su módulo
+  const MODULOS: Record<string, (nodo: HTMLElement, texto: HTMLElement | null) => Promise<unknown>> = {
+    posdata: async (n, t) => (await import('../scripts/cartografias')).montarCartografias(n, t),
+    pulso: async (n, t) => (await import('../scripts/pulso/discos')).montarDiscos(n, t),
+  };
+  const vista = new IntersectionObserver((entradas) => {
+    for (const { isIntersecting, target } of entradas) {
+      if (!isIntersecting) continue;
+      vista.unobserve(target);
+      const bloque = target as HTMLElement, { sketch, bloque: id } = bloque.dataset;
+      if (sketch) {
+        const s = document.createElement('script');
+        s.src = sketch;
+        document.body.append(s);
+      } else if (id && MODULOS[id]) {
+        MODULOS[id](bloque.querySelector('.bloque__obra')!, bloque.querySelector('.bloque__texto')).catch((e) => console.error(id, e));
+      }
+    }
+  }, { rootMargin: '250px 0px' });
+  document.querySelectorAll('[data-bloque]').forEach((b) => vista.observe(b));
+</script>
 
 <style>
   .recorrido {
@@ -41,37 +79,27 @@ const vacia = (id: string, ruta?: string) => !ruta && !piezas.some((p) => p.data
     margin-inline: auto;
     padding: var(--espacio);
   }
-  .recorrido__bloque {
+  .bloque {
     position: relative;
-    display: grid;
-    gap: 2rem;
-    align-items: center;
-    min-height: min(70dvh, 36rem);
-    padding: clamp(2rem, 6vw, 4.5rem);
+    background: var(--negro);
     border-radius: var(--radio);
     box-shadow: var(--sombra);
     overflow: hidden;
   }
-  @media (min-width: 48rem) {
-    .recorrido__bloque { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  }
-  .recorrido__texto { position: relative; z-index: 1; display: grid; gap: 1rem; justify-items: start; }
-  .recorrido__numero { color: var(--sobre-oscuro-suave); }
-  .recorrido__titulo {
-    font-size: clamp(2.5rem, 10vw, 5rem);
+  .bloque__obra { height: clamp(15rem, 78vw, 26rem); min-height: 0; }
+  .bloque__texto { position: relative; display: grid; gap: 1rem; justify-items: start; padding: 1rem clamp(1.25rem, 5vw, 2.5rem) 2.25rem; }
+  .bloque__numero { color: var(--sobre-oscuro-suave); }
+  .bloque__titulo {
+    font-size: clamp(2.25rem, 10vw, 4rem);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    line-height: 1;
+    letter-spacing: 0.04em;
+    line-height: 1.05;
     text-transform: uppercase;
   }
-  .recorrido__texto .boton { margin-top: 0.5rem; }
-  .recorrido__imagen {
-    aspect-ratio: 4 / 3;
-    border-radius: var(--radio);
-    overflow: hidden;
-  }
-  .recorrido__imagen img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.3); }
-  .recorrido__fantasma {
+  .bloque__titulo a { display: inline-block; text-decoration: none; }
+  .bloque__titulo a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.15em; }
+  .bloque__texto .boton { margin-top: 0.5rem; }
+  .bloque__fantasma {
     position: absolute;
     right: clamp(1rem, 4vw, 3rem);
     bottom: -0.15em;
@@ -81,5 +109,13 @@ const vacia = (id: string, ruta?: string) => !ruta && !piezas.some((p) => p.data
     color: transparent;
     -webkit-text-stroke: 1px var(--linea-oscura);
     user-select: none;
+  }
+  .bloque--completa .bloque__obra::after { content: none; }
+
+  @media (min-width: 62rem) {
+    .bloque { display: grid; align-items: center; min-height: clamp(30rem, 78dvh, 40rem); }
+    .bloque__obra { position: absolute; inset: 0 0 0 calc(44% - 2rem); height: auto; }
+    .bloque--completa .bloque__obra { inset: 0; }
+    .bloque__texto { width: 44%; padding: 3rem 2rem 3rem 3.5rem; }
   }
 </style>

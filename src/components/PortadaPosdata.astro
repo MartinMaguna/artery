@@ -1,20 +1,16 @@
 ---
 /**
- * Portada de Posdata: «Cartografías mutantes» (src/scripts/cartografias/) con el encabezado de la sección al lado.
- * El texto es HTML, independiente del lienzo. Va dentro de <Base conP5> por el control de pausa común.
+ * Portada de Posdata: el mapa de América Latina y el Caribe (src/scripts/cartografias/) con el encabezado de la sección al lado.
+ * El texto es HTML, independiente del lienzo. Va dentro de <Base conPausa> por el control de pausa común.
  */
 import EncabezadoSeccion from './EncabezadoSeccion.astro';
 import Portada from './Portada.astro';
+import { PORTADAS } from '../lib/portadas';
 ---
-<Portada
-  id="cartografias"
-  completa
-  data-geografia="/asset/geo/america-latina-y-el-caribe.json"
-  descripcion="Cartografías mutantes, obra generativa. El contorno real de América Latina y el Caribe, en blanco sobre negro, se transforma sin pausa: primero es una red de miles de puntos con algún filamento cobrizo; la red se endereza en una retícula de líneas y circuitos; la retícula se parte en un mosaico de celdas con texturas de campo y de ciudad, algunas vacías; y el mosaico se disuelve en curvas de nivel que respiran. Después vuelve a empezar."
->
+<Portada id={PORTADAS.posdata.id} completa descripcion={PORTADAS.posdata.descripcion} {...PORTADAS.posdata.datos}>
   <EncabezadoSeccion seccion="posdata" />
   <p class="ficha">
-    <cite>Cartografías mutantes</cite>. Obra generativa sobre geometría de{' '}
+    Obra generativa sobre geometría de{' '}
     <a href="https://www.naturalearthdata.com/">Natural Earth</a>.
   </p>
 </Portada>
@@ -27,5 +23,4 @@ import Portada from './Portada.astro';
 
 <style>
   .ficha { margin-top: 2rem; padding-inline: var(--espacio); font-size: var(--t-chico); color: var(--sobre-oscuro-suave); }
-  .ficha cite { color: var(--sobre-oscuro); }
 </style>

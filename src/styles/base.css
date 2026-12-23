@@ -311,8 +311,8 @@ main > .portada + * { padding-top: var(--espacio-seccion); }
   }
   .portada__texto { width: var(--columna); margin-left: var(--margen); padding-block: 2rem; }
   .portada__lienzo, .portada--completa .portada__lienzo { position: absolute; inset: 0; height: auto; }
-  .portada:not(.portada--completa) .portada__lienzo { left: calc(var(--margen) + var(--columna) - 1rem); }
-  .portada__lienzo::after { inset: 0 auto 0 0; width: 14rem; height: auto; background: linear-gradient(to right, var(--negro), transparent); }
+  .portada:not(.portada--completa) .portada__lienzo { left: calc(var(--margen) + var(--columna) - 1rem); left: round(var(--margen) + var(--columna) - 1rem, 1px); }
+  .portada__lienzo::after { inset: 0 auto 0 -1px; width: 14rem; height: auto; background: linear-gradient(to right, var(--negro) 3px, transparent); }
 }
 
 /* ---------- Contenedor y encabezados de sección ---------- */

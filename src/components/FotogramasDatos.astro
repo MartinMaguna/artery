@@ -1,0 +1,6 @@
+---
+/** Fotogramas de Contrapikado (pieza «contrapikado», gestor → Piezas) para el script de la obra. */
+import { getEntry } from 'astro:content';
+const fotogramas = (await getEntry('piezas', 'contrapikado'))?.data.fotogramas.map((f) => f.imagen) ?? [];
+---
+<script is:inline type="application/json" id="contrapikado-fotogramas" set:html={JSON.stringify(fotogramas).replace(/</g, '\\u003c')}></script>

@@ -10,7 +10,7 @@
  * La pausa y el movimiento reducido los maneja /js/obras.js; fuera de pantalla no dibuja.
  */
 (function () {
-  var lienzo = document.querySelector('.portada__lienzo');
+  var lienzo = document.querySelector('[data-portada="musica-estocastica"]') || document.querySelector('.portada__lienzo');
   if (!lienzo || !window.p5) return;
 
   new p5(function (p) {

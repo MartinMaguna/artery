@@ -1,6 +1,6 @@
 ---
 titulo: Fungarium
-seccion: posdata
+seccion: visuales
 resumen: Una colonia de hongos que crece, se abre o se detiene según la temperatura, la humedad, la lluvia y el viento que hay ahora mismo en Uruguay.
 alt: Detalle en blanco y negro de las láminas de varios hongos superpuestos, con bordes ondulados que reciben la luz.
 orden: 1

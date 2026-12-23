@@ -300,7 +300,7 @@ collections:
   - name: territorios
     label: Territorios (Poesía sin Tierra)
     label_singular: Territorio
-    description: Un territorio por estado de Brasil, con su voz poética y su música. Cargá versos solo si son de dominio público o tenés autorización.
+    description: Un territorio por estado de Brasil, con su voz poética. Cargá versos solo si son de dominio público o tenés autorización.
     folder: src/content/territorios
     create: false
     delete: false
@@ -308,7 +308,7 @@ collections:
     format: frontmatter
     slug: '{{slug}}'
     identifier_field: nombre
-    summary: '{{uf}} · {{nombre}} — {{poeta}} — {{genero}}'
+    summary: '{{uf}} · {{nombre}} — {{poeta}}'
     sortable_fields: [orden, nombre]
     preview_path: 'poesia/poesia-sin-tierra/'
     fields:
@@ -320,7 +320,7 @@ collections:
         label: Estado
         widget: select
         options:
-          - { label: Borrador (no suena ni se muestra), value: borrador }
+          - { label: Borrador (no se muestra), value: borrador }
           - { label: Publicado, value: publicado }
         default: publicado
       - { name: poeta, label: Poeta, widget: string }
@@ -348,38 +348,7 @@ collections:
       - { name: versos, label: Versos, widget: text, required: false, hint: Solo de dominio público o con autorización. Una línea vacía separa estrofas. }
       - { name: versos_credito, label: Crédito y permiso de los versos, widget: string, required: false, hint: 'Obligatorio si hay versos. Por ejemplo «Con autorización de la autora, 2027».' }
       - { name: versos_enlace, label: Enlace a la edición, widget: string, required: false }
-      - { name: versos_audio, label: Grabación de los versos, widget: file, required: false, hint: Si falta, los lee la voz en portugués del navegador. }
-      - { name: genero, label: Género musical, widget: string }
-      - { name: compas, label: Compás, widget: string, hint: 'Por ejemplo 2/4' }
-      - { name: bpm, label: Pulsos por minuto, widget: number, value_type: int, min: 30, max: 240 }
-      - { name: ritmo, label: Ritmo y carácter, widget: text }
-      - { name: instrumentos, label: Instrumentos de referencia, widget: string }
-      - name: fuentes_musica
-        label: Fuentes sobre la música
-        widget: list
-        required: false
-        field: { name: fuente, label: Enlace, widget: string }
-      - name: patron
-        label: Patrón de Strudel
-        widget: object
-        collapsed: true
-        hint: 'Mini-notación: ~ es silencio, *8 repite ocho veces. Un ciclo es un compás.'
-        fields:
-          - { name: grave, label: Tambor grave (bd), widget: string }
-          - { name: caja, label: Caja o palmas (sd o cp), widget: string, required: false }
-          - { name: metal, label: Agudos (hh), widget: string, required: false }
-          - { name: bajo, label: 'Bajo (notas, por ejemplo c3 ~ g2 ~)', widget: string, required: false }
-          - { name: melodia, label: Melodía (notas), widget: string, required: false }
-          - name: timbre
-            label: Timbre de la melodía
-            widget: select
-            options: [cuerda, fuelle, rabeca, flauta, metales]
-            default: cuerda
-          - name: metal_timbre
-            label: Timbre de los agudos
-            widget: select
-            options: [ganza, triangulo, casaca, tamanco]
-            default: ganza
+      - { name: versos_audio, label: Grabación de los versos, widget: file, required: false, hint: 'Es lo que suena al elegir el estado. Si falta, el poema solo se lee en la ficha.' }
 
   # ------------------------------------------------------------------ SECCIONES
   # Arman el menú y el recorrido de la página de inicio. Una sección nueva sin "ruta"
@@ -399,7 +368,7 @@ collections:
     sortable_fields: [orden, titulo]
     fields:
       - { name: titulo, label: Nombre, widget: string, hint: 'Así se ve en el menú, por ejemplo «Música».' }
-      - { name: titulo_visual, label: Título con estilo, widget: string, required: false, hint: 'Opcional. Cómo se ve el título en la página y en el inicio, por ejemplo P0ES1A o V1SUALES.' }
+      - { name: titulo_visual, label: Título con estilo, widget: string, required: false, hint: 'Opcional. Cómo se ve el título en la página y en el inicio; el menú usa el nombre.' }
       - name: resumen
         label: Texto de portada
         widget: text
@@ -498,6 +467,19 @@ collections:
       - { name: transcripcion, label: Transcripción o letra, widget: text, required: false, hint: Necesaria si hay audio o video con voz. }
       - { name: enlace, label: Enlace externo, widget: string, required: false, hint: 'Dirección completa, por ejemplo https://bandcamp.com/…' }
       - { name: enlace_texto, label: Texto del enlace, widget: string, required: false, hint: 'Por ejemplo «Escuchar en Bandcamp».' }
+      - name: fotogramas
+        label: Fotogramas (solo Contrapikado)
+        label_singular: Fotograma
+        widget: list
+        required: false
+        hint: 'Imágenes horizontales. Solo de películas de dominio público o con autorización.'
+        summary: '{{fields.pelicula}}'
+        fields:
+          - { name: imagen, label: Imagen, widget: image }
+          - { name: alt, label: Qué se ve, widget: string }
+          - { name: pelicula, label: Película, widget: string }
+          - { name: credito, label: Crédito y permiso, widget: string, hint: 'Dirección, país, año y derechos.' }
+          - { name: enlace, label: Enlace a la fuente, widget: string, required: false }
       - { name: orden, label: Orden, widget: number, value_type: int, default: 100 }
       - { name: body, label: Texto, widget: markdown, required: false }
       - name: estado
@@ -590,11 +572,11 @@ collections:
         file: src/content/paginas/inicio.md
         preview_path: ''
         fields:
-          - { name: titulo, label: Título (se ve debajo de la obra de portada), widget: string }
+          - { name: titulo, label: Título (lo único que se lee en la portada), widget: string }
           - name: descripcion
-            label: Texto de presentación
+            label: Descripción
             widget: text
-            hint: Se ve en el inicio y sirve de descripción para buscadores. Mínimo 40 caracteres.
+            hint: Para buscadores y redes; no se ve en la página. Mínimo 40 caracteres.
             pattern: ['^[\s\S]{40,}$', 'La descripción necesita al menos 40 caracteres.']
       - name: poesia-sin-tierra
         label: Poesía sin Tierra (texto del mapa)
@@ -602,10 +584,11 @@ collections:
         preview_path: 'poesia/poesia-sin-tierra/'
         fields:
           - { name: titulo, label: Título, widget: string }
+          - { name: bajada, label: Frase debajo del nombre del estado, widget: string, required: false }
           - name: descripcion
             label: Presentación
             widget: text
-            hint: Se ve al entrar y sirve de descripción para buscadores. Mínimo 40 caracteres.
+            hint: Descripción para buscadores y redes. Mínimo 40 caracteres.
             pattern: ['^[\s\S]{40,}$', 'La descripción necesita al menos 40 caracteres.']
           - { name: body, label: Texto sobre la cartografía, widget: markdown, required: false }
       - name: pulso

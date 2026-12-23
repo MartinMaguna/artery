@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Portada from '../components/Portada.astro';
 import EncabezadoSeccion from '../components/EncabezadoSeccion.astro';
+import { PORTADAS } from '../lib/portadas';
 import { getEntry } from 'astro:content';
 import { enLinea } from '../lib/markdown';
 
@@ -10,11 +11,7 @@ if (!pulso) throw new Error('Falta src/content/paginas/pulso.md');
 const { nombre, bio } = pulso.data;
 ---
 <Base titulo={pulso.data.titulo} descripcion={pulso.data.descripcion} conP5>
-  <Portada
-    id="portada-pulso"
-    completa
-    descripcion="Composición abstracta en blanco y negro que late apenas, con el doble golpe de un corazón. Dos discos negros, uno grande y uno chico, sobre papel claro; los atraviesan velos plegados como humo, que son sombra sobre el papel y luz dentro de los discos. Alrededor hay contornos escalonados, rectas finas y pequeñas marcas rojas. Un tercer disco, enorme, asoma por el borde: sobre su negro está el título."
-  >
+  <Portada id={PORTADAS.pulso.id} completa descripcion={PORTADAS.pulso.descripcion}>
     <EncabezadoSeccion seccion="pulso" />
   </Portada>
   <div class="contenedor">

@@ -1,6 +1,7 @@
 ---
 titulo: Mural Vivo de Derechos
 seccion: visuales
-orden: 2
-estado: proximamente
+orden: 7
+estado: borrador
+resumen: Obra en preparación para la sección Visuales.
 ---

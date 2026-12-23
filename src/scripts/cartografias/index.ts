@@ -6,13 +6,13 @@
 import { montar } from '../obra-gl';
 import { crearObra } from './capas';
 import { CONFIG } from './config';
-import { cargarGeografia, prepararGeografia, type Geografia } from './geografia';
+import { cargarGeografia, prepararGeografia, proyectar, type Geografia } from './geografia';
 import { trazar } from './red';
 
 /** Monta la obra en `nodo`. `texto`: bloque que el mapa no debe tapar cuando están lado a lado. */
 export async function montarCartografias(nodo: HTMLElement, texto: HTMLElement | null) {
   const chica = matchMedia('(max-width: 61.99rem)').matches;
-  const geo = prepararGeografia(await cargarGeografia(nodo.dataset.geografia!), chica ? 640 : 1024);
+  const base = proyectar(await cargarGeografia(nodo.dataset.geografia!));
 
   // El mapa entra completo: a la derecha del texto en escritorio, centrado en celular y tablet
   const encuadre = (ancho: number, alto: number) => {
@@ -21,16 +21,49 @@ export async function montarCartografias(nodo: HTMLElement, texto: HTMLElement |
     const alLado = !!otra && otra.top < caja.bottom - 40 && otra.left < caja.right;
     const izquierda = alLado ? Math.min(otra.right - caja.left, ancho * 0.5) : 0;
     const libre = ancho - izquierda;
-    const h = Math.min(alto * 0.93, (libre * 0.94) / geo.aspecto);
-    const w = h * geo.aspecto;
+    const h = Math.min(alto * 0.93, (libre * 0.94) / base.aspecto);
+    const w = h * base.aspecto;
     return { x: alLado ? Math.max(izquierda, ancho - w - Math.max(ancho * 0.035, (libre - w) * 0.35)) : (ancho - w) / 2, y: (alto - h) / 2, alto: h, borde: izquierda };
   };
 
+  // El contorno se ve enseguida; la obra lo reemplaza cuando terminó de calcularse
+  const contorno = dibujarContorno(nodo, base.costas, encuadre);
+  await respiro();
+  const geo = prepararGeografia(base, chica ? 640 : 1024);
+  await respiro();
   const trazos = trazar(geo, chica);
-  const control = montar(nodo, (gl) => crearObra(gl, geo, trazos, encuadre), { inicio: CONFIG.inicio, densidadMaxima: chica ? 2 : 1.75 });
+  await respiro();
+  const control = montar(nodo, (gl) => crearObra(gl, geo, trazos, encuadre), { inicio: matchMedia('(prefers-reduced-motion: reduce)').matches ? CONFIG.quieta : 0, densidadMaxima: chica ? 2 : 1.75 });
+  contorno.remove();
   if (!control) dibujoQuieto(nodo, geo, encuadre);
   (window as unknown as { Cartografias?: unknown }).Cartografias = control;
   return control;
+}
+
+/** Deja que el navegador pinte y atienda a la persona entre un cálculo y el siguiente */
+const respiro = () => new Promise<void>((listo) => {
+  requestAnimationFrame(() => setTimeout(listo));
+  setTimeout(listo, 120); // con la pestaña oculta no hay cuadros
+});
+
+/** El contorno solo, en un lienzo común: aparece antes que la obra */
+function dibujarContorno(nodo: HTMLElement, costas: Geografia['costas'], encuadre: (w: number, h: number) => { x: number; y: number; alto: number }) {
+  const lienzo = document.createElement('canvas');
+  lienzo.setAttribute('aria-hidden', 'true');
+  lienzo.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+  const d = Math.min(2, window.devicePixelRatio || 1);
+  lienzo.width = nodo.clientWidth * d;
+  lienzo.height = nodo.clientHeight * d;
+  const c = lienzo.getContext('2d')!;
+  const m = encuadre(nodo.clientWidth, nodo.clientHeight);
+  c.scale(d, d);
+  c.beginPath();
+  for (const costa of costas) costa.forEach(([x, y], i) => (i ? c.lineTo(m.x + x * m.alto, m.y + y * m.alto) : c.moveTo(m.x + x * m.alto, m.y + y * m.alto)));
+  c.strokeStyle = '#d8d8d8';
+  c.lineWidth = 1;
+  c.stroke();
+  nodo.append(lienzo);
+  return lienzo;
 }
 
 /** Sin WebGL 2: la misma geometría, dibujada una vez con líneas paralelas a la costa */

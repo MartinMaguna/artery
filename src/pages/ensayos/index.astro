@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Portada from '../../components/Portada.astro';
 import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
+import { PORTADAS } from '../../lib/portadas';
 import { getCollection } from 'astro:content';
 
 const ensayos = (await getCollection('ensayos', ({ data }) => data.estado !== 'borrador'))
@@ -13,11 +14,7 @@ const ensayos = (await getCollection('ensayos', ({ data }) => data.estado !== 'b
   descripcion="Ensayos de ARTERIA: pensamiento crítico e investigación sobre arte electrónico-digital, literatura electrónica y prácticas de apropiación."
   conP5
 >
-  <Portada
-    id="sketchPortadaEnsayos"
-    sketch="/pages/sketch-portadasss-ensayos.js"
-    descripcion="La palabra ENSAYOS codificada como 3N54Y05, en blanco sobre negro. Cada tanto, o al pasar el cursor, una franja blanca de bordes rasgados la atraviesa y la descifra."
-  >
+  <Portada id={PORTADAS.ensayos.id} sketch={PORTADAS.ensayos.sketch} descripcion={PORTADAS.ensayos.descripcion}>
     <EncabezadoSeccion seccion="ensayos" />
   </Portada>
   <div class="contenedor">
