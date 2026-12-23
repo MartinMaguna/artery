@@ -295,6 +295,92 @@ collections:
         preview_path: 'poesia/poesia-sin-tierra/maos-que-transformam-o-mundo/'
         fields: *campos_obra
 
+  # ------------------------------------------------------------------ POESÍA SIN TIERRA: TERRITORIOS
+  # Los 27 territorios del mapa de /poesia/poesia-sin-tierra/. No se crean ni se borran: solo se editan.
+  - name: territorios
+    label: Territorios (Poesía sin Tierra)
+    label_singular: Territorio
+    description: Un territorio por estado de Brasil, con su voz poética y su música. Cargá versos solo si son de dominio público o tenés autorización.
+    folder: src/content/territorios
+    create: false
+    delete: false
+    extension: md
+    format: frontmatter
+    slug: '{{slug}}'
+    identifier_field: nombre
+    summary: '{{uf}} · {{nombre}} — {{poeta}} — {{genero}}'
+    sortable_fields: [orden, nombre]
+    preview_path: 'poesia/poesia-sin-tierra/'
+    fields:
+      - { name: nombre, label: Nombre, widget: string }
+      - { name: uf, label: Sigla, widget: string, pattern: ['^[A-Z]{2}$', 'Dos letras mayúsculas'], hint: No cambiar. Une el territorio con el mapa. }
+      - { name: region, label: Región, widget: string }
+      - { name: orden, label: Orden, widget: number, value_type: int }
+      - name: estado
+        label: Estado
+        widget: select
+        options:
+          - { label: Borrador (no suena ni se muestra), value: borrador }
+          - { label: Publicado, value: publicado }
+        default: publicado
+      - { name: poeta, label: Poeta, widget: string }
+      - name: vinculo
+        label: Vínculo con el MST
+        widget: select
+        options:
+          - { label: A · Directo o de base documentado, value: A }
+          - { label: B · Cultural o político, value: B }
+          - { label: C · Afinidad territorial (provisional), value: C }
+      - { name: vinculo_texto, label: Explicación del vínculo, widget: text }
+      - { name: obra, label: Obra, widget: string, required: false }
+      - name: fuentes_poesia
+        label: Fuentes sobre la voz poética
+        widget: list
+        required: false
+        field: { name: fuente, label: Enlace, widget: string }
+      - name: lecturas
+        label: Lecturas grabadas
+        widget: list
+        required: false
+        hint: 'Obras de ARTERIA con audio, por ejemplo poesia-sin-tierra/rompendo-o-silencio'
+        field: { name: lectura, label: Obra, widget: string }
+      - { name: versos_titulo, label: Título del poema, widget: string, required: false }
+      - { name: versos, label: Versos, widget: text, required: false, hint: Solo de dominio público o con autorización. Una línea vacía separa estrofas. }
+      - { name: versos_credito, label: Crédito y permiso de los versos, widget: string, required: false, hint: 'Obligatorio si hay versos. Por ejemplo «Con autorización de la autora, 2027».' }
+      - { name: versos_enlace, label: Enlace a la edición, widget: string, required: false }
+      - { name: versos_audio, label: Grabación de los versos, widget: file, required: false, hint: Si falta, los lee la voz en portugués del navegador. }
+      - { name: genero, label: Género musical, widget: string }
+      - { name: compas, label: Compás, widget: string, hint: 'Por ejemplo 2/4' }
+      - { name: bpm, label: Pulsos por minuto, widget: number, value_type: int, min: 30, max: 240 }
+      - { name: ritmo, label: Ritmo y carácter, widget: text }
+      - { name: instrumentos, label: Instrumentos de referencia, widget: string }
+      - name: fuentes_musica
+        label: Fuentes sobre la música
+        widget: list
+        required: false
+        field: { name: fuente, label: Enlace, widget: string }
+      - name: patron
+        label: Patrón de Strudel
+        widget: object
+        collapsed: true
+        hint: 'Mini-notación: ~ es silencio, *8 repite ocho veces. Un ciclo es un compás.'
+        fields:
+          - { name: grave, label: Tambor grave (bd), widget: string }
+          - { name: caja, label: Caja o palmas (sd o cp), widget: string, required: false }
+          - { name: metal, label: Agudos (hh), widget: string, required: false }
+          - { name: bajo, label: 'Bajo (notas, por ejemplo c3 ~ g2 ~)', widget: string, required: false }
+          - { name: melodia, label: Melodía (notas), widget: string, required: false }
+          - name: timbre
+            label: Timbre de la melodía
+            widget: select
+            options: [cuerda, fuelle, rabeca, flauta, metales]
+            default: cuerda
+          - name: metal_timbre
+            label: Timbre de los agudos
+            widget: select
+            options: [ganza, triangulo, casaca, tamanco]
+            default: ganza
+
   # ------------------------------------------------------------------ SECCIONES
   # Arman el menú y el recorrido de la página de inicio. Una sección nueva sin "ruta"
   # tiene página automática en /<nombre>/ con sus piezas (colección "Piezas").
@@ -389,6 +475,15 @@ collections:
         display_fields: [nombre]
         required: false
         hint: Opcional. Con artista y audio, la pieza entra en la lista de reproducción de ese artista.
+      - name: album
+        label: Álbum
+        widget: relation
+        collection: albumes
+        value_field: '{{slug}}'
+        search_fields: [titulo]
+        display_fields: [titulo]
+        required: false
+        hint: Opcional. Agrupa el tema dentro de ese álbum en la página del artista.
       - name: resumen
         label: Resumen
         widget: text
@@ -450,6 +545,42 @@ collections:
           - { label: Publicado, value: publicado }
         default: publicado
 
+  # ------------------------------------------------------------------ ÁLBUMES
+  - name: albumes
+    label: Álbumes
+    label_singular: Álbum
+    description: Álbumes de un artista. Los temas se agregan desde Piezas, eligiendo el álbum. Sin temas, el álbum se ve como «Próximamente».
+    folder: src/content/albumes
+    create: true
+    extension: md
+    format: frontmatter
+    slug: '{{slug}}'
+    identifier_field: titulo
+    summary: '{{orden}} · {{titulo}} — {{estado}}'
+    sortable_fields: [orden, titulo]
+    fields:
+      - { name: titulo, label: Título, widget: string }
+      - name: artista
+        label: Artista
+        widget: relation
+        collection: artistas
+        value_field: '{{slug}}'
+        search_fields: [nombre]
+        display_fields: [nombre]
+      - { name: descripcion, label: Texto breve, widget: text, required: false }
+      - { name: imagen, label: Tapa, widget: image, required: false }
+      - { name: alt, label: Texto alternativo de la tapa, widget: string, required: false, hint: Obligatorio si hay imagen. }
+      - { name: enlace, label: Enlace, widget: string, required: false, hint: 'Página relacionada, por ejemplo /poesia/guachin-learning/' }
+      - { name: enlace_texto, label: Texto del enlace, widget: string, required: false }
+      - { name: orden, label: Orden, widget: number, value_type: int, default: 100 }
+      - name: estado
+        label: Estado
+        widget: select
+        options:
+          - { label: Borrador (no se publica), value: borrador }
+          - { label: Publicado, value: publicado }
+        default: publicado
+
   # ------------------------------------------------------------------ PÁGINAS
   - name: paginas
     label: Páginas
@@ -465,6 +596,18 @@ collections:
             widget: text
             hint: Se ve en el inicio y sirve de descripción para buscadores. Mínimo 40 caracteres.
             pattern: ['^[\s\S]{40,}$', 'La descripción necesita al menos 40 caracteres.']
+      - name: poesia-sin-tierra
+        label: Poesía sin Tierra (texto del mapa)
+        file: src/content/paginas/poesia-sin-tierra.md
+        preview_path: 'poesia/poesia-sin-tierra/'
+        fields:
+          - { name: titulo, label: Título, widget: string }
+          - name: descripcion
+            label: Presentación
+            widget: text
+            hint: Se ve al entrar y sirve de descripción para buscadores. Mínimo 40 caracteres.
+            pattern: ['^[\s\S]{40,}$', 'La descripción necesita al menos 40 caracteres.']
+          - { name: body, label: Texto sobre la cartografía, widget: markdown, required: false }
       - name: pulso
         label: Pulso
         file: src/content/paginas/pulso.md
