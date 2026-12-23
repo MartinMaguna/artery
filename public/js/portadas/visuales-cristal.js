@@ -1,5 +1,5 @@
 /*
- * ARTERIA · V1SUALES · «Mineral»
+ * ARTERIA · Visuales · «Mineral»
  * Portada generativa (p5.js, modo instancia): una masa de cristales que sube en diagonal, en blanco
  * y negro. Donde pasa el cursor o el dedo, el color aparece como una tinta líquida (turquesa, azul
  * profundo, rosa, violeta) que se expande, chorrea y se va secando. Sin interacción, una gota
@@ -11,7 +11,7 @@
  * La pausa y el movimiento reducido los maneja /js/obras.js; fuera de pantalla no dibuja.
  */
 (function () {
-  var lienzo = document.querySelector('.portada__lienzo');
+  var lienzo = document.querySelector('[data-portada="visuales-cristal"]') || document.querySelector('.portada__lienzo');
   if (!lienzo || !window.p5) return;
 
   var PALETA = ['#7fd1c7', '#4fb3a9', '#1d2b6e', '#2f4fa8', '#f28ac6', '#ff9fb0', '#7d5bc4', '#9be08a', '#e8f4f1'];

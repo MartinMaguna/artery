@@ -32,7 +32,8 @@ export async function cargarGeografia(url: string): Promise<Feature<MultiPolygon
   return r.json();
 }
 
-export function prepararGeografia(tierra: Feature<MultiPolygon>, resolucion: number): Geografia {
+/** Costas proyectadas: es rápido, alcanza para mostrar el contorno mientras se calcula el resto */
+export function proyectar(tierra: Feature<MultiPolygon>) {
   // Equivalente (conserva las áreas) y centrada en la región: ningún territorio se agranda respecto de otro
   const proyeccion = geoAzimuthalEqualArea().rotate([76, 12]).precision(0).scale(1).translate([0, 0]);
   const [[x0, y0], [x1, y1]] = geoPath(proyeccion).bounds(tierra);
@@ -41,6 +42,10 @@ export function prepararGeografia(tierra: Feature<MultiPolygon>, resolucion: num
   const aspecto = (x1 - x0) * escala;
 
   const costas = tierra.geometry.coordinates.flat().map((anillo) => anillo.map((c) => proyeccion(c as Punto) as Punto));
+  return { aspecto, costas, proyeccion };
+}
+
+export function prepararGeografia({ aspecto, costas, proyeccion }: ReturnType<typeof proyectar>, resolucion: number): Geografia {
 
   // El contorno pintado una vez da, para cada punto, la distancia a la costa
   const alto = resolucion;

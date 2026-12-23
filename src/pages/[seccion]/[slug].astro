@@ -5,6 +5,7 @@
 import Base from '../../layouts/Base.astro';
 import Reproductor from '../../components/Reproductor.astro';
 import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import { OBRAS_PROPIAS } from '../../lib/obras-propias';
 import { comprobarSeccion } from '../../lib/rutas-reservadas';
 
 type Seccion = CollectionEntry<'secciones'>;
@@ -38,6 +39,7 @@ export async function getStaticPaths() {
     agregar(seccion.id, artista.id, { tipo: 'artista', artista, seccion, temas, albumes: albumes.filter((a) => a.data.artista.id === artista.id) });
   }
   for (const pieza of piezas) {
+    if (pieza.id in OBRAS_PROPIAS) continue; // tiene su página hecha a medida
     const seccion = await publicada(pieza.data.seccion);
     if (!seccion) continue;
     comprobarSeccion(seccion.id);

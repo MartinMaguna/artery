@@ -1,6 +1,6 @@
 /**
- * Dibujo del mapa de «Poesía sin Tierra»: cada estado se llena con líneas de flujo en rojo, verde y crema.
- * El estado elegido se enciende y, cuando suena, salen de él anillos y ondas. Los límites son un SVG encima.
+ * Dibujo del mapa de «Poesía sin Tierra»: sobre papel blanco, cada estado se llena con líneas de flujo en rojo,
+ * verde y crema. El estado elegido se enciende y se mueve con la voz. Los límites son un SVG encima.
  */
 import { montar, programa, PANTALLA, RUIDO, type GL } from '../obra-gl';
 
@@ -16,7 +16,7 @@ const TONO: Record<string, number> = {
 
 const FRAGMENTOS = /* glsl */ `
 uniform vec2 uRes; uniform float uDens; uniform vec4 uMapa; uniform float uT;
-uniform sampler2D uId; uniform vec2 uFoco; uniform float uHay, uSuena, uGrave, uAgudo;
+uniform sampler2D uId; uniform vec2 uFoco; uniform float uHay, uVoz;
 uniform float uAct[${N}]; uniform float uSobre[${N}]; uniform float uTono[${N}];
 out vec4 color;
 ${RUIDO}
@@ -27,14 +27,14 @@ void main() {
   vec2 uv = q * vec2(1.0, uMapa.z / uMapa.w);
   int id = 0;
   if (uv.x > 0.0 && uv.y > 0.0 && uv.x < 1.0 && uv.y < 1.0) id = int(texture(uId, uv).r * 255.0 + 0.5);
-  vec3 c = vec3(0.0);
+  vec3 c = vec3(1.0); // papel
   float d = distance(q, uFoco);
   if (id > 0) {
     float act = uAct[id], sobre = uSobre[id], f = float(id);
     float ang = (azar(vec2(f, 3.7)) - 0.5) * 1.5;
     vec2 p = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * q + f * 1.37;
     float t = uT * (0.035 + 0.05 * act);
-    float v = p.y + ruido(p * 3.6 + t) * 0.15 + ruido(p * 9.0 - t * 1.3) * 0.04 + ruido(p * 24.0) * 0.006 + act * uGrave * 0.02 * sin(d * 34.0 - uT * 5.0);
+    float v = p.y + ruido(p * 3.6 + t) * 0.15 + ruido(p * 9.0 - t * 1.3) * 0.04 + ruido(p * 24.0) * 0.006 + act * uVoz * 0.02 * sin(d * 34.0 - uT * 5.0);
     // Pliegues de seda y, encima, las líneas finas
     float seda = 0.5 + 0.5 * ruido(vec2(v * 15.0, p.x * 2.3 + t));
     seda = smoothstep(0.12, 0.95, seda);
@@ -49,27 +49,10 @@ void main() {
     c = base * (0.03 + 0.5 * seda * seda) + base * linea * (0.3 + 1.7 * seda);
     c = mix(c, CREMA * (0.16 + 0.8 * linea), vena * (0.4 + 0.5 * seda));
     // Elegido: rojo encendido, más brillante con cada golpe
-    vec3 vivo = vec3(1.0, 0.07, 0.08) * (0.34 + 0.5 * seda + 0.55 * linea) + CREMA * (vena * 0.22 + linea * uAgudo * 0.16);
-    c = mix(c, vivo * (0.78 + 0.28 * uGrave), act);
-    c *= mix(1.0, 0.42, uHay * (1.0 - act) * (1.0 - 0.6 * sobre));
-    c *= 1.0 + 0.55 * sobre * (1.0 - act);
-  } else {
-    // Resplandor, anillos y ondas alrededor del estado que suena
-    c += vec3(1.0, 0.06, 0.06) * exp(-d * 9.0) * uHay * (0.3 + 0.35 * uGrave);
-    float s = uHay * uSuena;
-    if (s > 0.001) {
-      float r = d * 11.0 - uT * 0.55;
-      float anillo = 1.0 - smoothstep(0.0, fwidth(r) * 1.3, abs(fract(r) - 0.5));
-      c += vec3(0.9, 0.1, 0.08) * anillo * s * (0.15 + 0.3 * uGrave) * smoothstep(1.0, 0.1, d);
-      float lado = q.x - uFoco.x, alto = 0.0;
-      float cuerpo = smoothstep(0.0, 0.25, abs(lado)) * smoothstep(1.0, 0.3, abs(lado));
-      for (int i = 0; i < 9; i++) {
-        float k = float(i) / 8.0 - 0.5;
-        float y = uFoco.y + sin(lado * 15.0 + uT * 1.3 + k * 1.6) * cos(lado * 4.0 - uT * 0.4) * (0.035 + 0.05 * uGrave) * (0.35 + k) * 1.6;
-        alto += 1.0 - smoothstep(0.0, 2.0 / uMapa.z, abs(q.y - y));
-      }
-      c += vec3(1.0, 0.3, 0.22) * alto * cuerpo * s * 0.3;
-    }
+    vec3 vivo = vec3(1.0, 0.07, 0.08) * (0.34 + 0.5 * seda + 0.55 * linea) + CREMA * (vena * 0.22 + linea * uVoz * 0.2);
+    c = mix(c, vivo * (0.86 + 0.24 * uVoz), act);
+    c *= mix(1.0, 0.8, uHay * (1.0 - act));
+    c *= 1.0 + 0.45 * sobre * (1.0 - act);
   }
   color = vec4(c, 1.0);
 }`;
@@ -93,11 +76,11 @@ function siluetas(estados: Estado[], alto: number) {
 }
 
 export function crearMapa(nodo: HTMLElement, svg: SVGElement, estados: Estado[], alto: number) {
-  const s = { activo: -1, sobre: -1, suena: false, grave: 0, agudo: 0 };
+  const s = { activo: -1, sobre: -1, voz: 0 };
   const act = new Float32Array(N), sobre = new Float32Array(N), tono = new Float32Array(N);
   estados.forEach((e, i) => { tono[i + 1] = TONO[e.uf] ?? 0.5; });
   const foco = { x: 0.6, y: 0.5 };
-  let hay = 0, suena = 0, previo = 0;
+  let hay = 0, voz = 0, previo = 0;
   const { ids, h } = siluetas(estados, alto);
   const quieta = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -128,9 +111,7 @@ export function crearMapa(nodo: HTMLElement, svg: SVGElement, estados: Estado[],
         const e = estados[s.activo];
         if (e) { foco.x = acercar(foco.x, e.x / 1000, 6); foco.y = acercar(foco.y, e.y / 1000, 6); }
         hay = acercar(hay, e ? 1 : 0, 4);
-        suena = acercar(suena, s.suena ? 1 : 0, 3);
-        s.grave = acercar(s.grave, 0, 5);
-        s.agudo = acercar(s.agudo, 0, 10);
+        voz = acercar(voz, s.voz, 8);
         p.usar();
         gl.bindVertexArray(vacio);
         gl.uniform2f(p.u('uRes'), gl.canvas.width, gl.canvas.height);
@@ -139,9 +120,7 @@ export function crearMapa(nodo: HTMLElement, svg: SVGElement, estados: Estado[],
         gl.uniform1f(p.u('uT'), t);
         gl.uniform2f(p.u('uFoco'), foco.x, foco.y);
         gl.uniform1f(p.u('uHay'), hay);
-        gl.uniform1f(p.u('uSuena'), suena);
-        gl.uniform1f(p.u('uGrave'), quieta ? 0 : s.grave);
-        gl.uniform1f(p.u('uAgudo'), quieta ? 0 : s.agudo);
+        gl.uniform1f(p.u('uVoz'), quieta ? 0 : voz);
         gl.uniform1fv(p.u('uAct[0]'), act);
         gl.uniform1fv(p.u('uSobre[0]'), sobre);
         gl.uniform1fv(p.u('uTono[0]'), tono);
@@ -154,10 +133,7 @@ export function crearMapa(nodo: HTMLElement, svg: SVGElement, estados: Estado[],
   return {
     elegir(i: number) { s.activo = i; cambiar(); },
     apuntar(i: number) { if (s.sobre !== i) { s.sobre = i; cambiar(); } },
-    sonando(si: boolean) { s.suena = si; cambiar(); },
-    golpe(capa: string, fuerza: number) {
-      if (capa === 'bd') s.grave = Math.min(1, fuerza);
-      else if (capa !== 'bajo') s.agudo = Math.max(s.agudo, fuerza * (capa === 'hh' ? 0.4 : 0.9));
-    },
+    /** Energía de la voz que suena, de 0 a 1 */
+    voz(energia: number) { s.voz = energia; },
   };
 }

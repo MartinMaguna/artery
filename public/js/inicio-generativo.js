@@ -1,6 +1,7 @@
 let nodes = [];
 let nodeCount = 600;
 let noiseScale = 0.01;
+let inicioVisible = true;
 
 // Obra generativa de inicio. Adaptada en la Etapa 2: se monta en #art-generativo
 // y toma el tamaño de ese contenedor (antes ocupaba la ventana entera).
@@ -11,6 +12,7 @@ function contenedor() {
 function setup() {
   const c = contenedor();
   createCanvas(c.clientWidth, c.clientHeight).parent(c);
+  new IntersectionObserver((e) => { inicioVisible = e[0].isIntersecting; }).observe(c);
   background(0);
   stroke(255, 30);
   noFill();
@@ -29,6 +31,7 @@ function setup() {
 }
 
 function draw() {
+  if (!inicioVisible) return;
   for (let n of nodes) {
     if (n.life > 0) {
       let dx = mouseX - n.x;

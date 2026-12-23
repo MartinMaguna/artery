@@ -1,0 +1,87 @@
+---
+/** Contrapikado: fotogramas intervenidos con p5.js. Textos y fotogramas salen de src/content/piezas/contrapikado.md (gestor → Piezas). */
+import Base from '../../layouts/Base.astro';
+import FotogramasDatos from '../../components/FotogramasDatos.astro';
+import { getEntry, render } from 'astro:content';
+
+const pieza = await getEntry('piezas', 'contrapikado');
+if (!pieza) throw new Error('Falta src/content/piezas/contrapikado.md');
+const { titulo, resumen, fotogramas } = pieza.data;
+const { Content } = await render(pieza);
+---
+<Base titulo={titulo} descripcion={resumen ?? titulo} conP5>
+  <article>
+    <header class="encabezado">
+      <p class="etiqueta"><a class="volver" href="/visuales/">Visuales</a></p>
+      <h1 class="titulo">{titulo}</h1>
+      <span class="filete" aria-hidden="true"></span>
+      <p class="bajada">{resumen}</p>
+    </header>
+
+    <section class="obra sobre-oscuro" aria-label="Obra generativa">
+      <div
+        class="obra__lienzo"
+        id="contrapikado-obra"
+        role="img"
+        aria-label="Fotogramas de cine convertidos en franjas blancas horizontales sobre negro, más gruesas donde hay más luz, en perspectiva desde abajo. Cada pocos segundos un fotograma se deshace en el siguiente. Cerca del cursor o del dedo las franjas toman color. Más abajo están descriptos uno por uno."
+      ></div>
+      <p class="obra__pie">
+        <span data-pelicula>{fotogramas[0]?.pelicula}</span>
+        <button type="button" class="boton" data-siguiente>Siguiente fotograma</button>
+      </p>
+    </section>
+
+    <div class="texto">
+      <Content />
+      <h2>Fotogramas</h2>
+      <ol class="fotogramas">
+        {fotogramas.map((f) => (
+          <li data-titulo={f.pelicula}>
+            <img src={f.imagen} alt={f.alt} loading="lazy" decoding="async" width="960" height="720" />
+          </li>
+        ))}
+      </ol>
+      {[...new Map(fotogramas.map((f) => [f.pelicula, f])).values()].map((f) => (
+        <p class="credito"><cite>{f.pelicula}</cite>. {f.credito} {f.enlace && <a href={f.enlace}>Ver la fuente</a>}</p>
+      ))}
+      <p class="acciones"><a class="boton" href="/visuales/">Volver a Visuales</a></p>
+    </div>
+  </article>
+  <FotogramasDatos />
+  <script is:inline src="/js/obras/contrapikado.js" defer></script>
+</Base>
+
+<script>
+  const nombre = document.querySelector<HTMLElement>('[data-pelicula]')!;
+  const titulos = [...document.querySelectorAll<HTMLElement>('[data-titulo]')].map((e) => e.dataset.titulo!);
+  document.querySelector('[data-siguiente]')!.addEventListener('click', () => window.dispatchEvent(new Event('contrapikado:siguiente')));
+  window.addEventListener('contrapikado:cambio', (e) => { nombre.textContent = titulos[(e as CustomEvent<number>).detail] ?? ''; });
+</script>
+
+<style>
+  .volver { display: inline-flex; align-items: center; min-height: var(--tactil); }
+  .titulo { font-size: var(--t-h1); line-height: 1.05; }
+  .obra { background: var(--negro); }
+  .obra__lienzo { position: relative; height: min(70dvh, 90vw); min-height: 18rem; overflow: hidden; touch-action: pan-y; }
+  @media (min-width: 62rem) { .obra__lienzo { height: calc(100dvh - var(--alto-cabecera) - 5rem); } }
+  .obra__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    max-width: var(--ancho-max);
+    min-height: 5rem;
+    margin-inline: auto;
+    padding: 0.75rem var(--espacio);
+    font-style: italic;
+  }
+  .obra__pie .boton { font-style: normal; }
+  .texto { max-width: calc(var(--ancho-texto) + 2 * var(--espacio)); margin-inline: auto; padding: 1rem var(--espacio) var(--espacio-seccion); }
+  .texto :global(h2) { font-size: var(--t-h2); margin-block: 2.5rem 1rem; }
+  .texto :global(p + p) { margin-top: 1.25rem; }
+  .fotogramas { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
+  .fotogramas img { width: 100%; }
+  .credito { margin-top: 1rem; font-size: var(--t-chico); color: var(--texto-suave); }
+  .acciones { margin-top: 2.5rem; }
+</style>

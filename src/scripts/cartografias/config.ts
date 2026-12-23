@@ -3,13 +3,16 @@
  * Las medidas «de mapa» son fracciones del alto del mapa (1 = de México a Tierra del Fuego).
  */
 export const CONFIG = {
-  /** Duración del ciclo completo, en segundos. Se reparte en partes iguales entre los cuatro estados. */
-  ciclo: 60,
+  /** Duración del ciclo completo, en segundos, después de la entrada. Se reparte en partes iguales entre los cuatro estados. */
+  ciclo: 36,
   /**
-   * Segundo del ciclo en que se entra a la obra. 26 = la red ya formada, justo cuando empieza a volverse retícula:
-   * se ve 2 → 3 → 4 → 1. Centro de cada estado: 7,5 · 22,5 · 37,5 · 52,5.
+   * Entrada, más rápida que el resto: [segundo, fase]. La red aparece y enseguida se vuelve retícula; la retícula
+   * se sostiene unos segundos y pasa al atlas. Así se ven las dos imágenes antes de empezar a bajar.
+   * Fases: 0,5 topografía · 1,5 red · 2,5 retícula · 3,5 atlas.
    */
-  inicio: 26,
+  entrada: [[0, 1.6], [0.7, 1.7], [2.2, 2.36], [4.6, 2.62], [6.2, 3.35]],
+  /** Con movimiento reducido se ve quieto este segundo de la entrada: la retícula */
+  quieta: 3.4,
   /** Parte de cada estado que se va en transformarse en el siguiente (0,1 = corte rápido, 0,8 = siempre mutando) */
   transicion: 0.44,
   /** Cambia el azar de la obra: otra semilla, otra red y otro atlas */

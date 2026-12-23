@@ -11,8 +11,14 @@ import { CONFIG } from './config';
 
 const f = (n: number) => n.toFixed(5);
 
-/** Fase del ciclo (0 a 4) en el segundo t */
-export const fase = (t: number) => (((t / CONFIG.ciclo) * 4) % 4 + 4) % 4;
+/** Fase del ciclo (0 a 4) en el segundo t: primero la entrada y después el ciclo parejo */
+export function fase(t: number) {
+  const e = CONFIG.entrada, [fin, ultima] = e[e.length - 1];
+  if (t >= fin) return (ultima + ((t - fin) / CONFIG.ciclo) * 4) % 4;
+  const i = Math.max(1, e.findIndex(([s]) => s > t));
+  const [t0, f0] = e[i - 1], [t1, f1] = e[i];
+  return f0 + (f1 - f0) * Math.max(0, (t - t0) / (t1 - t0));
+}
 
 /** GLSL común a todas las capas: campo escalar, fase local y pesos */
 export const COMUN = /* glsl */ `
