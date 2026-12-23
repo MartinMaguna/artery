@@ -227,12 +227,16 @@ const marcas = anios.filter((a) => a % 10 === 0);
     max-height: 46svh;
     overflow-y: auto;
     overscroll-behavior: contain;
+    color-scheme: dark;
+    scrollbar-width: thin;
+    scrollbar-color: var(--linea-oscura) transparent;
     padding: 1rem var(--espacio) 0;
     background: var(--oscuro);
     border-top: 1px solid var(--linea-oscura);
     font-size: var(--t-chico);
     line-height: 1.5;
   }
+  .ficha [data-ficha-cuerpo] { padding-bottom: 1rem; }
   .ficha__titulo { padding-right: 3rem; font-size: var(--t-h3); }
   .ficha__titulo:focus { outline: none; }
   .ficha__cerrar { position: absolute; top: 0.5rem; right: calc(var(--espacio) - 0.75rem); width: var(--tactil); height: var(--tactil); background: none; color: inherit; border: 0; font: inherit; font-size: 1.75rem; line-height: 1; cursor: pointer; }
@@ -251,12 +255,13 @@ const marcas = anios.filter((a) => a % 10 === 0);
   @media (min-width: 62rem) {
     .mapa { grid-template: 'texto globo' minmax(24rem, calc(100dvh - var(--alto-cabecera) - 11.5rem)) 'tiempo tiempo' auto 'lista lista' auto / minmax(22rem, 34%) 1fr; }
     .mapa__texto { grid-area: texto; align-self: center; padding-left: clamp(2rem, 6vw, 7rem); }
+    .mapa__titulo { font-size: clamp(1.75rem, 3.1vw, 2.5rem); } /* entra entero en su columna desde 992 px */
     .mapa__bajada { font-size: var(--t-texto); }
     .mapa__globo { grid-area: globo; }
     .mapa__lienzo { height: 100%; }
     .mapa__zoom { position: absolute; inset: auto 0 0.5rem; margin-top: 0; pointer-events: none; }
     .mapa__zoom button { pointer-events: auto; }
-    .ficha { position: relative; grid-area: texto; align-self: center; inset: auto; z-index: 1; max-height: 100%; margin-left: clamp(2rem, 6vw, 7rem); padding: 1.25rem 1rem 1rem 0; background: var(--negro); border: 0; }
+    .ficha { position: relative; grid-area: texto; align-self: center; inset: auto; z-index: 1; max-height: 100%; margin-left: clamp(2rem, 6vw, 7rem); padding: 1.25rem 1rem 0 0; background: var(--negro); border: 0; }
     .ficha__cerrar { right: 0.5rem; }
     .mapa:global(.con-ficha) .mapa__texto { visibility: hidden; }
     .mapa:global(.con-ficha) .mapa__titulo { visibility: visible; opacity: 0; } /* sigue estando para los lectores de pantalla */
