@@ -1,22 +1,98 @@
 ---
-/** Contrapikado: fotogramas intervenidos con p5.js. Textos y fotogramas salen de src/content/piezas/contrapikado.md (gestor → Piezas). */
+/**
+ * Contrapikado: globo con las películas de cada año (WebGL 2, src/scripts/contrapikado/) y fotogramas intervenidos (p5.js).
+ * Textos y fotogramas salen de src/content/piezas/contrapikado.md (gestor → Piezas); las películas, de
+ * datos/contrapikado_peliculas.csv. Ver docs/contrapikado.md.
+ */
 import Base from '../../layouts/Base.astro';
 import FotogramasDatos from '../../components/FotogramasDatos.astro';
 import { getEntry, render } from 'astro:content';
+import { leerPeliculas } from '../../lib/peliculas';
 
 const pieza = await getEntry('piezas', 'contrapikado');
 if (!pieza) throw new Error('Falta src/content/piezas/contrapikado.md');
 const { titulo, resumen, fotogramas } = pieza.data;
 const { Content } = await render(pieza);
+
+const { peliculas } = leerPeliculas();
+const conAnio = peliculas.filter((p) => p.anio);
+const sinAnio = peliculas.length - conAnio.length;
+const cuenta = new Map<number, number>();
+for (const p of conAnio) cuenta.set(p.anio!, (cuenta.get(p.anio!) ?? 0) + 1);
+const primero = Math.min(...cuenta.keys());
+const ultimo = Math.max(...cuenta.keys());
+const mayor = Math.max(...cuenta.values());
+const inicial = [...cuenta].find(([, n]) => n === mayor)![0];
+const anios = Array.from({ length: ultimo - primero + 1 }, (_, i) => primero + i);
+const lugar = (a: number) => ((a - primero) / (ultimo - primero)) * 100;
+const marcas = anios.filter((a) => a % 10 === 0);
 ---
 <Base titulo={titulo} descripcion={resumen ?? titulo} conP5>
   <article>
-    <header class="encabezado">
-      <p class="etiqueta"><a class="volver" href="/visuales/">Visuales</a></p>
-      <h1 class="titulo">{titulo}</h1>
-      <span class="filete" aria-hidden="true"></span>
-      <p class="bajada">{resumen}</p>
-    </header>
+    <div class="mapa sobre-oscuro" data-mapa data-peliculas="/visuales/contrapikado/peliculas.json" data-textura="/asset/geo/mundo.webp" style={`--p:${(inicial - primero) / (ultimo - primero)}`}>
+      <header class="mapa__texto">
+        <p class="etiqueta"><a class="volver" href="/visuales/">Visuales</a></p>
+        <h1 class="mapa__titulo">{titulo}</h1>
+        <p class="mapa__bajada">{resumen}</p>
+        <p class="mapa__aviso" data-aviso hidden>No se pudieron cargar las películas. Probá recargar la página.</p>
+      </header>
+
+      <section class="ficha" data-ficha aria-labelledby="ficha-titulo" hidden>
+        <button type="button" class="ficha__cerrar" data-cerrar aria-label="Cerrar la ficha">×</button>
+        <h2 id="ficha-titulo" class="ficha__titulo" data-ficha-titulo tabindex="-1"></h2>
+        <div data-ficha-cuerpo></div>
+        <div class="ficha__pie" data-pie>
+          <button type="button" class="redondo" data-anterior aria-label="Película anterior">←</button>
+          <span data-orden></span>
+          <button type="button" class="redondo" data-siguiente-pelicula aria-label="Película siguiente">→</button>
+        </div>
+      </section>
+
+      <div class="mapa__globo">
+        <div
+          class="mapa__lienzo"
+          data-globo
+          role="img"
+          aria-label="Globo terráqueo en blanco y negro, dibujado con franjas, con un punto rojo por cada película del año elegido sobre el país donde se produjo. Las mismas películas están en la lista de abajo."
+        ></div>
+        <p class="mapa__rotulo" data-rotulo aria-hidden="true" hidden></p>
+        <div class="mapa__zoom" data-zoom hidden>
+          <button type="button" class="redondo" data-menos aria-label="Alejar el globo" disabled>−</button>
+          <span aria-hidden="true">Girá el globo y tocá un punto</span>
+          <button type="button" class="redondo" data-mas aria-label="Acercar el globo">+</button>
+        </div>
+      </div>
+
+      <div class="tiempo">
+        <p class="tiempo__ahora" aria-live="polite"><strong data-ver-anio>{inicial}</strong> <span data-cuantas>{mayor} películas</span></p>
+        <button type="button" class="redondo tiempo__antes" data-antes aria-label="Año anterior con películas">←</button>
+        <div class="tiempo__barra">
+          <div class="tiempo__columnas" data-columnas aria-hidden="true">
+            {anios.map((a) => <i data-a={a} class:list={{ actual: a === inicial }} style={`left:${lugar(a)}%;height:${cuenta.has(a) ? 6 + (94 * cuenta.get(a)!) / mayor : 0}%`} />)}
+          </div>
+          <input type="range" data-anio min={primero} max={ultimo} step="1" value={inicial} aria-label="Año" aria-valuetext={`${inicial}, ${mayor} películas`} autocomplete="off" />
+          <span class="tiempo__aguja" aria-hidden="true"></span>
+          <div class="tiempo__marcas" aria-hidden="true">{marcas.map((a) => <span style={`left:${lugar(a)}%`}>{a}</span>)}</div>
+        </div>
+        <button type="button" class="redondo tiempo__despues" data-despues aria-label="Año siguiente con películas">→</button>
+      </div>
+
+      <details class="lista-anio">
+        <summary data-lista-titulo>{mayor} películas de {inicial} en una lista</summary>
+        <ul data-lista></ul>
+      </details>
+      <noscript><p class="mapa__aviso">El mapa necesita JavaScript. Los mismos datos están en <a href="/visuales/contrapikado/peliculas.json">este archivo</a>.</p></noscript>
+    </div>
+
+    <div class="texto">
+      <Content />
+      <p class="credito">
+        El archivo reúne {peliculas.length.toLocaleString('es-UY')} películas. {sinAnio} no tienen año en la fuente y no aparecen en el mapa.
+        Cada punto marca el país de producción, no el lugar de rodaje. Una coproducción tiene un punto en cada país.
+        Costas y fronteras: Natural Earth, dominio público.
+      </p>
+      <h2>Fotogramas</h2>
+    </div>
 
     <section class="obra sobre-oscuro" aria-label="Obra generativa">
       <div
@@ -32,8 +108,6 @@ const { Content } = await render(pieza);
     </section>
 
     <div class="texto">
-      <Content />
-      <h2>Fotogramas</h2>
       <ol class="fotogramas">
         {fotogramas.map((f) => (
           <li data-titulo={f.pelicula}>
@@ -52,6 +126,7 @@ const { Content } = await render(pieza);
 </Base>
 
 <script>
+  import '../../scripts/contrapikado/index.ts';
   const nombre = document.querySelector<HTMLElement>('[data-pelicula]')!;
   const titulos = [...document.querySelectorAll<HTMLElement>('[data-titulo]')].map((e) => e.dataset.titulo!);
   document.querySelector('[data-siguiente]')!.addEventListener('click', () => window.dispatchEvent(new Event('contrapikado:siguiente')));
@@ -60,7 +135,137 @@ const { Content } = await render(pieza);
 
 <style>
   .volver { display: inline-flex; align-items: center; min-height: var(--tactil); }
-  .titulo { font-size: var(--t-h1); line-height: 1.05; }
+
+  /* Mapa: en el celular todo en una columna y la ficha sube desde abajo */
+  .mapa { position: relative; display: grid; background: var(--negro); padding-bottom: 1rem; }
+  .mapa__texto { padding: 0.5rem var(--espacio) 0; }
+  .mapa__texto .etiqueta { color: var(--sobre-oscuro-suave); }
+  .mapa__titulo { font-size: var(--t-h2); line-height: 1.1; text-transform: uppercase; letter-spacing: 0.04em; }
+  .mapa__bajada { margin-top: 0.75rem; max-width: 30rem; font-size: var(--t-chico); line-height: 1.6; }
+  .mapa__aviso { margin: 1rem var(--espacio); }
+  .mapa__globo { position: relative; min-width: 0; }
+  .mapa__lienzo { position: relative; height: min(94vw, 44svh); min-height: 17rem; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
+  .mapa__lienzo:global(.girando) { cursor: grabbing; }
+  .mapa__lienzo:global(.sobre-punto) { cursor: pointer; }
+  .mapa__lienzo :global(.mapa__falta) { padding: 30% var(--espacio) 0; text-align: center; }
+  .mapa__rotulo {
+    position: absolute;
+    z-index: 2;
+    width: max-content;
+    max-width: 14rem;
+    padding: 0.35rem 0.75rem;
+    background: var(--sobre-oscuro);
+    color: var(--oscuro);
+    border-radius: var(--radio);
+    font-size: var(--t-chico);
+    line-height: 1.3;
+    text-align: center;
+    pointer-events: none;
+    transform: translate(-50%, calc(-100% - 14px));
+  }
+  .mapa__rotulo:global(.abajo) { transform: translate(-50%, 14px); }
+  .mapa__rotulo :global(strong) { display: block; font-weight: 600; }
+  .mapa__zoom { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: -1.25rem; padding-inline: var(--espacio); position: relative; }
+  .mapa__zoom span { font-size: var(--t-chico); color: var(--sobre-oscuro); text-shadow: 0 0 6px var(--negro), 0 0 12px var(--negro); }
+  .mapa__zoom button { background: var(--negro); }
+  .mapa [hidden] { display: none; }
+
+  .redondo {
+    flex: none;
+    width: var(--tactil);
+    height: var(--tactil);
+    padding: 0;
+    background: transparent;
+    color: var(--sobre-oscuro);
+    border: 1px solid var(--linea-oscura);
+    border-radius: 50%;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .redondo:hover:not(:disabled) { background: var(--sobre-oscuro); color: var(--oscuro); }
+  .redondo:disabled { opacity: 0.35; cursor: default; }
+
+  .tiempo {
+    display: grid;
+    grid-template: 'antes ahora despues' auto 'barra barra barra' auto / auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding: 0.75rem var(--espacio) 0;
+  }
+  .tiempo__antes { grid-area: antes; }
+  .tiempo__despues { grid-area: despues; }
+  .tiempo__ahora { grid-area: ahora; display: grid; text-align: center; line-height: 1.1; }
+  .tiempo__ahora strong { font-size: var(--t-h2); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tiempo__ahora span { font-size: var(--t-chico); color: var(--sobre-oscuro-suave); }
+  .tiempo__barra { grid-area: barra; position: relative; height: 5.25rem; margin-inline: 0.5rem; }
+  .tiempo__columnas { position: absolute; inset: 0 0 1.75rem; border-bottom: 1px solid var(--linea-oscura); }
+  .tiempo__columnas i { position: absolute; bottom: 0; width: clamp(2px, 0.9%, 8px); background: var(--sobre-oscuro-suave); opacity: 0.55; transform: translateX(-50%); }
+  .tiempo__columnas i:global(.actual) { background: #ff3d2e; opacity: 1; }
+  .tiempo__aguja { position: absolute; top: -0.25rem; bottom: 1.5rem; left: calc(var(--p) * 100%); width: 1px; background: var(--blanco); pointer-events: none; }
+  .tiempo__aguja::after { content: ''; position: absolute; bottom: -0.375rem; left: 50%; width: 0.875rem; height: 0.875rem; background: var(--blanco); border-radius: 50%; transform: translateX(-50%); }
+  .tiempo__marcas span { position: absolute; bottom: -0.25rem; font-size: var(--t-etiqueta); color: var(--sobre-oscuro-suave); transform: translateX(-50%); }
+  .tiempo__marcas { position: absolute; inset: 0; pointer-events: none; }
+  /* El control real cubre la barra entera; se corre medio pulgar para que coincida con las columnas */
+  .tiempo__barra input { position: absolute; z-index: 1; inset: 0 auto auto calc(var(--tactil) / -2); width: calc(100% + var(--tactil)); height: 100%; margin: 0; opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; }
+  .tiempo__barra input::-webkit-slider-runnable-track { height: 100%; }
+  .tiempo__barra input::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 100%; }
+  .tiempo__barra input::-moz-range-thumb { width: 44px; height: 100%; border: 0; }
+  .tiempo__barra:has(input:focus-visible) { outline: 3px solid var(--foco); outline-offset: 0.75rem; }
+
+  .lista-anio { padding: 0.75rem var(--espacio) 0; }
+  .lista-anio summary { display: inline-flex; align-items: center; min-height: var(--tactil); font-size: var(--t-chico); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  .lista-anio ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 0 1.5rem; }
+  .lista-anio :global(button) { display: block; width: 100%; min-height: var(--tactil); padding: 0.6rem 0; background: none; color: inherit; border: 0; border-bottom: 1px solid var(--linea-oscura); font: inherit; line-height: 1.3; text-align: left; cursor: pointer; }
+  .lista-anio :global(button:hover span) { text-decoration: underline; }
+  .lista-anio :global(small) { display: block; font-size: var(--t-chico); color: var(--sobre-oscuro-suave); }
+
+  .ficha {
+    position: fixed;
+    z-index: 90;
+    inset: auto 0 0;
+    max-height: 46svh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1rem var(--espacio) 0;
+    background: var(--oscuro);
+    border-top: 1px solid var(--linea-oscura);
+    font-size: var(--t-chico);
+    line-height: 1.5;
+  }
+  .ficha__titulo { padding-right: 3rem; font-size: var(--t-h3); }
+  .ficha__titulo:focus { outline: none; }
+  .ficha__cerrar { position: absolute; top: 0.5rem; right: calc(var(--espacio) - 0.75rem); width: var(--tactil); height: var(--tactil); background: none; color: inherit; border: 0; font: inherit; font-size: 1.75rem; line-height: 1; cursor: pointer; }
+  .ficha :global(dl) { display: grid; grid-template-columns: 6rem 1fr; gap: 0 1rem; margin-top: 0.5rem; }
+  .ficha :global(dt), .ficha :global(dd) { padding-block: 0.35rem; border-top: 1px solid var(--linea-oscura); }
+  .ficha :global(dt) { padding-top: 0.55rem; font-size: var(--t-etiqueta); letter-spacing: 0.08em; text-transform: uppercase; color: var(--sobre-oscuro-suave); }
+  .ficha :global(dd) { margin: 0; overflow-wrap: anywhere; }
+  .ficha :global(.registro) { display: block; }
+  .ficha :global(.registro + .registro) { margin-top: 0.4rem; }
+  .ficha :global(details) { margin-top: 0.75rem; }
+  .ficha :global(summary) { display: flex; align-items: center; min-height: var(--tactil); color: var(--sobre-oscuro-suave); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+  .ficha :global(details ul) { padding-left: 1.1rem; overflow-wrap: anywhere; }
+  .ficha__pie { display: flex; align-items: center; justify-content: space-between; gap: 1rem; position: sticky; bottom: 0; padding-block: 0.5rem; background: inherit; }
+
+  /* Escritorio: texto a la izquierda, globo a la derecha y la barra abajo; la ficha ocupa el lugar del texto */
+  @media (min-width: 62rem) {
+    .mapa { grid-template: 'texto globo' minmax(24rem, calc(100dvh - var(--alto-cabecera) - 11.5rem)) 'tiempo tiempo' auto 'lista lista' auto / minmax(22rem, 34%) 1fr; }
+    .mapa__texto { grid-area: texto; align-self: center; padding-left: clamp(2rem, 6vw, 7rem); }
+    .mapa__bajada { font-size: var(--t-texto); }
+    .mapa__globo { grid-area: globo; }
+    .mapa__lienzo { height: 100%; }
+    .mapa__zoom { position: absolute; inset: auto 0 0.5rem; margin-top: 0; pointer-events: none; }
+    .mapa__zoom button { pointer-events: auto; }
+    .ficha { position: relative; grid-area: texto; align-self: center; inset: auto; z-index: 1; max-height: 100%; margin-left: clamp(2rem, 6vw, 7rem); padding: 1.25rem 1rem 1rem 0; background: var(--negro); border: 0; }
+    .ficha__cerrar { right: 0.5rem; }
+    .mapa:global(.con-ficha) .mapa__texto { visibility: hidden; }
+    .mapa:global(.con-ficha) .mapa__titulo { visibility: visible; opacity: 0; } /* sigue estando para los lectores de pantalla */
+    .ficha :global(dl) { grid-template-columns: 7rem 1fr; }
+    .tiempo { grid-area: tiempo; grid-template: 'ahora antes barra despues' auto / 9rem auto 1fr auto; gap: 1.25rem; padding-inline: clamp(2rem, 6vw, 7rem); }
+    .tiempo__ahora { text-align: left; }
+    .tiempo__barra { margin-inline: 1rem; }
+    .lista-anio { grid-area: lista; padding-inline: clamp(2rem, 6vw, 7rem); }
+  }
   .obra { background: var(--negro); }
   .obra__lienzo { position: relative; height: min(70dvh, 90vw); min-height: 18rem; overflow: hidden; touch-action: pan-y; }
   @media (min-width: 62rem) { .obra__lienzo { height: calc(100dvh - var(--alto-cabecera) - 5rem); } }
