@@ -1,7 +1,7 @@
 # Cartografías mutantes
 
 Portada de Posdata (`/posdata/`). El contorno real de América Latina y el Caribe se transforma sin cortes entre
-cuatro sistemas de representación, en un ciclo de 60 segundos: topografía, red orgánica, retícula y atlas.
+cuatro sistemas de representación, en un ciclo de 36 segundos (después de una entrada más rápida): topografía, red orgánica, retícula y atlas.
 
 **Lo que se ve dentro del contorno es procedural.** Las curvas no son elevación, los nodos no son ciudades, los
 recorridos no son rutas y los vacíos no son faltantes de datos. Lo único real, por ahora, es la geometría.
@@ -28,15 +28,18 @@ recorridos no son rutas y los vacíos no son faltantes de datos. Lo único real,
 
 ## Cambiar cómo se ve
 Todo está en `config.ts`:
-- `inicio`: en qué momento del ciclo se entra a la página (hoy, justo antes de que la red se vuelva retícula).
+- `entrada`: los primeros 6 segundos, más rápidos: la red aparece, enseguida se vuelve retícula y de ahí pasa al atlas. `quieta`: qué segundo se ve con movimiento reducido.
 - `ciclo`: segundos de la vuelta completa. `transicion`: cuánto dura cada mutación.
 - `semilla`: otra red. `atlas.semilla`: otro reparto de celdas.
 - `color.acento`: el cobrizo. `densidad`: cantidad de nodos, partículas y recorridos (escritorio y pantallas chicas).
 - `topografia.curvas`, `reticula.paso`, `atlas.celda`, `atlas.vacios`: el detalle de cada estado.
 - `intensidad`: cuánto se ve cada capa en cada estado, en el orden topografía, red, retícula, atlas.
 
-Para mirar un momento puntual, en la consola: `ArteriaObras.pausar(true); Cartografias.ir(37.5)`.
-Centro de cada estado: 7,5 · 22,5 · 37,5 · 52,5 s.
+Para mirar un momento puntual, en la consola: `ArteriaObras.pausar(true); Cartografias.ir(3.4)`.
+Retícula: 3,4 s · atlas: 7,6 s · topografía: 16,6 s · red: 25,6 s.
+
+El contorno se dibuja apenas llega la geometría, en un lienzo común; la obra lo reemplaza cuando termina sus cálculos.
+«Cartografías mutantes» es el nombre interno: no aparece en la página.
 
 ## Decisiones técnicas
 - **WebGL 2 sin Three.js**: es una escena plana; con sombreadores propios alcanza y la página carga menos.

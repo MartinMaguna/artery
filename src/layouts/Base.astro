@@ -8,14 +8,16 @@ interface Props {
   descripcion: string;
   /** Carga p5.js y el control de pausa de las obras (sin botón a la vista: aparece al llegar con Tab, como «Saltar al contenido»). */
   conP5?: boolean;
+  /** Solo el control de pausa, para páginas con obras en WebGL y sin p5.js (carga más liviana). */
+  conPausa?: boolean;
   /** Páginas internas (panel de moderación): no las indexan los buscadores. */
   sinIndexar?: boolean;
   /** Permite eval en la Content-Security-Policy (solo obras con Hydra). */
   conEval?: boolean;
 }
 
-const { titulo, descripcion, conP5 = false, sinIndexar = false, conEval = false } = Astro.props;
-const tituloCompleto = titulo === 'ARTERIA' ? 'ARTERIA · Laboratorio de Arte' : `${titulo} · ARTERIA`;
+const { titulo, descripcion, conP5 = false, conPausa = conP5, sinIndexar = false, conEval = false } = Astro.props;
+const tituloCompleto = titulo === 'ARTERIA' ? 'ARTERIA · Laboratorio de artes' : `${titulo} · ARTERIA`;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const ruta = Astro.url.pathname.replace(/\/$/, '') || '/';
 
@@ -39,7 +41,10 @@ const actual = (href: string) => {
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={canonica} />
     {sinIndexar && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="icon" href="/asset/arteria_logo.png" type="image/png" />
+    <link rel="icon" href="/asset/icono-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/asset/icono-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <slot name="cabeza" />
     <meta name="theme-color" content="#f3f3f2" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ARTERIA" />
@@ -48,16 +53,12 @@ const actual = (href: string) => {
     <meta property="og:url" content={canonica} />
     <meta property="og:locale" content="es_UY" />
     <script is:inline>document.documentElement.classList.add('js');</script>
-    {conP5 && (
-      <>
-        <script is:inline src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>
-        <script is:inline src="/js/obras.js"></script>
-      </>
-    )}
+    {conP5 && <script is:inline src="https://cdn.jsdelivr.net/npm/p5@1.11.3/lib/p5.min.js"></script>}
+    {conPausa && <script is:inline src="/js/obras.js"></script>}
   </head>
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
-    {conP5 && <button class="saltar" type="button" data-pausa>Pausar animación</button>}
+    {conPausa && <button class="saltar" type="button" data-pausa>Pausar animación</button>}
 
     <header class="cabecera">
       <div class="cabecera__barra">
@@ -88,7 +89,7 @@ const actual = (href: string) => {
     <footer class="pie">
       <div class="pie__interior">
         <p class="logo">ARTERIA</p>
-        <p class="pie__lema">Laboratorio de Arte</p>
+        <p class="pie__lema">Laboratorio de artes</p>
       </div>
     </footer>
 

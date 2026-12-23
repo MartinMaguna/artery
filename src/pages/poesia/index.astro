@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Portada from '../../components/Portada.astro';
 import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
+import { PORTADAS } from '../../lib/portadas';
 import { getCollection } from 'astro:content';
 import { urlObra } from '../../lib/poesia';
 
@@ -29,11 +30,7 @@ const obras = (await getCollection('poesia', ({ data }) => data.estado !== 'borr
   descripcion="Poesía de ARTERIA: creación literaria expandida, interactiva y participativa. Poéticas Transfronterizas, Acróstico, Poesía sin Tierra y Guachín Learning."
   conP5
 >
-  <Portada
-    id="sketchPortadaPoesia"
-    sketch="/pages/sketch-portada-poesia.js"
-    descripcion="Letras de la palabra P0ES1A aparecen y se desvanecen sobre fondo negro."
-  >
+  <Portada id={PORTADAS.poesia.id} sketch={PORTADAS.poesia.sketch} descripcion={PORTADAS.poesia.descripcion}>
     <EncabezadoSeccion seccion="poesia" />
   </Portada>
   <div class="contenedor">

@@ -9,7 +9,7 @@
  * maneja /js/obras.js; fuera de pantalla no dibuja.
  */
 (function () {
-  var lienzo = document.querySelector('.portada__lienzo');
+  var lienzo = document.querySelector('[data-portada="musica-partitura"]') || document.querySelector('.portada__lienzo');
   if (!lienzo || !window.p5) return;
   var TINTA = '#ececec', PAPEL = '#0b0b0d';
 

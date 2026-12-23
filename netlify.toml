@@ -85,6 +85,17 @@
   to = "/pulso/"
   status = 301
 
+# Fungarium pasó de Posdata a Visuales (23/12/2026).
+[[redirects]]
+  from = "/posdata/fungarium"
+  to = "/visuales/fungarium/"
+  status = 301
+
+[[redirects]]
+  from = "/posdata/fungarium/"
+  to = "/visuales/fungarium/"
+  status = 301
+
 # Etapa 5: las obras interactivas pasan al layout nuevo en /poesia/<obra>/.
 [[redirects]]
   from = "/poesia/poema-transfronterizo.html"

@@ -31,16 +31,4 @@ versos: |-
   O incenso agreste da jurema em flôr.
 versos_credito: "De Horto, 2.ª edición (París, 1910), con la ortografía original. Dominio público. Texto: Wikisource."
 versos_enlace: "https://pt.wikisource.org/wiki/Horto_(1910)/Caminho_do_sert%C3%A3o"
-genero: "Coco de zambê"
-compas: "2/4"
-bpm: 112
-ritmo: "Coco asociado al gran tambor zambê y al juego entre danza, toque, pasos y canto de respuesta. Contraste entre grave de tambor, ataques agudos y palmas."
-instrumentos: "zambê, otros tambores y voz (según grupo)"
-fuentes_musica:
-  - "https://educapes.capes.gov.br/bitstream/capes/1131852/1/2023_dis_eafernandes.pdf#page=70"
-patron:
-  grave: "bd ~ bd bd ~ bd ~ ~"
-  caja: "~ cp ~ ~ cp ~ ~ cp"
-  metal: "~ hh ~ hh ~ hh ~ hh"
-  metal_timbre: ganza
 ---

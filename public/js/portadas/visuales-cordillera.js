@@ -1,16 +1,17 @@
 /*
- * ARTERIA · V1SUALES · «Cordillera»
+ * ARTERIA · Visuales · «Cordillera»
  * Portada generativa (p5.js, modo instancia). Una montaña hecha de hilos de luz sobre negro, con dunas
  * granuladas adelante. Donde pasa el cursor o el dedo, esa zona se vuelve paisaje: el mismo relieve
  * con color de atardecer, con las columnas de píxeles ordenadas por luz (pixel sorting).
  *
  * Técnica: un mapa de alturas (picos + ruido con crestas) se recorre columna por columna, de cerca a
  * lejos, y de esa única pasada salen las dos imágenes. Una máscara de «tinta» que se expande y se
- * seca decide dónde se ve el paisaje.
+ * seca decide dónde se ve el paisaje. El color queda siempre dentro de la montaña: en el cielo no hay paisaje,
+ * y si el cursor sale de ella la tinta se seca donde estaba.
  * La pausa y el movimiento reducido los maneja /js/obras.js; fuera de pantalla no dibuja.
  */
 (function () {
-  var lienzo = document.querySelector('.portada__lienzo');
+  var lienzo = document.querySelector('[data-portada="visuales-cordillera"]') || document.querySelector('.portada__lienzo');
   if (!lienzo || !window.p5) return;
 
   // ---------- Ruido propio (más rápido que p.noise para llenar un mapa) ----------
@@ -67,7 +68,7 @@
   }
 
   new p5(function (p) {
-    var hilos, paisaje, tinta, capa;
+    var hilos, paisaje, tinta, capa, cima;
     var esc = 0.5; // resolución de la tinta: más baja, más líquida
     var visible = true, listo = false;
     var cursor = { x: 0, y: 0, ultimo: -9999 };
@@ -181,16 +182,9 @@
         for (var c = yb - 1; c >= 0; c--) {
           var filo = yb - c <= 2 ? 0.85 : 0.22 * Math.exp(-(yb - c) / 5);
           pintar(A, sx, c, 255 * filo, 246 * filo, 252 * filo);
-          var t = c / (h * 0.62);
-          var nb = nube(sx / 230 + 3, c / 60 + 8);
-          var rosa = Math.min(1, t * 1.1);
-          var tibio = suave(0.45, 0.75, nb) * (0.35 + 0.65 * (sx / w));
-          pintar(B, sx, c,
-            190 + 46 * rosa + (62 - 44 * rosa) * tibio,
-            160 + 20 * rosa + 22 * tibio,
-            216 - 12 * rosa - 26 * tibio);
         }
       }
+      cima = techo;
       ordenar(B, w, h, techo);
       ca.putImageData(ia, 0, 0);
       cb.putImageData(ib, 0, 0);
@@ -203,23 +197,18 @@
     function ordenar(B, w, h, techo) {
       var ancho = 2;
       for (var x = 0; x < w; x += ancho) {
-        var y = 0;
-        var fin = techo[x];
+        var y = Math.max(techo[x], techo[Math.min(w - 1, x + 1)]); // el cielo queda transparente
         var tramo = 0;
         while (y < h) {
-          var enCielo = y < fin;
-          var tope = enCielo ? fin : h;
-          var largo = enCielo
-            ? 12 + 46 * azar(x, tramo + 900)
-            : h * (0.05 + 0.2 * ruido(x * 0.035, tramo * 3.7) + 0.09 * azar(x, tramo));
-          var hasta = Math.min(tope, Math.floor(y + largo) + 1);
+          var largo = h * (0.05 + 0.2 * ruido(x * 0.035, tramo * 3.7) + 0.09 * azar(x, tramo));
+          var hasta = Math.min(h, Math.floor(y + largo) + 1);
           var trozo = [];
           for (var i = y; i < hasta; i++) {
             var k = (i * w + x) * 4;
             trozo.push([B[k], B[k + 1], B[k + 2], B[k] * 0.3 + B[k + 1] * 0.59 + B[k + 2] * 0.11]);
           }
           trozo.sort(function (a, b) { return b[3] - a[3]; });
-          var veta = (azar(x, 77) - 0.5) * (enCielo ? 6 : 26); // cada columna, su tono
+          var veta = (azar(x, 77) - 0.5) * 26; // cada columna, su tono
           for (var j = 0; j < trozo.length; j++) {
             for (var a = 0; a < ancho && x + a < w; a++) {
               var q = ((y + j) * w + x + a) * 4;
@@ -233,6 +222,7 @@
       }
     }
 
+    function enMontana(x, y) { return x > 0 && x < p.width && y < p.height && y > cima[x | 0]; }
     function mover(x, y) {
       if (rastro.fuerza < 0.02) { rastro.x = x; rastro.y = y; } // al volver a entrar no viene desde lejos
       cursor.x = x; cursor.y = y;
@@ -277,16 +267,19 @@
       ctx.fillRect(0, 0, tw, th);
       ctx.restore();
 
-      var dentro = cursor.x > 0 && cursor.x < p.width && cursor.y > 0 && cursor.y < p.height;
+      var dentro = enMontana(cursor.x, cursor.y);
       rastro.fuerza = p.lerp(rastro.fuerza, dentro && p.millis() - cursor.ultimo < 500 ? 1 : 0, 0.035);
-      rastro.x = p.lerp(rastro.x, cursor.x, 0.045);
-      rastro.y = p.lerp(rastro.y, cursor.y, 0.045);
+      if (dentro) {
+        rastro.x = p.lerp(rastro.x, cursor.x, 0.045);
+        rastro.y = p.lerp(rastro.y, cursor.y, 0.045);
+      }
       if (rastro.fuerza > 0.02) {
         manchar(rastro.x, rastro.y, p.constrain(p.width * 0.1, 65, 115), 0.05 * rastro.fuerza);
       } else if (tactil && p.millis() > 4000 && p.millis() - cursor.ultimo > 3000) {
         // Sin cursor (celular), una gota recorre la montaña para mostrar que el paisaje está ahí
         gota += 0.004;
-        manchar(p.noise(gota) * p.width, p.noise(gota + 50) * p.height, 55, 0.03);
+        var gx = p.noise(gota) * p.width, gy = cima[Math.min(p.width - 1, gx | 0)];
+        manchar(gx, p.lerp(gy, p.height, p.noise(gota + 50)), 55, 0.03);
       }
 
       var c2 = capa.getContext('2d');

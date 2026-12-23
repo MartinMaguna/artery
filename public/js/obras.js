@@ -1,6 +1,6 @@
 /*
  * ARTERIA · control de las obras p5.js de una página.
- * Se carga justo después de p5.js y antes de los sketches.
+ * Se carga justo después de p5.js (si la página lo usa) y antes de los sketches.
  *
  * - Registra cada instancia de p5 (modo instancia) para poder pausarlas.
  * - Pausa también el sketch en modo global, si existe.
@@ -11,18 +11,20 @@
 (function () {
   'use strict';
   var Original = window.p5;
-  if (!Original || window.ArteriaObras) return;
+  if (window.ArteriaObras) return;
 
   var instancias = [];
   var pausado = false;
 
-  class P5Registrado extends Original {
-    constructor(sketch, nodo) {
-      super(sketch, nodo);
-      instancias.push(this);
-    }
+  if (Original) {
+    window.p5 = class P5Registrado extends Original {
+      constructor(sketch, nodo) {
+        super(sketch, nodo);
+        instancias.push(this);
+        if (pausado) setTimeout(aplicar, 0); // una obra que llega después de la pausa
+      }
+    };
   }
-  window.p5 = P5Registrado;
 
   function aplicar() {
     instancias.forEach(function (i) {

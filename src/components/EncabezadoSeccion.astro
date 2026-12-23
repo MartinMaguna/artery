@@ -5,7 +5,7 @@ import { obtenerSecciones, numero } from '../lib/secciones';
 interface Props {
   /** id de la sección (nombre del archivo en src/content/secciones/) */
   seccion: string;
-  /** Título visual distinto del nombre (por ejemplo P0ES1A); el nombre real queda para lectores de pantalla */
+  /** Título visual distinto del nombre; el nombre real queda para lectores de pantalla */
   tituloVisual?: string;
 }
 const { seccion } = Astro.props;

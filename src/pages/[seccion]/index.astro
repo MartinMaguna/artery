@@ -7,7 +7,9 @@ import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import Reproductor from '../../components/Reproductor.astro';
 import Portada from '../../components/Portada.astro';
+import FotogramasDatos from '../../components/FotogramasDatos.astro';
 import { OBRAS_PORTADA } from '../../lib/portadas';
+import { OBRAS_PROPIAS } from '../../lib/obras-propias';
 import { getCollection } from 'astro:content';
 import { obtenerSecciones } from '../../lib/secciones';
 import { comprobarSeccion } from '../../lib/rutas-reservadas';
@@ -27,10 +29,13 @@ const temas = (id: string) => piezas.filter((p) => p.data.artista?.id === id && 
 const conAudio = piezas.filter((p) => p.data.estado === 'publicado' && p.data.audio && artistas.some((a) => a.id === p.data.artista?.id));
 const nombre = (id?: string) => artistas.find((a) => a.id === id)?.data.nombre;
 const sueltas = piezas.filter((p) => !p.data.artista || !artistas.some((a) => a.id === p.data.artista?.id));
+// Obras p5 que se dibujan en su tarjeta (las que no tienen imagen)
+const conVisual = (p: (typeof piezas)[number]) => p.data.estado === 'publicado' && !p.data.imagen && p.data.alt ? OBRAS_PROPIAS[p.id] : undefined;
+const visuales = sueltas.filter(conVisual);
 const fecha = (d: Date, dia = false) =>
   d.toLocaleDateString('es-UY', { year: 'numeric', month: 'long', ...(dia ? { day: 'numeric' } : {}), timeZone: 'UTC' });
 ---
-<Base titulo={seccion.data.titulo} descripcion={seccion.data.resumen} conP5={!!seccion.data.portada}>
+<Base titulo={seccion.data.titulo} descripcion={seccion.data.resumen} conP5={!!seccion.data.portada || visuales.length > 0}>
   {seccion.data.portada && (
     <Portada
       id={`portada-${seccion.id}`}
@@ -91,7 +96,7 @@ const fecha = (d: Date, dia = false) =>
       <section aria-labelledby="titulo-piezas" class="seccion__bloque">
         {artistas.length > 0 && <h2 id="titulo-piezas" class="etiqueta">Otras piezas</h2>}
         <ul class="tarjetas" aria-labelledby={artistas.length > 0 ? 'titulo-piezas' : undefined}>
-          {sueltas.map(({ id, data }) => (
+          {sueltas.map((pieza) => { const { id, data } = pieza, obra = conVisual(pieza); return (
             <li>
               <Tarjeta
                 nivel={artistas.length ? 'h3' : 'h2'}
@@ -102,9 +107,10 @@ const fecha = (d: Date, dia = false) =>
                 etiqueta={data.fecha ? fecha(data.fecha) : undefined}
                 href={data.estado === 'publicado' ? `/${seccion.id}/${id}/` : undefined}
                 accion="Ver"
+                visual={obra && { contenedor: obra.contenedor, descripcion: data.alt! }}
               />
             </li>
-          ))}
+          ); })}
         </ul>
       </section>
     )}
@@ -118,6 +124,8 @@ const fecha = (d: Date, dia = false) =>
     )}
   </div>
   </div>
+  {visuales.some((p) => p.id === 'contrapikado') && <FotogramasDatos />}
+  {visuales.map((p) => <script is:inline src={OBRAS_PROPIAS[p.id].script} defer></script>)}
 </Base>
 
 <style>

@@ -1,7 +1,14 @@
 function sketchPortadaPoesia(p) {
-  let chars = "P0ES1A";
+  let chars = "POESÍA";
   let letters = [];
   let frameInterval = 15; // más lento
+
+  let visible = true;
+  p.windowResized = function () {
+    const c = document.getElementById('sketchPortadaPoesia');
+    p.resizeCanvas(c.offsetWidth, c.offsetHeight);
+    p.background(0);
+  };
 
   p.setup = function () {
 
@@ -14,9 +21,11 @@ function sketchPortadaPoesia(p) {
     p.textSize(24);
     p.textAlign(p.CENTER, p.CENTER);
     p.noStroke();
+    new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(canvas.elt);
   };
 
   p.draw = function () {
+    if (!visible) return;
     // Fondo semitransparente para no borrar completamente
     p.fill(0, 30);
     p.rect(0, 0, p.width, p.height);
