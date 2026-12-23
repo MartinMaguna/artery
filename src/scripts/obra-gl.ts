@@ -21,6 +21,8 @@ export interface Opciones {
   inicio?: number;
   /** Tope de píxeles del dispositivo por píxel de CSS */
   densidadMaxima?: number;
+  /** Hasta cuánto puede bajar la calidad si el equipo no llega (de 0 a 1) */
+  calidadMinima?: number;
 }
 
 export interface Control {
@@ -31,7 +33,7 @@ export interface Control {
 }
 
 /** Monta una obra en `nodo`. Devuelve null si el navegador no tiene WebGL 2. */
-export function montar(nodo: HTMLElement, crear: (gl: GL) => Obra, { inicio = 0, densidadMaxima = 1.75 }: Opciones = {}): Control | null {
+export function montar(nodo: HTMLElement, crear: (gl: GL) => Obra, { inicio = 0, densidadMaxima = 1.75, calidadMinima = 0.5 }: Opciones = {}): Control | null {
   const lienzo = document.createElement('canvas');
   lienzo.setAttribute('aria-hidden', 'true');
   lienzo.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
@@ -73,8 +75,8 @@ export function montar(nodo: HTMLElement, crear: (gl: GL) => Obra, { inicio = 0,
     if (contados < 40 && lentos < 4) return;
     const lenta = lentos >= 4 || acumulado / contados > 28;
     contados = acumulado = lentos = 0;
-    if (lenta && calidad > 0.5) {
-      calidad = Math.max(0.5, calidad * 0.8);
+    if (lenta && calidad > calidadMinima) {
+      calidad = Math.max(calidadMinima, calidad * 0.8);
       medir();
     }
   }
