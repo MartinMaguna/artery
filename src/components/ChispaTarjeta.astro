@@ -1,0 +1,17 @@
+---
+/** Pone en marcha «Chispa de mar» dentro de su tarjeta (#chispa-tarjeta), cuando la tarjeta se acerca a la pantalla. */
+---
+<script>
+  const nodo = document.getElementById('chispa-tarjeta');
+  if (nodo) {
+    if (getComputedStyle(nodo).position === 'static') nodo.style.position = 'relative';
+    nodo.style.background = '#01030a';
+    const vista = new IntersectionObserver(async ([e]) => {
+      if (!e.isIntersecting) return;
+      vista.disconnect();
+      const { crearChispa } = await import('../scripts/chispa/obra');
+      crearChispa(nodo, { densidadMaxima: 1, tarjeta: true });
+    }, { rootMargin: '200px' });
+    vista.observe(nodo);
+  }
+</script>
