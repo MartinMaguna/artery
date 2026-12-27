@@ -136,7 +136,8 @@ async function iniciar() {
       dl.append(crear('dt', t), dd);
     };
     dato('Dirección', p.direccion);
-    dato('Año', p.anioFuente ?? (p.anio ? String(p.anio) : undefined));
+    const de = p.anioDe;
+    dato('Año', p.anioFuente ?? (p.anio ? String(p.anio) : undefined), de && ' ', de && (de.enlace ? vinculo(`Fuente del año: ${de.fuente}`, de.enlace) : `(${de.fuente})`));
     dato(p.paises.length > 1 ? 'Países' : 'País', p.paises.map(nombre).join(', '));
     dato('Género', p.genero);
     dato('Duración', p.duracion && `${p.duracion} min`);
@@ -147,6 +148,7 @@ async function iniciar() {
     cuerpo.replaceChildren(dl);
 
     const sobre = crear('details'), detalle = [
+      p.anioDe && (p.anioDe.original ? `Un registro del archivo dice ${p.anioDe.original}. El año se contrastó con otra fuente.` : 'El archivo del festival no traía el año. Se buscó en otra fuente.'),
       p.estado, p.derechos && `Derechos: ${p.derechos.toLowerCase()}`,
       ...new Set(p.registros.flatMap((r) => [r.metodo, r.nota])),
     ].filter(Boolean) as string[];
