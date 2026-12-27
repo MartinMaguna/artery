@@ -60,6 +60,9 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - Poesía sin Tierra (`/poesia/poesia-sin-tierra/`): mapa de Brasil sobre blanco; solo suenan las lecturas grabadas, sin música.
   Datos en `src/content/territorios/`, código en `src/scripts/brasil/`, guía en `docs/poesia-sin-tierra.md`. Versos solo de dominio
   público o autorizados.
+- Visuales: Ritornelo, Intersticios y Chispa de mar tienen página propia y guía en `docs/` (`ritornelo.md`, `intersticios.md`, `chispa-de-mar.md`).
+  Las grabaciones de aves no se publican (sin licencia). El mapa de Intersticios se recalcula a mano con `scripts/intersticios.mjs`; nunca inventar
+  definiciones ni versos del corpus. En Chispa de mar la imagen de la cámara no sale del navegador: no quitar el corte de red de `chispa-vision.js`.
 - Visuales: Fungarium y Contrapikado tienen página propia en `src/pages/visuales/` y su obra p5 en la tarjeta (`src/lib/obras-propias.ts`).
   Contrapikado abre con un globo (WebGL 2, `src/scripts/contrapikado/`) con un punto por película y una barra de años; los datos salen de
   `datos/contrapikado_peliculas.csv` al compilar (`src/lib/peliculas.ts`). Los años que faltaban están en `datos/contrapikado_anios.csv` y los errores corregidos en `datos/contrapikado_correcciones.csv`, con su fuente. No inventar ni completar datos sin fuente. Ver `docs/contrapikado.md`.

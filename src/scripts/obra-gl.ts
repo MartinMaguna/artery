@@ -29,6 +29,8 @@ export interface Control {
   /** Lleva la obra a un segundo y lo dibuja (para probar y para capturas) */
   ir(segundo: number): void;
   tiempo(): number;
+  /** Arranca o detiene el dibujo (por ejemplo, cuando la persona entra a una obra que estaba quieta) */
+  correr(si: boolean): void;
   liberar(): void;
 }
 
@@ -122,6 +124,7 @@ export function montar(nodo: HTMLElement, crear: (gl: GL) => Obra, { inicio = 0,
   return {
     ir(segundo) { t = segundo; obra.dibujar(t); },
     tiempo: () => t,
+    correr(si) { corriendo = si; si ? pedir() : frenar(); },
     liberar() {
       frenar();
       tamano.disconnect();
