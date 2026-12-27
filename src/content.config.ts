@@ -283,4 +283,29 @@ const territorios = defineCollection({
   .refine((t) => !t.versos || !!t.versos_credito, { message: 'Los versos necesitan su crédito (edición y permiso o dominio público).', path: ['versos_credito'] }),
 });
 
-export const collections = { ensayos, poesia, obras, paginas, secciones, piezas, artistas, albumes, territorios };
+/** «Intersticios»: una palabra por archivo. El mapa se calcula aparte con scripts/intersticios.mjs (ver docs/intersticios.md). */
+const corpus = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/corpus' }),
+  schema: z
+    .object({
+      /** Identidad de la palabra: no cambia nunca */
+      id: z.string().regex(/^intersticios-\d{4}$/),
+      /** Tal como la escribió el autor */
+      palabra_original: z.string().min(1),
+      /** Forma corregida, si el autor la aprueba. Vacío = se ve la original. */
+      palabra: opcional(z.string()),
+      orden: z.number(),
+      estado: z.enum(['publicada', 'retirada']).default('publicada'),
+      definicion: opcional(z.string()),
+      definicion_estado: z.enum(['pendiente', 'borrador', 'aprobada']).default('pendiente'),
+      definicion_fuente: opcional(z.string()),
+      fragmento: opcional(z.string()),
+      fragmento_estado: z.enum(['pendiente', 'borrador', 'aprobado']).default('pendiente'),
+      fragmento_autoria: opcional(z.string()),
+      fragmento_referencia: opcional(z.string()),
+    })
+    .refine((p) => p.definicion_estado !== 'aprobada' || (!!p.definicion && !!p.definicion_fuente), { message: 'Una definición aprobada necesita su texto y su fuente.', path: ['definicion'] })
+    .refine((p) => p.fragmento_estado !== 'aprobado' || (!!p.fragmento && !!p.fragmento_autoria), { message: 'Un fragmento aprobado necesita su texto y su autoría.', path: ['fragmento'] }),
+});
+
+export const collections = { ensayos, poesia, obras, paginas, secciones, piezas, artistas, albumes, territorios, corpus };
