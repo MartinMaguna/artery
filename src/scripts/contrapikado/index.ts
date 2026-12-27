@@ -147,13 +147,19 @@ async function iniciar() {
     dato(p.registros.length > 1 ? 'Festivales' : 'Festival', ...p.registros.map(registro));
     cuerpo.replaceChildren(dl);
 
+    const c = p.correccion;
     const sobre = crear('details'), detalle = [
       p.anioDe && (p.anioDe.original ? `Un registro del archivo dice ${p.anioDe.original}. El año se contrastó con otra fuente.` : 'El archivo del festival no traía el año. Se buscó en otra fuente.'),
       p.estado, p.derechos && `Derechos: ${p.derechos.toLowerCase()}`,
       ...new Set(p.registros.flatMap((r) => [r.metodo, r.nota])),
     ].filter(Boolean) as string[];
-    if (detalle.length) {
+    if (detalle.length || c) {
       const ul = crear('ul');
+      if (c) {
+        const li = crear('li', `Se corrigió ${c.que}: el archivo original tenía un error. `);
+        li.append(c.enlace ? vinculo(`Fuente: ${c.fuente}`, c.enlace) : c.fuente);
+        ul.append(li);
+      }
       ul.append(...detalle.map((t) => crear('li', t)));
       sobre.append(crear('summary', 'Sobre estos datos'), ul);
       cuerpo.append(sobre);
