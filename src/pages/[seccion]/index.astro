@@ -7,6 +7,7 @@ import EncabezadoSeccion from '../../components/EncabezadoSeccion.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import Reproductor from '../../components/Reproductor.astro';
 import Portada from '../../components/Portada.astro';
+import ChispaTarjeta from '../../components/ChispaTarjeta.astro';
 import FotogramasDatos from '../../components/FotogramasDatos.astro';
 import { OBRAS_PORTADA } from '../../lib/portadas';
 import { OBRAS_PROPIAS } from '../../lib/obras-propias';
@@ -35,7 +36,7 @@ const visuales = sueltas.filter(conVisual);
 const fecha = (d: Date, dia = false) =>
   d.toLocaleDateString('es-UY', { year: 'numeric', month: 'long', ...(dia ? { day: 'numeric' } : {}), timeZone: 'UTC' });
 ---
-<Base titulo={seccion.data.titulo} descripcion={seccion.data.resumen} conP5={!!seccion.data.portada || visuales.length > 0}>
+<Base titulo={seccion.data.titulo} descripcion={seccion.data.resumen ?? `${seccion.data.titulo} en ARTERIA, laboratorio de artes.`} conP5={!!seccion.data.portada || visuales.length > 0}>
   {seccion.data.portada && (
     <Portada
       id={`portada-${seccion.id}`}
@@ -125,7 +126,8 @@ const fecha = (d: Date, dia = false) =>
   </div>
   </div>
   {visuales.some((p) => p.id === 'contrapikado') && <FotogramasDatos />}
-  {visuales.map((p) => <script is:inline src={OBRAS_PROPIAS[p.id].script} defer></script>)}
+  {visuales.some((p) => p.id === 'chispa-de-mar') && <ChispaTarjeta />}
+  {visuales.filter((p) => OBRAS_PROPIAS[p.id].script).map((p) => <script is:inline src={OBRAS_PROPIAS[p.id].script} defer></script>)}
 </Base>
 
 <style>

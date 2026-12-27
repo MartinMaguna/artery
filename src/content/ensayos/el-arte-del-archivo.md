@@ -5,7 +5,7 @@ imagen: ''
 alt: ''
 fecha: ''
 autoria: ''
-orden: 5
+orden: 7
 estado: proximamente
 visual:
   contenedor: arte-archivo-container

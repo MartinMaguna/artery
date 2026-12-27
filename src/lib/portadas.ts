@@ -17,10 +17,12 @@ export interface PortadaDeSeccion {
   /** id del contenedor que busca la obra */
   id: string;
   descripcion: string;
-  /** Script p5 (en public/). Sin esto la monta un módulo (Cartografías, Discos). */
+  /** Script p5 (en public/). Sin esto la monta un módulo (Cartografías). */
   sketch?: string;
   /** La obra ocupa todo el bloque y ella misma deja libre el lugar del título */
   completa?: boolean;
+  /** Fondo blanco y texto negro (Pulso) */
+  clara?: boolean;
   /** Atributos data-* del contenedor */
   datos?: Record<`data-${string}`, string>;
 }
@@ -34,8 +36,9 @@ export const PORTADAS: Record<'ensayos' | 'poesia' | 'posdata' | 'pulso', Portad
   },
   poesia: {
     id: 'sketchPortadaPoesia',
-    sketch: '/pages/sketch-portada-poesia.js',
-    descripcion: 'Letras de la palabra POESÍA aparecen y se desvanecen sobre fondo negro.',
+    sketch: '/js/portadas/poesia-pi.js',
+    datos: { 'data-sin-velo': '' },
+    descripcion: 'Los decimales del número pi, en marfil sobre negro, caminan por la pantalla y vuelan hasta formar veinte renglones. Entre las cifras aparecen palabras en inglés (day, data, sky, shadow, line, song) y en el centro, en grande, se descifra P0ES1A: poesía escrita con un cero y un uno. Después se desarma y vuelve a empezar.',
   },
   posdata: {
     id: 'cartografias',
@@ -43,10 +46,13 @@ export const PORTADAS: Record<'ensayos' | 'poesia' | 'posdata' | 'pulso', Portad
     datos: { 'data-geografia': '/asset/geo/america-latina-y-el-caribe.json' },
     descripcion: 'Obra generativa. El contorno real de América Latina y el Caribe, en blanco sobre negro, se transforma sin pausa: es una red de miles de puntos que enseguida se endereza en una retícula de líneas y circuitos; la retícula se parte en un mosaico de celdas con texturas de campo y de ciudad, algunas vacías; y el mosaico se disuelve en curvas de nivel que respiran. Después vuelve a empezar.',
   },
+  // La misma obra de la portada del sitio, con los colores invertidos
   pulso: {
     id: 'portada-pulso',
-    completa: true,
-    descripcion: 'Composición abstracta en blanco y negro que late apenas, con el doble golpe de un corazón. Dos discos negros, uno grande y uno chico, sobre papel claro; los atraviesan velos plegados como humo, que son sombra sobre el papel y luz dentro de los discos. Alrededor hay contornos escalonados, rectas finas y pequeñas marcas rojas. Un tercer disco, enorme, asoma por el borde: sobre su negro está el título.',
+    sketch: '/js/inicio-generativo.js',
+    clara: true,
+    datos: { 'data-invertida': '' },
+    descripcion: 'Obra generativa: cientos de trazos negros finos avanzan sobre fondo blanco, como arterias; siguen un campo de ruido y se desvían hacia el puntero o el dedo, tejiendo una trama que se acumula con el tiempo.',
   },
 };
 

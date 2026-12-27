@@ -1,0 +1,145 @@
+---
+/** Ritornelo: colibrí de línea movido por cantos de aves de Uruguay. Textos en src/content/piezas/ritornelo.md. Ver docs/ritornelo.md. */
+import Base from '../../layouts/Base.astro';
+import { getEntry, render } from 'astro:content';
+import cantos from '../../../public/visuales/ritornelo/cantos.json';
+
+const pieza = await getEntry('piezas', 'ritornelo');
+if (!pieza) throw new Error('Falta src/content/piezas/ritornelo.md');
+const { titulo, resumen, alt } = pieza.data;
+const { Content } = await render(pieza);
+const lista = cantos.cantos.map(({ nombre, especie, grabacion }) => ({ nombre, especie, grabacion }));
+---
+<Base titulo={titulo} descripcion={resumen ?? titulo} conPausa>
+  <article>
+    <header class="encabezado">
+      <p class="etiqueta"><a class="volver" href="/visuales/">Visuales</a></p>
+      <h1 class="titulo">{titulo}</h1>
+      <span class="filete" aria-hidden="true"></span>
+      <p class="bajada">{resumen}</p>
+    </header>
+
+    <section class="obra" aria-label="Obra generativa">
+      <div class="obra__lienzo" id="ritornelo-obra" role="img" aria-label={alt}></div>
+    </section>
+
+    <section class="panel" aria-label="Cantos">
+      <button type="button" class="boton" data-sonar aria-pressed="false">Escuchar</button>
+      <div class="panel__canto">
+        <button type="button" class="redondo" data-antes aria-label="Canto anterior">←</button>
+        <label class="sr-only" for="canto">Canto</label>
+        <select id="canto">{lista.map((c, i) => <option value={i}>{c.nombre}</option>)}</select>
+        <button type="button" class="redondo" data-despues aria-label="Canto siguiente">→</button>
+      </div>
+      <p class="panel__dato"><em data-especie>{lista[0].especie}</em> · <a href={lista[0].grabacion} data-grabacion>Grabación original</a></p>
+      <p class="sr-only" role="status" data-estado></p>
+    </section>
+
+    <div class="texto">
+      <Content />
+      <h2>De dónde salen los cantos</h2>
+      <p>
+        De las grabaciones reunidas en <a href="https://www.avesdeuruguay.com/sonidos/?SD">Aves de Uruguay</a>. De cada una se midió un
+        tramo de siete segundos: qué tan agudo es el sonido, con cuánta fuerza sale y si es un silbo limpio o un soplo.
+        La obra usa solo esas mediciones. Lo que se escucha no es la grabación: es un sonido sintetizado que sigue la misma melodía.
+        Para oír al ave, cada canto tiene el enlace a su grabación original.
+      </p>
+      <details>
+        <summary>Los {lista.length} cantos de la obra</summary>
+        <ul>{lista.map((c) => <li><a href={c.grabacion}>{c.nombre}</a>, <em>{c.especie}</em></li>)}</ul>
+      </details>
+      <p class="acciones"><a class="boton" href="/visuales/">Volver a Visuales</a></p>
+    </div>
+  </article>
+  <script is:inline src="/js/obras/ritornelo.js" defer></script>
+</Base>
+
+<script>
+  type Canto = { nombre: string; especie: string; grabacion: string };
+  type Obra = { cantos: Canto[]; actual(): number; elegir(i: number): void; sonar(): void; callar(): void; alCambiar: ((c: Canto, i: number) => void) | null };
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const obra = () => (window as unknown as { Ritornelo?: Obra }).Ritornelo;
+  const boton = $<HTMLButtonElement>('[data-sonar]'), lista = $<HTMLSelectElement>('#canto'), estado = $('[data-estado]');
+  let suena = false;
+
+  function mostrar(c: Canto, i: number) {
+    lista.value = String(i);
+    $('[data-especie]').textContent = c.especie;
+    $<HTMLAnchorElement>('[data-grabacion]').href = c.grabacion;
+  }
+  function elegir(i: number) {
+    const o = obra();
+    if (!o?.cantos.length) return;
+    o.elegir(i);
+    estado.textContent = `${o.cantos[o.actual()].nombre}, ${o.cantos[o.actual()].especie}`;
+  }
+  boton.addEventListener('click', () => {
+    const o = obra();
+    if (!o?.cantos.length) return;
+    suena = !suena;
+    suena ? o.sonar() : o.callar();
+    boton.textContent = suena ? 'Silenciar' : 'Escuchar';
+    boton.setAttribute('aria-pressed', String(suena));
+  });
+  lista.addEventListener('change', () => elegir(+lista.value));
+  $('[data-antes]').addEventListener('click', () => elegir((obra()?.actual() ?? 0) - 1));
+  $('[data-despues]').addEventListener('click', () => elegir((obra()?.actual() ?? 0) + 1));
+
+  const nodo = $('#ritornelo-obra');
+  const enlazar = () => { const o = obra(); if (o) { o.alCambiar = mostrar; if (o.cantos.length) mostrar(o.cantos[o.actual()], o.actual()); } };
+  nodo.addEventListener('ritornelo-listo', enlazar);
+  nodo.addEventListener('ritornelo-falla', () => { estado.classList.remove('sr-only'); estado.textContent = 'No se pudieron cargar los cantos. Probá recargar la página.'; });
+  enlazar();
+</script>
+
+<style>
+  .volver { display: inline-flex; align-items: center; min-height: var(--tactil); }
+  .titulo { font-size: var(--t-h1); line-height: 1.05; }
+  .obra { position: relative; height: min(80dvh, 150vw); min-height: 22rem; background: var(--blanco); border-block: 1px solid var(--linea); overflow: hidden; }
+  @media (min-width: 62rem) { .obra { height: calc(100dvh - var(--alto-cabecera) - 6rem); } }
+  .obra__lienzo { position: absolute; inset: 0; touch-action: pan-y; }
+
+  .panel {
+    max-width: var(--ancho-max);
+    margin-inline: auto;
+    padding: 1.25rem var(--espacio);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+  .panel .boton { margin: 0; min-width: 9rem; justify-content: center; }
+  .panel__canto { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+  .panel select {
+    min-height: var(--tactil);
+    min-width: 0;
+    max-width: 14rem;
+    padding: 0 0.75rem;
+    font: inherit;
+    color: var(--tinta);
+    background: var(--superficie);
+    border: 1px solid var(--texto-suave);
+    border-radius: var(--radio);
+  }
+  .redondo {
+    flex: none;
+    width: var(--tactil);
+    height: var(--tactil);
+    font: inherit;
+    color: var(--tinta);
+    background: transparent;
+    border: 1px solid var(--texto-suave);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .redondo:hover { background: var(--superficie); }
+  .panel__dato { font-size: var(--t-chico); color: var(--texto-suave); }
+
+  .texto { max-width: calc(var(--ancho-texto) + 2 * var(--espacio)); margin-inline: auto; padding: 1rem var(--espacio) var(--espacio-seccion); }
+  .texto :global(h2) { font-size: var(--t-h2); margin-block: 2.5rem 1rem; }
+  .texto :global(p + p) { margin-top: 1.25rem; }
+  .texto summary { min-height: var(--tactil); display: flex; align-items: center; margin-top: 1.25rem; cursor: pointer; font-weight: 600; }
+  .texto details ul { padding-left: 1.25rem; }
+  .texto details li { padding-block: 0.35rem; }
+  .acciones { margin-top: 2.5rem; }
+</style>

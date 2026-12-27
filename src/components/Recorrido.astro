@@ -1,6 +1,6 @@
 ---
 /**
- * Recorrido de la página de inicio: un bloque negro numerado por sección (01, 02…) con su texto y la misma
+ * Recorrido de la página de inicio: un bloque negro (el de Pulso, blanco) numerado por sección (01, 02…) con su texto y la misma
  * obra que tiene de portada (src/lib/portadas.ts). Cada obra se carga recién cuando su bloque está por verse.
  * Celular: la obra arriba y el texto debajo. Escritorio: el texto a la izquierda y la obra a la derecha.
  * El título y «Entrar» llevan a la sección.
@@ -19,7 +19,7 @@ const vacia = (id: string, ruta?: string) => !ruta && !piezas.some((p) => p.data
     const obra = portadaDe(s);
     return (
       <article
-        class:list={['bloque', 'sobre-oscuro', { 'bloque--completa': obra?.completa }]}
+        class:list={['bloque', obra?.clara ? 'bloque--clara' : 'sobre-oscuro', { 'bloque--completa': obra?.completa }]}
         aria-labelledby={`seccion-${s.id}`}
         data-bloque={s.id}
         data-sketch={obra?.sketch}
@@ -39,7 +39,7 @@ const vacia = (id: string, ruta?: string) => !ruta && !piezas.some((p) => p.data
             </a>
           </h3>
           <span class="filete" aria-hidden="true"></span>
-          <p class="bajada">{s.data.resumen}</p>
+          {s.data.resumen && <p class="bajada">{s.data.resumen}</p>}
           {vacia(s.id, s.data.ruta) && <p class="etiqueta">Próximamente</p>}
           <a class="boton" href={urlSeccion(s)}>Entrar<span class="sr-only"> a {s.data.titulo}</span></a>
         </div>
@@ -52,7 +52,6 @@ const vacia = (id: string, ruta?: string) => !ruta && !piezas.some((p) => p.data
   // Las obras que no son p5 se montan con su módulo
   const MODULOS: Record<string, (nodo: HTMLElement, texto: HTMLElement | null) => Promise<unknown>> = {
     posdata: async (n, t) => (await import('../scripts/cartografias')).montarCartografias(n, t),
-    pulso: async (n, t) => (await import('../scripts/pulso/discos')).montarDiscos(n, t),
   };
   const vista = new IntersectionObserver((entradas) => {
     for (const { isIntersecting, target } of entradas) {
@@ -81,7 +80,7 @@ const vacia = (id: string, ruta?: string) => !ruta && !piezas.some((p) => p.data
   }
   .bloque {
     position: relative;
-    background: var(--negro);
+    background: var(--velo, var(--negro));
     border-radius: var(--radio);
     box-shadow: var(--sombra);
     overflow: hidden;
@@ -99,6 +98,7 @@ const vacia = (id: string, ruta?: string) => !ruta && !piezas.some((p) => p.data
   .bloque__titulo a { display: inline-block; text-decoration: none; }
   .bloque__titulo a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.15em; }
   .bloque__texto .boton { margin-top: 0.5rem; }
+  .bloque--clara .bloque__numero { color: var(--texto-suave); }
   .bloque__fantasma {
     position: absolute;
     right: clamp(1rem, 4vw, 3rem);

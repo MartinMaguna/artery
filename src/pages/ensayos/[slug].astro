@@ -22,7 +22,8 @@ const hayPestanas = Boolean(data.linea_tiempo && data.categorias?.length);
         <p class="ensayo__seccion"><a href="/ensayos/">Ensayos</a></p>
         <h1>{data.titulo}</h1>
         <span class="filete" aria-hidden="true"></span>
-        {data.autoria && <p class="bajada">{data.autoria}</p>}
+        {data.bajada && <p class="bajada">{data.bajada}</p>}
+        {data.autoria && <p class="etiqueta">{data.autoria}</p>}
       </header>
     </Portada>
   )}
@@ -32,6 +33,7 @@ const hayPestanas = Boolean(data.linea_tiempo && data.categorias?.length);
       <header class="ensayo__cabecera">
         <p class="ensayo__seccion"><a href="/ensayos/">Ensayos</a></p>
         <h1>{data.titulo}</h1>
+        {data.bajada && <p class="bajada">{data.bajada}</p>}
         {data.autoria && <p class="ensayo__autoria">{data.autoria}</p>}
       </header>
     )}
@@ -151,6 +153,8 @@ const hayPestanas = Boolean(data.linea_tiempo && data.categorias?.length);
   .ensayo__texto :global(p),
   .ensayo__texto :global(ul),
   .ensayo__texto :global(blockquote) { margin-bottom: 1.25rem; }
+  .ensayo__texto { overflow-wrap: anywhere; }
+  .ensayo__texto :global(hr) { margin-block: 3rem; border: 0; border-top: 1px solid var(--linea); }
   .ensayo__texto :global(ul) { padding-left: 1.25rem; }
   .ensayo__texto :global(li) { margin-bottom: 0.5rem; }
   .ensayo__texto :global(blockquote) {

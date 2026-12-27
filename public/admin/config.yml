@@ -58,6 +58,7 @@ collections:
       - { name: alt, label: Texto alternativo de la imagen, widget: string, required: false, hint: Obligatorio si hay imagen. }
       - { name: fecha, label: Fecha, widget: datetime, required: false }
       - { name: autoria, label: Autoría, widget: string, required: false }
+      - { name: bajada, label: Subtítulo, widget: string, required: false, hint: Se ve debajo del título en la página del ensayo. }
       - name: orden
         label: Orden
         widget: number
@@ -372,8 +373,9 @@ collections:
       - name: resumen
         label: Texto de portada
         widget: text
-        hint: Se ve en el recorrido del inicio y arriba de la página de la sección. Mínimo 20 caracteres.
-        pattern: ['^[\s\S]{20,}$', 'El texto necesita al menos 20 caracteres.']
+        required: false
+        hint: Se ve en el recorrido del inicio y arriba de la página de la sección. Vacío = no se muestra. Si lo escribís, mínimo 20 caracteres.
+        pattern: ['^([\s\S]{20,})?$', 'El texto necesita al menos 20 caracteres.']
       - { name: orden, label: Orden, widget: number, value_type: int, default: 100, hint: '1 = primera en el menú.' }
       - { name: en_menu, label: Mostrar en el menú, widget: boolean, default: true }
       - { name: en_inicio, label: Mostrar en la página de inicio, widget: boolean, default: true }
@@ -564,6 +566,53 @@ collections:
         default: publicado
 
   # ------------------------------------------------------------------ PÁGINAS
+  - name: corpus
+    label: Intersticios · corpus
+    label_singular: Palabra
+    description: Las palabras de «Intersticios», con su definición y su fragmento poético. Una palabra nueva o un texto recién aprobado entra al mapa cuando se vuelven a calcular las cartografías (docs/intersticios.md).
+    folder: src/content/corpus
+    create: true
+    delete: false
+    extension: md
+    format: frontmatter
+    slug: '{{palabra_original}}'
+    identifier_field: palabra_original
+    summary: '{{orden}} · {{palabra_original}}'
+    sortable_fields: [orden, palabra_original]
+    fields:
+      - { name: id, label: Identificador, widget: string, hint: 'intersticios- y cuatro cifras. En una palabra nueva, el número que sigue. No se cambia nunca.', pattern: ['^intersticios-\d{4}$', 'Tiene que ser como intersticios-0103.'] }
+      - { name: palabra_original, label: Palabra, widget: string, hint: Tal como la escribió el autor. }
+      - { name: palabra, label: Forma corregida, widget: string, required: false, hint: Solo si se aprueba una corrección (por ejemplo, Diáfana). Vacío = se ve la original. }
+      - { name: orden, label: Orden de incorporación, widget: number, value_type: int }
+      - name: estado
+        label: Estado
+        widget: select
+        options:
+          - { label: Publicada, value: publicada }
+          - { label: Retirada (se guarda, no se ve), value: retirada }
+        default: publicada
+      - { name: definicion, label: Definición, widget: text, required: false }
+      - name: definicion_estado
+        label: Estado de la definición
+        widget: select
+        options:
+          - { label: Pendiente, value: pendiente }
+          - { label: Borrador (no se publica), value: borrador }
+          - { label: Aprobada, value: aprobada }
+        default: pendiente
+      - { name: definicion_fuente, label: Fuente de la definición, widget: string, required: false, hint: Obligatoria al aprobar. «Definición propia» o la obra y su licencia. }
+      - { name: fragmento, label: Fragmento poético, widget: text, required: false }
+      - name: fragmento_estado
+        label: Estado del fragmento
+        widget: select
+        options:
+          - { label: Pendiente, value: pendiente }
+          - { label: Borrador (no se publica), value: borrador }
+          - { label: Aprobado, value: aprobado }
+        default: pendiente
+      - { name: fragmento_autoria, label: Autoría del fragmento, widget: string, required: false, hint: Obligatoria al aprobar. }
+      - { name: fragmento_referencia, label: Libro o poema del que sale, widget: string, required: false }
+
   - name: paginas
     label: Páginas
     files:

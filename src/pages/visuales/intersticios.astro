@@ -1,0 +1,307 @@
+---
+/**
+ * Intersticios: ensayo inmersivo en mil palabras. El corpus está en src/content/corpus (gestor → Intersticios · corpus), los
+ * textos en src/content/piezas/intersticios.md y el mapa lo calcula scripts/intersticios.mjs. Ver docs/intersticios.md.
+ */
+import Base from '../../layouts/Base.astro';
+import { getCollection, getEntry, render } from 'astro:content';
+import mapa from '../../../public/visuales/intersticios/mapa.json';
+
+const pieza = await getEntry('piezas', 'intersticios');
+if (!pieza) throw new Error('Falta src/content/piezas/intersticios.md');
+const { titulo } = pieza.data;
+const { Content } = await render(pieza);
+
+type Nodo = { id: string; palabra: string; vecinas: [string, number][]; lejanas: [string, number][] };
+const corpus = (await getCollection('corpus', ({ data }) => data.estado === 'publicada')).sort((a, b) => a.data.orden - b.data.orden);
+const nodos = new Map((mapa.modos.palabra.nodos as unknown as Nodo[]).map((n) => [n.id, n]));
+const entradas = corpus.map(({ data }) => ({
+  id: data.id,
+  palabra: data.palabra ?? data.palabra_original,
+  definicion: data.definicion_estado === 'aprobada' ? data.definicion : undefined,
+  fuente: data.definicion_estado === 'aprobada' ? data.definicion_fuente : undefined,
+  fragmento: data.fragmento_estado === 'aprobado' ? data.fragmento : undefined,
+  autoria: data.fragmento_estado === 'aprobado' ? data.fragmento_autoria : undefined,
+  referencia: data.fragmento_estado === 'aprobado' ? data.fragmento_referencia : undefined,
+}));
+const nombre = new Map(entradas.map((e) => [e.id, e.palabra]));
+const textos = Object.fromEntries(entradas.filter((e) => e.definicion || e.fragmento).map(({ id, palabra, ...resto }) => [id, resto]));
+const alfabeto = entradas.toSorted((a, b) => a.palabra.localeCompare(b.palabra, 'es'));
+const total = entradas.length;
+const conDefinicion = entradas.filter((e) => e.definicion).length;
+const conFragmento = entradas.filter((e) => e.fragmento).length;
+const proyeccion = mapa.modos.palabra as { proyeccion?: { metodo: string; conserva_vecinas: number } };
+const MODOS = [['palabra', 'Palabra'], ['definicion', 'Definición'], ['poema', 'Poema']];
+const descripcion = 'Obra de Martín Maguna que explora la poesía espacial y la deriva semántica mediante un universo navegable de palabras.';
+---
+<Base titulo={`${titulo} — Ensayo inmersivo en mil palabras`} descripcion={descripcion} conPausa>
+  <article>
+    <section class="inter sobre-oscuro" data-inter aria-label="Obra interactiva">
+      <div
+        class="inter__lienzo"
+        id="intersticios-obra"
+        role="img"
+        aria-label={`${pieza.data.alt} Las mismas palabras y sus relaciones están más abajo, en «Leer sin movimiento».`}
+      ></div>
+
+      <header class="inter__titulo" data-titulo>
+        <p class="etiqueta"><a class="volver" href="/visuales/">Visuales</a></p>
+        <h1>{titulo}</h1>
+        <span class="filete" aria-hidden="true"></span>
+        <p class="inter__bajada">Ensayo inmersivo en mil palabras</p>
+        <p class="etiqueta">Martín Maguna · Obra en desarrollo</p>
+        <p class="inter__entrar">
+          <button type="button" class="boton" data-entrar>Entrar a la obra</button>
+          <a href="#leer">Leer sin movimiento</a>
+        </p>
+      </header>
+
+      <div class="inter__mesa" data-mesa hidden>
+        <div class="inter__arriba">
+          <form class="buscar" data-buscar role="search">
+            <label class="sr-only" for="buscar">Buscar una palabra</label>
+            <input id="buscar" list="palabras" autocomplete="off" placeholder="Buscar una palabra" />
+            <datalist id="palabras">{alfabeto.map((e) => <option value={e.palabra} />)}</datalist>
+          </form>
+          <fieldset class="modos">
+            <legend class="sr-only">Cartografía</legend>
+            {MODOS.map(([id, n], i) => (
+              <label class="modos__uno"><input type="radio" name="modo" value={id} checked={i === 0} /><span>{n}</span></label>
+            ))}
+          </fieldset>
+          <button type="button" class="tecla" data-salir>Salir</button>
+        </div>
+
+        <p class="inter__estado" role="status" data-estado></p>
+
+        <section class="hoja" data-hoja aria-labelledby="hoja-palabra" hidden>
+          <h2 id="hoja-palabra" data-palabra tabindex="-1"></h2>
+          <div data-texto></div>
+          <p class="etiqueta">Cerca</p>
+          <ul class="hoja__lista" data-cerca></ul>
+        </section>
+
+        <div class="inter__abajo" role="group" aria-label="Recorrido">
+          <button type="button" class="tecla" data-derivar aria-pressed="false">Derivar</button>
+          <button type="button" class="tecla" data-lejos>Salto lejano</button>
+          <button type="button" class="tecla" data-volver disabled>Volver</button>
+          <button type="button" class="tecla" data-general>Vista general</button>
+          <button type="button" class="tecla tecla--signo" data-mas aria-label="Acercar">+</button>
+          <button type="button" class="tecla tecla--signo" data-menos aria-label="Alejar">−</button>
+        </div>
+      </div>
+      <noscript><p class="inter__estado">Sin JavaScript no se puede recorrer el espacio, pero podés leer todas las palabras y sus relaciones más abajo.</p></noscript>
+    </section>
+
+    <section class="itinerario contenedor" data-itinerario aria-labelledby="titulo-itinerario" hidden>
+      <h2 id="titulo-itinerario">Tu itinerario</h2>
+      <p data-recorrido></p>
+      <p class="itinerario__acciones">
+        <button type="button" class="boton" data-copiar>Copiar</button>
+        <button type="button" class="boton" data-borrar>Borrar</button>
+        <span role="status" data-aviso></span>
+      </p>
+      <p class="itinerario__nota">Son las palabras que elegiste, en orden. Se guardan solo en este navegador.</p>
+    </section>
+
+    <div class="texto">
+      <h2>Cómo recorrerla</h2>
+      <ul>
+        <li><strong>Explorar.</strong> Arrastrá para girar y usá la rueda, dos dedos o los botones + y − para acercarte hasta quedar entre las palabras. Con el teclado: flechas para girar, + y − para acercarte y alejarte.</li>
+        <li><strong>Derivar.</strong> El movimiento te lleva de una palabra a otra cercana. Cualquier gesto tuyo lo pausa.</li>
+        <li><strong>Detenerse.</strong> Tocá una palabra para ver sus relaciones. <em>Salto lejano</em> hace lo contrario: va a una de las que menos se le parecen.</li>
+        <li><strong>Cambiar de cartografía.</strong> Palabra, Definición y Poema son tres mapas distintos del mismo vocabulario.</li>
+      </ul>
+
+      <Content />
+
+      <h2>Cómo se hizo el mapa</h2>
+      <p>
+        El corpus tiene hoy {total} palabras de las mil previstas. {conDefinicion === 0 ? 'Todavía no hay definiciones aprobadas' : `${conDefinicion} tienen su definición aprobada`} y {conFragmento === 0 ? 'tampoco fragmentos poéticos' : `${conFragmento} tienen su fragmento poético`}:
+        mientras falten, esas dos cartografías se muestran en formación y no se simulan.
+      </p>
+      <p>
+        Cada palabra pasó por un modelo de lenguaje abierto (<a href={`https://huggingface.co/${mapa.modelo.id}`}>{mapa.modelo.id.split('/')[1]}</a>, licencia {mapa.modelo.licencia}), que la convirtió en una lista de números.
+        Las vecinas se buscan comparando esas listas completas. Después {proyeccion.proyeccion?.metodo} las reduce a tres dimensiones para poder verlas, y en esa reducción se pierde
+        información: se conserva alrededor del {Math.round((proyeccion.proyeccion?.conserva_vecinas ?? 0) * 100)}&nbsp;% de las vecinas. Por eso una palabra puede estar relacionada con otra que se ve lejos.
+        El polvo del fondo es solo atmósfera.
+      </p>
+
+      <section id="leer" aria-labelledby="titulo-leer">
+        <h2 id="titulo-leer">Leer sin movimiento</h2>
+        <p>Las {total} palabras, en orden alfabético. Cada una lleva a sus cinco más cercanas y a una lejana, para derivar también desde acá.</p>
+        <details data-lista>
+          <summary>Abrir la lista de palabras</summary>
+          <dl class="lista">
+            {alfabeto.map((e) => {
+              const n = nodos.get(e.id);
+              return (
+                <div id={e.id} tabindex="-1">
+                  <dt>{e.palabra}</dt>
+                  {e.definicion && <dd>{e.definicion} <small>({e.fuente})</small></dd>}
+                  {e.fragmento && <dd class="lista__verso">{e.fragmento} <small>({[e.autoria, e.referencia].filter(Boolean).join(', ')})</small></dd>}
+                  {n ? (
+                    <dd>
+                      Cerca: {n.vecinas.filter(([id]) => nombre.has(id)).slice(0, 5).map(([id], i) => <>{i > 0 && ', '}<a href={`#${id}`}>{nombre.get(id)}</a></>)}.
+                      Lejos: {n.lejanas.filter(([id]) => nombre.has(id)).slice(0, 1).map(([id]) => <a href={`#${id}`}>{nombre.get(id)}</a>)}.
+                    </dd>
+                  ) : <dd>Todavía no está en el mapa.</dd>}
+                </div>
+              );
+            })}
+          </dl>
+        </details>
+      </section>
+      <p class="acciones"><a class="boton" href="/visuales/">Volver a Visuales</a></p>
+    </div>
+  </article>
+  <script type="application/json" id="intersticios-textos" is:inline set:html={JSON.stringify(textos).replace(/</g, '\\u003c')} />
+  <script is:inline src="/js/obras/intersticios.js" defer></script>
+</Base>
+
+<script>
+  import '../../scripts/intersticios/mesa';
+</script>
+
+<style>
+  @font-face { font-family: 'Plex Mono'; font-weight: 500; font-display: swap; src: url('/asset/fuentes/plex-mono-500.woff2') format('woff2'); }
+  @font-face { font-family: 'Plex Mono'; font-weight: 700; font-display: swap; src: url('/asset/fuentes/plex-mono-700.woff2') format('woff2'); }
+  .inter {
+    --marfil: #fff3dc;
+    --marfil-suave: #b9b1a1;
+    position: relative;
+    height: calc(100svh - var(--alto-cabecera));
+    min-height: 32rem;
+    background: #0b0b0c;
+    color: var(--marfil);
+    font-family: 'Plex Mono', ui-monospace, Consolas, monospace;
+    overflow: hidden;
+  }
+  .inter__lienzo { position: absolute; inset: 0; touch-action: pan-y; }
+  .inter__titulo {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    gap: 0.9rem;
+    max-width: var(--ancho-max);
+    margin-inline: auto;
+    padding: 6rem var(--espacio) 2.5rem;
+    pointer-events: none;
+    background: linear-gradient(to top, #0b0b0c 35%, transparent);
+  }
+  .inter__titulo[hidden] { display: none; }
+  .inter__titulo :is(a, button) { pointer-events: auto; }
+  .inter__titulo h1 { color: var(--marfil); font-size: clamp(2.1rem, 9.4vw, 4.5rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; }
+  .inter__titulo .etiqueta, .inter__titulo .volver { color: var(--marfil-suave); }
+  .inter__bajada { font-size: 1.125rem; }
+  .inter__entrar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 0.5rem; }
+  .inter__entrar .boton { margin: 0; background: var(--marfil); border-color: var(--marfil); }
+  .inter__entrar a { color: var(--marfil); min-height: var(--tactil); display: inline-flex; align-items: center; font-size: var(--t-chico); }
+  .volver { display: inline-flex; align-items: center; min-height: var(--tactil); }
+  @media (min-width: 62rem) {
+    .inter__titulo { inset: 0; align-content: center; padding-block: 2rem; background: linear-gradient(to right, #0b0b0c 12%, transparent 60%); }
+  }
+
+  .inter__mesa { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.75rem; pointer-events: none; }
+  .inter__mesa[hidden] { display: none; }
+  .inter__mesa :is(button, input, label, ul, a, section) { pointer-events: auto; }
+  .inter__arriba { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .buscar { flex: 1 1 9rem; max-width: 18rem; }
+  .buscar input {
+    width: 100%;
+    min-height: var(--tactil);
+    padding: 0 0.85rem;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--marfil);
+    background: rgba(11, 11, 12, 0.82);
+    border: 1px solid var(--marfil-suave);
+    border-radius: var(--radio);
+  }
+  .buscar input::placeholder { color: var(--marfil-suave); opacity: 1; }
+  .modos { order: 3; display: flex; width: 100%; padding: 0; border: 0; }
+  @media (min-width: 40rem) { .modos { order: 0; width: auto; margin-inline: auto; } }
+  .modos__uno { flex: 1; position: relative; }
+  .modos__uno input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .modos__uno span {
+    display: grid;
+    place-items: center;
+    min-height: var(--tactil);
+    padding: 0 0.9rem;
+    font-size: 0.875rem;
+    color: var(--marfil-suave);
+    background: rgba(11, 11, 12, 0.82);
+    border-bottom: 2px solid transparent;
+  }
+  .modos__uno input:checked + span { color: var(--marfil); border-color: var(--marfil); }
+  .modos__uno input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: -3px; }
+  .tecla {
+    min-height: var(--tactil);
+    padding: 0 0.9rem;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--marfil);
+    background: rgba(11, 11, 12, 0.82);
+    border: 1px solid var(--marfil-suave);
+    border-radius: var(--radio);
+    cursor: pointer;
+  }
+  .tecla:hover:not(:disabled), .tecla[aria-pressed='true'] { background: var(--marfil); color: #0b0b0c; }
+  .tecla:disabled { color: var(--marfil-suave); border-color: #55524b; cursor: default; }
+  .tecla--signo { min-width: var(--tactil); padding: 0; font-size: 1.125rem; }
+  .inter__estado { max-width: 34rem; font-size: 0.875rem; line-height: 1.5; color: var(--marfil-suave); }
+  .inter__mesa .inter__estado { align-self: flex-start; padding: 0.35rem 0.6rem; margin-top: -0.35rem; background: rgba(11, 11, 12, 0.82); border-radius: var(--radio); }
+  .inter__abajo { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; }
+  .hoja { order: 2; margin-top: auto; padding: 0.9rem 1rem; background: rgba(11, 11, 12, 0.88); border-left: 2px solid var(--marfil); }
+  .hoja + .inter__abajo { order: 3; }
+  .hoja:not([hidden]) + .inter__abajo { margin-top: 0; }
+  .hoja h2 { color: var(--marfil); font-size: 1.375rem; font-weight: 700; margin-bottom: 0.35rem; outline-offset: 2px; overflow-wrap: anywhere; }
+  .hoja .etiqueta { color: var(--marfil-suave); }
+  .hoja [data-texto] :global(p) { font-size: 0.9375rem; line-height: 1.5; margin-bottom: 0.6rem; white-space: pre-line; }
+  .hoja__lista { display: flex; gap: 0 1.1rem; overflow-x: auto; padding: 0; list-style: none; }
+  .hoja__lista :global(button) {
+    min-height: var(--tactil);
+    padding: 0;
+    font: inherit;
+    font-size: 0.9375rem;
+    color: var(--marfil);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .hoja__lista :global(button:hover) { text-decoration-thickness: 2px; }
+  @media (min-width: 62rem) {
+    .inter__mesa { padding: 1.25rem; }
+    .hoja { position: absolute; left: 1.25rem; bottom: 5.5rem; width: 17rem; margin: 0; }
+    .hoja:not([hidden]) + .inter__abajo { margin-top: auto; }
+    .hoja__lista { display: block; }
+  }
+
+  .itinerario { padding-top: 2.5rem; }
+  .itinerario[hidden] { display: none; }
+  .itinerario h2 { font-size: var(--t-h2); margin-bottom: 0.75rem; }
+  .itinerario [data-recorrido] { font-family: 'Plex Mono', ui-monospace, monospace; line-height: 1.9; max-width: 60ch; overflow-wrap: anywhere; }
+  .itinerario__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+  .itinerario__acciones .boton { margin: 0; }
+  .itinerario__nota { margin-top: 0.75rem; font-size: var(--t-chico); color: var(--texto-suave); }
+
+  .texto { max-width: calc(var(--ancho-texto) + 2 * var(--espacio)); margin-inline: auto; padding: 1rem var(--espacio) var(--espacio-seccion); }
+  .texto :global(h2) { font-size: var(--t-h2); margin-block: 3rem 1rem; }
+  .texto :global(h3) { font-size: var(--t-h3); margin-block: 2rem 0.75rem; }
+  .texto :global(p + p), .texto :global(ul + p), .texto :global(p + ul) { margin-top: 1.25rem; }
+  .texto :global(ul) { padding-left: 1.25rem; }
+  .texto :global(li) { margin-bottom: 0.5rem; }
+  #leer { scroll-margin-top: var(--alto-cabecera); }
+  .texto summary { min-height: var(--tactil); display: flex; align-items: center; margin-top: 1rem; font-weight: 600; cursor: pointer; }
+  .lista { display: grid; gap: 1.25rem; margin-top: 1rem; }
+  .lista > div { scroll-margin-top: calc(var(--alto-cabecera) + 1rem); }
+  .lista > div:target { border-left: 3px solid var(--tinta); padding-left: 0.85rem; }
+  .lista dt { font-weight: 600; font-size: var(--t-h3); color: var(--tinta); }
+  .lista dd { line-height: 1.9; }
+  .lista__verso { white-space: pre-line; }
+  .acciones { margin-top: 2.5rem; }
+</style>
