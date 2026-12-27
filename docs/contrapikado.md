@@ -18,13 +18,19 @@ Si aparece un país que el sitio no conoce, la compilación se detiene y dice cu
 - `direccion` y `paises` se completan solo en dos películas que venían sin esos datos (*Aljana* y *Sultana's Dream*); sin país no tendrían punto.
 - Para sumar un año: agregar una línea con el `obra_id_provisional` y la fuente.
 
+## Correcciones
+
+`datos/contrapikado_correcciones.csv` corrige errores comprobados del archivo principal en el título, la dirección o los países, cada uno con su fuente. Una columna vacía deja el dato como está.
+
+`titulo_original` y `direccion_original` copian el error tal como aparece. La corrección se usa solo mientras los dos coincidan: si se arregla en el archivo principal, vale el de ahí.
+
 ## Qué hace el sitio con los datos
 
 - Une los registros con el mismo `obra_id_provisional`. También une dos obras con igual título y dirección, salvo que los años se contradigan: en ese caso quedan las dos.
 - Unifica los nombres de país (EEUU, USA y EE.UU. → Estados Unidos). «Macedonia del Sur» y «Macedonia» se leen como Macedonia del Norte, y «Congo» como República Democrática del Congo.
 - «1972/2023» se ubica en 1972 y la ficha muestra el dato como está en la fuente.
 - Las películas sin año no aparecen en el mapa. La página dice cuántas son.
-- Los campos vacíos no se muestran. Fuera de los años investigados, no se completa nada que la fuente no diga.
+- Los campos vacíos no se muestran. Fuera de los años investigados y las correcciones, no se completa nada que la fuente no diga.
 
 El punto marca el país de producción, no el lugar de rodaje. Las películas de un mismo país se abren en espiral alrededor de su centro para que no se tapen.
 
