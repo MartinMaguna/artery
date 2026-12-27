@@ -9,13 +9,22 @@ Página: `/visuales/contrapikado/`. Un globo muestra las películas de cada año
 
 Si aparece un país que el sitio no conoce, la compilación se detiene y dice cuál es y en qué película. Se suma en `src/lib/peliculas.ts` (`PAISES` si es nuevo, `VARIANTES` si es otra forma de escribir uno que ya está).
 
+## Años investigados
+
+`datos/contrapikado_anios.csv` guarda los años que el archivo principal no trae (75 películas) o trae dos veces con valores distintos (5), cada uno con su fuente. Se buscaron en diciembre de 2026.
+
+- Es el año de producción. Casi todos salen de la ficha del festival; si otra fuente muestra que la película ya existía antes, vale esa.
+- `anio_original` es lo que dice el archivo principal. El año investigado se usa solo mientras ese valor no cambie: si se corrige en el archivo principal, vale el de ahí.
+- `direccion` y `paises` se completan solo en dos películas que venían sin esos datos (*Aljana* y *Sultana's Dream*); sin país no tendrían punto.
+- Para sumar un año: agregar una línea con el `obra_id_provisional` y la fuente.
+
 ## Qué hace el sitio con los datos
 
 - Une los registros con el mismo `obra_id_provisional`. También une dos obras con igual título y dirección, salvo que los años se contradigan: en ese caso quedan las dos.
 - Unifica los nombres de país (EEUU, USA y EE.UU. → Estados Unidos). «Macedonia del Sur» y «Macedonia» se leen como Macedonia del Norte, y «Congo» como República Democrática del Congo.
 - «1972/2023» se ubica en 1972 y la ficha muestra el dato como está en la fuente.
 - Las películas sin año no aparecen en el mapa. La página dice cuántas son.
-- Los campos vacíos no se muestran. No se completa nada que la fuente no diga.
+- Los campos vacíos no se muestran. Fuera de los años investigados, no se completa nada que la fuente no diga.
 
 El punto marca el país de producción, no el lugar de rodaje. Las películas de un mismo país se abren en espiral alrededor de su centro para que no se tapen.
 

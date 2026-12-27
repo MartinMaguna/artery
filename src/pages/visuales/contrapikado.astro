@@ -17,6 +17,7 @@ const { Content } = await render(pieza);
 const { peliculas } = leerPeliculas();
 const conAnio = peliculas.filter((p) => p.anio);
 const sinAnio = peliculas.length - conAnio.length;
+const investigados = peliculas.filter((p) => p.anioDe).length;
 const cuenta = new Map<number, number>();
 for (const p of conAnio) cuenta.set(p.anio!, (cuenta.get(p.anio!) ?? 0) + 1);
 const primero = Math.min(...cuenta.keys());
@@ -87,7 +88,8 @@ const marcas = anios.filter((a) => a % 10 === 0);
     <div class="texto">
       <Content />
       <p class="credito">
-        El archivo reúne {peliculas.length.toLocaleString('es-UY')} películas. {sinAnio} no tienen año en la fuente y no aparecen en el mapa.
+        El archivo reúne {peliculas.length.toLocaleString('es-UY')} películas. {sinAnio > 0 && `${sinAnio} no tienen año en la fuente y no aparecen en el mapa.`}
+        En {investigados} el año no estaba en el archivo del festival, o había dos distintos, y se buscó en otra fuente: la ficha dice cuál.
         Cada punto marca el país de producción, no el lugar de rodaje. Una coproducción tiene un punto en cada país.
         Costas y fronteras: Natural Earth, dominio público.
       </p>
