@@ -29,7 +29,7 @@ La imagen se procesa en el navegador y se descarta. No se graba, guarda ni enví
 | --- | --- | --- |
 | Criaturas, plantas, fondo y estelas | Código propio | Del proyecto |
 | MediaPipe Tasks Vision 1.5.0 | npm `@mediapipe/tasks-vision`, en `public/asset/mediapipe-1.5.0/` | Apache-2.0 (`LICENSE` y `NOTICE` en la carpeta) |
-| Modelo `selfie_segmenter` (float16) | storage.googleapis.com/mediapipe-models | Apache-2.0 según su ficha de modelo; volver a comprobar al actualizar |
+| Modelo `selfie_segmenter` (float16) | storage.googleapis.com/mediapipe-models | Apache-2.0, según la [ficha del modelo](https://developers.google.com/static/ml-kit/images/vision/selfie-segmentation/selfie-model-card.pdf) de Google |
 
 Las imágenes de referencia no se usan ni se publican.
 

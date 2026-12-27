@@ -208,6 +208,7 @@ function iniciar(obraViva: NonNullable<ReturnType<typeof crearChispa>>) {
       e.preventDefault();
       tx = Math.max(0.03, Math.min(0.97, tx + paso[e.key][0])); ty = Math.max(0.05, Math.min(0.95, ty + paso[e.key][1]));
       obraViva.tocar(tx, ty);
+      obraViva.campo.sumar(tx, ty, 0.4); // cada paso empuja el agua como un gesto corto
     } else if (!e.repeat) ATAJOS[e.key.toLowerCase()]?.();
   });
 }
