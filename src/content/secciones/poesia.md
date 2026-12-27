@@ -1,6 +1,6 @@
 ---
 titulo: Poesía
-resumen: Creación literaria y poesía expandida, interactiva y participativa. Poéticas Transfronterizas, Acróstico y Poesía sin Tierra.
+resumen: Cartografías poéticas y máquinas de escritura experimental
 orden: 2
 ruta: /poesia/
 ---

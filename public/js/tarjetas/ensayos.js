@@ -1,5 +1,6 @@
 /*
- * ARTERIA · obras p5 de las tarjetas de Ensayos: Estética del dato, El arte del archivo y MÚS1C4.
+ * ARTERIA · obras p5 de las tarjetas de Ensayos: Estética del dato, El arte del archivo, MÚS1C4,
+ * Las máquinas de lo probable y Pestañas cerradas (estas dos son también la portada de su ensayo).
  * Mismo lenguaje que las otras tarjetas (sketch-portadasss-ensayos.js): blanco sobre negro y color
  * cerca del cursor o del dedo. Cada una se monta en su contenedor (campo visual.contenedor del ensayo).
  * La pausa y el movimiento reducido los maneja /js/obras.js; fuera de pantalla no dibujan.
@@ -178,6 +179,106 @@
           }
         }
       });
+    });
+  })();
+
+  // ---------- Las máquinas de lo probable: caminos que se bifurcan según su probabilidad ----------
+  (function () {
+    var caminos = [], PASOS = 9, elegido = null, desde = 0;
+    montar('maquinas-probable-container', function (p) {
+      p.randomSeed(2017);
+      caminos = [];
+      for (var i = 0; i < 230; i++) {
+        var y = 0, prob = 1, puntos = [0];
+        for (var k = 1; k <= PASOS; k++) {
+          var salto = p.randomGaussian(0, 1);
+          prob *= Math.exp(-salto * salto / 9);
+          y += Math.round(salto * 1.3) / 1.3 * (0.35 + k * 0.05);
+          puntos.push(y);
+        }
+        caminos.push({ y: puntos, prob: prob, c: PALETA[i % PALETA.length] });
+      }
+      elegido = null;
+    }, function (p, cursor) {
+      p.background(0);
+      p.noFill();
+      var dx = p.width / PASOS, dy = p.height / 9;
+      function trazar(c, hasta) {
+        p.beginShape();
+        for (var k = 0; k <= PASOS; k++) {
+          var u = Math.min(1, Math.max(0, hasta * PASOS - k + 1));
+          if (u <= 0) break;
+          var a = c.y[Math.max(0, k - 1)], y = a + (c.y[k] - a) * u, x = k === 0 ? 0 : (k - 1 + u) * dx;
+          y = p.height / 2 + y * dy + Math.sin(p.frameCount * 0.012 + k + c.y[k]) * 2;
+          if (k === 0) { p.vertex(0, p.height / 2); p.vertex(dx * 0.15, p.height / 2); } else p.bezierVertex(x - dx * 0.5, p.height / 2 + a * dy, x - dx * 0.5, y, x, y);
+        }
+        p.endShape();
+      }
+      caminos.forEach(function (c) {
+        p.stroke(255, 18 + c.prob * 190);
+        p.strokeWeight(0.5 + c.prob * 1.6);
+        trazar(c, 1);
+      });
+      // Con el cursor se elige el camino que pasa más cerca; sin él, cada tanto se prueba uno improbable
+      if (cursor.x >= 0 && cursor.x <= p.width && cursor.y >= 0 && cursor.y <= p.height) {
+        var k = Math.max(1, Math.round(cursor.x / dx)), mejor = 1e9;
+        caminos.forEach(function (c) { var d = Math.abs(p.height / 2 + c.y[k] * dy - cursor.y); if (d < mejor) { mejor = d; if (elegido !== c) { elegido = c; desde = p.frameCount - 90; } } });
+      } else if (!elegido || p.frameCount - desde > 190) {
+        var raros = caminos.filter(function (c) { return c.prob < 0.25; });
+        elegido = p.random(raros.length ? raros : caminos);
+        desde = p.frameCount;
+      }
+      p.stroke(elegido.c);
+      p.strokeWeight(2.4);
+      trazar(elegido, Math.min(1, (p.frameCount - desde) / 90));
+      p.noStroke();
+      p.fill(255);
+      p.circle(3, p.height / 2, 9);
+    });
+  })();
+
+  // ---------- Pestañas cerradas: ventanas que se cierran y el hilo que queda entre ellas ----------
+  (function () {
+    var hojas = [];
+    function hoja(p, i) {
+      var w = p.width * p.random(0.26, 0.42);
+      return { x: p.random(p.width * 0.02, p.width * 0.98 - w), y: p.random(p.height * 0.1, p.height * 0.62), w: w, h: p.height * p.random(0.24, 0.36), pest: p.random(0.3, 0.5), lineas: [0, 1, 2, 3, 4].map(function () { return p.random(0.35, 0.95); }), c: PALETA[i % PALETA.length], abre: 0, cierra: false };
+    }
+    montar('pestanas-cerradas-container', function (p) {
+      p.randomSeed(1580);
+      hojas = [];
+      for (var i = 0; i < 8; i++) { hojas.push(hoja(p, i)); hojas[i].abre = 1; }
+    }, function (p, cursor) {
+      p.background(0);
+      if (p.frameCount % 110 === 0) hojas[0].cierra = true;
+      // El hilo une una pestaña con la siguiente: lo que una lectura le dice a la otra
+      p.noFill();
+      p.strokeWeight(1);
+      for (var i = 1; i < hojas.length; i++) {
+        var a = hojas[i - 1], b = hojas[i], ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx = b.x + b.w / 2, by = b.y + b.h / 2;
+        p.stroke(255, 110 * Math.min(a.abre, b.abre));
+        p.bezier(ax, ay, ax, ay - p.height * 0.4, bx, by + p.height * 0.4, bx, by);
+      }
+      hojas.forEach(function (h) {
+        h.abre = p.lerp(h.abre, h.cierra ? 0 : 1, h.cierra ? 0.09 : 0.06);
+        var encima = cursor.x > h.x && cursor.x < h.x + h.w && cursor.y > h.y && cursor.y < h.y + h.h;
+        var alto = h.h * h.abre, t = 12, y = h.y + (h.h - alto) / 2, color = encima ? h.c : 255;
+        if (h.abre < 0.03) return;
+        p.fill(0, 225);
+        p.stroke(color, 255 * h.abre);
+        p.strokeWeight(encima ? 2 : 1.2);
+        p.beginShape();
+        p.vertex(h.x, y + alto); p.vertex(h.x, y - t * h.abre + 3); p.vertex(h.x + 3, y - t * h.abre);
+        p.vertex(h.x + h.w * h.pest - 6, y - t * h.abre); p.vertex(h.x + h.w * h.pest, y); p.vertex(h.x + h.w, y); p.vertex(h.x + h.w, y + alto);
+        p.endShape(p.CLOSE);
+        var cx = h.x + h.w * h.pest - 13, cy = y - t * h.abre / 2 + 0.5;
+        p.line(cx - 2.5, cy - 2.5, cx + 2.5, cy + 2.5);
+        p.line(cx + 2.5, cy - 2.5, cx - 2.5, cy + 2.5);
+        p.stroke(color, 130 * h.abre);
+        h.lineas.forEach(function (l, i) { var ly = y + alto * (0.2 + i * 0.15); p.line(h.x + 10, ly, h.x + 10 + (h.w - 20) * l, ly); });
+      });
+      // La que se cerró deja su lugar a otra
+      if (hojas[0].cierra && hojas[0].abre < 0.03) { hojas.shift(); hojas.push(hoja(p, p.frameCount)); }
     });
   })();
 })();

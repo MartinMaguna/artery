@@ -96,6 +96,12 @@
   to = "/visuales/fungarium/"
   status = 301
 
+# Fran Glauta dejó de estar en Música (27/12/2026). Si se vuelve a publicar, la página gana al desvío.
+[[redirects]]
+  from = "/musica/fran-glauta/"
+  to = "/musica/"
+  status = 301
+
 # Etapa 5: las obras interactivas pasan al layout nuevo en /poesia/<obra>/.
 [[redirects]]
   from = "/poesia/poema-transfronterizo.html"

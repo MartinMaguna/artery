@@ -21,6 +21,6 @@ const tituloVisual = Astro.props.tituloVisual ?? s.data.titulo_visual;
     {tituloVisual ? <><span aria-hidden="true">{tituloVisual}</span><span class="sr-only">{s.data.titulo}</span></> : s.data.titulo}
   </h1>
   <span class="filete" aria-hidden="true"></span>
-  <p class="bajada">{s.data.resumen}</p>
+  {s.data.resumen && <p class="bajada">{s.data.resumen}</p>}
   <slot />
 </header>

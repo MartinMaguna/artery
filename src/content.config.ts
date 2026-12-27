@@ -50,6 +50,8 @@ const ensayos = defineCollection({
     alt: opcional(z.string()),
     fecha: opcional(z.coerce.date()),
     autoria: opcional(z.string()),
+    /** subtítulo, debajo del título de la página */
+    bajada: opcional(z.string()),
     orden: z.number().default(100),
     estado,
     visual: opcional(visual),
@@ -152,8 +154,8 @@ const secciones = defineCollection({
       titulo: z.string(),
       /** Título con estilo propio en los encabezados ; el menú y los lectores de pantalla usan «titulo» */
       titulo_visual: opcional(z.string()),
-      /** Texto de portada: se ve en el inicio y arriba de la página de la sección */
-      resumen: z.string().min(20),
+      /** Texto de portada: se ve en el inicio y arriba de la página de la sección. Vacío = no se muestra nada */
+      resumen: opcional(z.string().min(20)),
       orden: z.number().default(100),
       en_menu: z.boolean().default(true),
       en_inicio: z.boolean().default(true),

@@ -277,6 +277,8 @@ button.saltar { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
   background: var(--negro);
   overflow: hidden;
 }
+/* Portada clara (Pulso): fondo blanco y texto negro */
+.portada--clara, .bloque--clara { --velo: var(--blanco); background: var(--velo); }
 .portada__lienzo {
   position: relative;
   height: min(118vw, 60svh);
@@ -291,11 +293,11 @@ button.saltar { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
   position: absolute;
   inset: auto 0 0;
   height: 5rem;
-  background: linear-gradient(to top, var(--negro), transparent);
+  background: linear-gradient(to top, var(--velo, var(--negro)), transparent);
   pointer-events: none;
 }
 .portada--completa .portada__lienzo { height: min(118vw, calc(100svh - var(--alto-cabecera) - 14rem)); }
-.portada--completa .portada__lienzo::after { content: none; }
+.portada--completa .portada__lienzo::after, .portada__lienzo[data-sin-velo]::after { content: none; }
 .portada__texto { position: relative; padding-bottom: 3rem; }
 .portada .encabezado { margin: 0; padding-block: 1rem 0; }
 main > .portada + * { padding-top: var(--espacio-seccion); }
@@ -312,7 +314,7 @@ main > .portada + * { padding-top: var(--espacio-seccion); }
   .portada__texto { width: var(--columna); margin-left: var(--margen); padding-block: 2rem; }
   .portada__lienzo, .portada--completa .portada__lienzo { position: absolute; inset: 0; height: auto; }
   .portada:not(.portada--completa) .portada__lienzo { left: calc(var(--margen) + var(--columna) - 1rem); left: round(var(--margen) + var(--columna) - 1rem, 1px); }
-  .portada__lienzo::after { inset: 0 auto 0 -1px; width: 14rem; height: auto; background: linear-gradient(to right, var(--negro) 3px, transparent); }
+  .portada__lienzo::after { inset: 0 auto 0 -1px; width: 14rem; height: auto; background: linear-gradient(to right, var(--velo, var(--negro)) 3px, transparent); }
 }
 
 /* ---------- Contenedor y encabezados de sección ---------- */

@@ -1,7 +1,7 @@
 ---
 titulo: "Estética del dato"
 resumen: "Ensayo en preparación sobre la estética del dato: la visualización y el archivo como formas poéticas."
-orden: 4
+orden: 6
 estado: proximamente
 visual:
   contenedor: estetica-dato-container

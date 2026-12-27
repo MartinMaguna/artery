@@ -58,6 +58,7 @@ collections:
       - { name: alt, label: Texto alternativo de la imagen, widget: string, required: false, hint: Obligatorio si hay imagen. }
       - { name: fecha, label: Fecha, widget: datetime, required: false }
       - { name: autoria, label: Autoría, widget: string, required: false }
+      - { name: bajada, label: Subtítulo, widget: string, required: false, hint: Se ve debajo del título en la página del ensayo. }
       - name: orden
         label: Orden
         widget: number
@@ -372,8 +373,9 @@ collections:
       - name: resumen
         label: Texto de portada
         widget: text
-        hint: Se ve en el recorrido del inicio y arriba de la página de la sección. Mínimo 20 caracteres.
-        pattern: ['^[\s\S]{20,}$', 'El texto necesita al menos 20 caracteres.']
+        required: false
+        hint: Se ve en el recorrido del inicio y arriba de la página de la sección. Vacío = no se muestra. Si lo escribís, mínimo 20 caracteres.
+        pattern: ['^([\s\S]{20,})?$', 'El texto necesita al menos 20 caracteres.']
       - { name: orden, label: Orden, widget: number, value_type: int, default: 100, hint: '1 = primera en el menú.' }
       - { name: en_menu, label: Mostrar en el menú, widget: boolean, default: true }
       - { name: en_inicio, label: Mostrar en la página de inicio, widget: boolean, default: true }
