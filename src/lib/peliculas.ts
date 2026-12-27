@@ -3,11 +3,13 @@
  * alcanza con reemplazar ese archivo (mismas columnas). Ver docs/contrapikado.md.
  *
  * Los años que ese archivo no trae, o trae repetidos y distintos, están en datos/contrapikado_anios.csv, cada uno con su fuente.
+ * Los errores comprobados de título, dirección o país están en datos/contrapikado_correcciones.csv, también con su fuente.
  * Fuera de eso no agrega ni corrige datos: une los registros de una misma obra, ordena los nombres de país
  * y deja vacío lo que la fuente no dice.
  */
 import texto from '../../datos/contrapikado_peliculas.csv?raw';
 import textoAnios from '../../datos/contrapikado_anios.csv?raw';
+import textoCorrecciones from '../../datos/contrapikado_correcciones.csv?raw';
 import centros from './centros-paises.json';
 
 /** Nombre → número ISO 3166 (o coordenadas, si el lugar no está en Natural Earth) */
@@ -44,6 +46,8 @@ export interface Pelicula {
   anio: number | null; anioFuente?: string;
   /** De dónde sale el año cuando no es del archivo original */
   anioDe?: { fuente: string; enlace?: string; original?: string };
+  /** Qué se corrigió del archivo original, y con qué fuente */
+  correccion?: { que: string; fuente: string; enlace?: string };
   paises: number[]; genero?: string; duracion?: string; formato?: string;
   temas: string[]; temasInferidos?: boolean;
   premios?: string; enlacePremio?: string;
@@ -101,6 +105,17 @@ function completar(filas: Fila[]): Fila[] {
   });
 }
 
+/** Corrige un registro solo mientras el archivo tenga el mismo error que cuando se revisó */
+function corregir(filas: Fila[]): Fila[] {
+  const errores = new Map(leerCsv(textoCorrecciones).map((c) => [c.obra_id_provisional, c]));
+  return filas.map((f) => {
+    const c = errores.get(f.obra_id_provisional);
+    if (!c || f.titulo !== c.titulo_original || f.direccion !== c.direccion_original) return f;
+    const que = [c.titulo && 'el título', c.direccion && 'la dirección', c.paises && 'los países'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1');
+    return { ...f, titulo: c.titulo || f.titulo, direccion: c.direccion || f.direccion, paises: c.paises || f.paises, corregido: que, correccionDe: c.fuente, correccionEnlace: c.fuente_url };
+  });
+}
+
 function agrupar(filas: Fila[]): Fila[][] {
   const obras = new Map<string, Fila[]>();
   for (const f of filas) obras.set(f.obra_id_provisional, [...(obras.get(f.obra_id_provisional) ?? []), f]);
@@ -118,12 +133,13 @@ function agrupar(filas: Fila[]): Fila[][] {
 }
 
 export function leerPeliculas(): Archivo {
-  const peliculas = agrupar(completar(leerCsv(texto))).map((g): Pelicula => {
+  const peliculas = agrupar(completar(corregir(leerCsv(texto)))).map((g): Pelicula => {
     const primero = (campo: string) => g.map((f) => f[campo]).find(Boolean) || undefined;
     const varios = (campo: string) => [...new Set(g.flatMap((f) => f[campo].split('|')).map((t) => t.trim().replace(/\.$/, '')).filter(Boolean))];
     const anio = primero('anio');
     // Si otro registro de la misma obra ya traía el año, no hace falta citar la investigación
     const de = g.find((f) => f.anioDe && (f.anioOriginal || g.every((o) => o.anioDe)));
+    const c = g.find((f) => f.corregido);
     const numero = anio && /^\d{4}/.test(anio) ? parseInt(anio, 10) : null;
     return {
       titulo: (g.find((f) => !gritado(f.titulo)) ?? g.find((f) => f.titulo !== f.titulo.toUpperCase()) ?? g[0]).titulo,
@@ -131,6 +147,7 @@ export function leerPeliculas(): Archivo {
       anio: numero,
       anioFuente: anio && String(numero) !== anio ? anio : undefined,
       anioDe: de && { fuente: de.anioDe, enlace: enlace(de.anioEnlace), original: de.anioOriginal || undefined },
+      correccion: c && { que: c.corregido, fuente: c.correccionDe, enlace: enlace(c.correccionEnlace) },
       paises: [...new Set(g.flatMap((f) => leerPaises(f.paises, f.titulo)))],
       genero: primero('genero'),
       duracion: primero('duracion_min')?.replace('.', ','),
