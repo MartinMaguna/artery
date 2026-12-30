@@ -53,7 +53,7 @@
     });
     c = frente;
     letra = Math.max(14, Math.min(21, Math.sqrt(W * H) / 34));
-    var arriba = Math.max(30, H * 0.07), abajo = H - (ancha.matches ? Math.max(44, H * 0.11) : 112);
+    var arriba = H < 380 ? 22 : Math.max(30, H * 0.07), abajo = H - (ancha.matches ? Math.max(44, H * 0.11) : H < 380 ? 88 : 112);
     renglones = RENGLONES.map(function (palabras, r) {
       c.font = '600 ' + letra + 'px ' + FUENTE;
       var x = 0, aire = letra * 2.3;
@@ -196,6 +196,7 @@
     });
 
     // Qué número de relato es, entre todos los que esta máquina puede escribir
+    if (H < 380) return void (c.globalAlpha = 1); // en el inicio del celular no hay lugar
     c.globalAlpha = 0.72 * Math.min(1, edad) * brillo; c.fillStyle = '#fff'; c.textAlign = 'right';
     c.font = '400 ' + Math.max(12, letra * 0.7) + 'px ' + FUENTE;
     c.fillText(numero().toLocaleString('es-UY') + ' / ' + TOTAL.toLocaleString('es-UY'), W - 16, ancha.matches ? H - 16 : H - 78);
