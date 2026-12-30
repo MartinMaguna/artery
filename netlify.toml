@@ -10,6 +10,18 @@
 [build.environment]
   NODE_VERSION = "24"
 
+# Funciones de «La última vez que alguien dijo» (netlify/functions/): la escucha programada y /api/poesia/.
+# Las vistas previas no disparan funciones programadas: al compilar traen una muestra real a su propio almacén.
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[context.deploy-preview]
+  command = "npm run build && node escucha/vista-previa.mjs"
+
+[context.branch-deploy]
+  command = "npm run build && node escucha/vista-previa.mjs"
+
 # Encabezados de seguridad que no alteran el funcionamiento de las obras.
 # Etapa 7: CSP en dos capas (ver comentario abajo y src/lib/seguridad.ts).
 [[headers]]
@@ -31,6 +43,11 @@
 # Panel de moderación y proyección del Acróstico: no se indexan.
 [[headers]]
   for = "/poesia/acrostico/moderar/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/posdata/la-ultima-vez-que-alguien-dijo/moderar/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 

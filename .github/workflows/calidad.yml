@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - name: Build (valida también el contenido contra los esquemas)
         run: npm run build
+      - name: Escucha de «La última vez que alguien dijo»
+        run: npm run probar:escucha
       - name: Enlaces internos
         run: npm run verificar:enlaces
       - uses: actions/upload-artifact@v4

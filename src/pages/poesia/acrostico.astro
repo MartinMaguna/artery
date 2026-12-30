@@ -1,65 +1,58 @@
 ---
+/**
+ * Acróstico: el poema colectivo, como un libro. Tapa jaspeada que va del azul al verde (src/scripts/acrostico-tapa.ts)
+ * y lomo claro con el título, sobre un fondo gris de estudio. Adentro, el papel. Los versos vienen de Firestore.
+ */
 import Base from '../../layouts/Base.astro';
-import '@fontsource/crimson-pro/400.css';
-import '@fontsource/crimson-pro/400-italic.css';
-import '@fontsource/crimson-pro/600.css';
 ---
 <Base
   titulo="Acróstico | Un Poema en Movimiento"
   descripcion="Acróstico, un poema colectivo en movimiento: cada persona suma un verso de tres palabras que empiezan con U, P y M. Uruguay Puede Movilizarse."
+  conPausa
 >
   <article class="acrostico">
-    <header class="acrostico__cabecera">
-      <p class="acrostico__seccion"><a href="/poesia/">Poesía</a> · Obra participativa</p>
-      <h1>Acróstico <span class="acrostico__subtitulo">Un Poema en Movimiento</span></h1>
-      <p>
-        Un poema colectivo que se escribe con las iniciales <strong>U</strong>, <strong>P</strong> y <strong>M</strong>.
-        Cada persona suma un verso de tres palabras; los versos se reúnen en tiempo real en este libro, hasta llegar
-        a la última página: <em>Uruguay Puede Movilizarse</em>.
-      </p>
-      <p class="acrostico__ayuda">
-        Pasá las páginas con los botones o con las flechas del teclado cuando el libro tiene el foco.
-        La última página es el formulario para sumar tu verso.
-      </p>
-    </header>
-
-    <section class="libro" aria-label="Libro del poema" aria-roledescription="libro">
-      <div class="pages" role="group" tabindex="0" aria-label="Páginas del poema. Usá las flechas izquierda y derecha para pasar de página.">
-        <div class="page cover active" id="page-0" aria-hidden="false">
-          <div class="page-content">
-            <p class="libro__titulo">Acróstico</p>
-            <p class="libro__subtitulo">Un Poema en Movimiento</p>
+    <section class="mesa" aria-label="Libro del poema" aria-roledescription="libro">
+      <div class="libro">
+        <header class="lomo">
+          <h1 class="lomo__titulo">Acróstico <strong>Un Poema en Movimiento</strong></h1>
+          <p class="lomo__voces">Escritura colectiva<br />Uruguay Puede Movilizarse</p>
+          <p class="lomo__sello" aria-hidden="true">A</p>
+        </header>
+        <div class="tapa" data-tapa role="img" aria-label="Tapa de papel jaspeado: vetas azules que corren despacio en diagonal. De a poco las cubre una materia verde, con hebras y granos amarillos, como un cultivo visto al microscopio."></div>
+        <div class="pages" role="group" tabindex="0" aria-label="Páginas del poema. Usá las flechas izquierda y derecha para pasar de página.">
+          <div class="page cover active" id="page-0" aria-hidden="false">
+              <p class="sr-only">Tapa del libro</p>
+            </div>
+  
+          <div class="page" id="page-final" aria-hidden="true">
+            <div class="page-content">
+              <p class="final-verse">Uruguay Puede Movilizarse</p>
+            </div>
           </div>
-        </div>
-
-        <div class="page" id="page-final" aria-hidden="true">
-          <div class="page-content">
-            <p class="final-verse">Uruguay Puede Movilizarse</p>
-          </div>
-        </div>
-
-        <div class="page form-page" id="page-form" aria-hidden="true">
-          <div class="page-content">
-            <h2>Sumá tu verso</h2>
-            <form id="acrosticForm" novalidate>
-              <div class="verse-inputs">
-                <div class="input-group">
-                  <label for="lineU">Palabra con U</label>
-                  <input type="text" id="lineU" name="lineU" required maxlength="120" autocomplete="off" aria-describedby="ayuda-versos" />
+  
+          <div class="page form-page" id="page-form" aria-hidden="true">
+            <div class="page-content">
+              <h2>Sumá tu verso</h2>
+              <form id="acrosticForm" novalidate>
+                <div class="verse-inputs">
+                  <div class="input-group">
+                    <label for="lineU">Palabra con U</label>
+                    <input type="text" id="lineU" name="lineU" required maxlength="120" autocomplete="off" aria-describedby="ayuda-versos" />
+                  </div>
+                  <div class="input-group">
+                    <label for="lineP">Palabra con P</label>
+                    <input type="text" id="lineP" name="lineP" required maxlength="120" autocomplete="off" aria-describedby="ayuda-versos" />
+                  </div>
+                  <div class="input-group">
+                    <label for="lineM">Palabra con M</label>
+                    <input type="text" id="lineM" name="lineM" required maxlength="120" autocomplete="off" aria-describedby="ayuda-versos" />
+                  </div>
                 </div>
-                <div class="input-group">
-                  <label for="lineP">Palabra con P</label>
-                  <input type="text" id="lineP" name="lineP" required maxlength="120" autocomplete="off" aria-describedby="ayuda-versos" />
-                </div>
-                <div class="input-group">
-                  <label for="lineM">Palabra con M</label>
-                  <input type="text" id="lineM" name="lineM" required maxlength="120" autocomplete="off" aria-describedby="ayuda-versos" />
-                </div>
-              </div>
-              <p id="ayuda-versos" class="libro__ayuda">Cada palabra empieza con mayúscula: U (o Ú), P y M. Máximo 120 caracteres. Los versos se leen antes de sumarse al poema.</p>
-              <button type="submit">Enviar verso</button>
-            </form>
-            <div id="mensaje" role="status"></div>
+                <p id="ayuda-versos" class="libro__ayuda">Cada palabra empieza con mayúscula: U (o Ú), P y M. Máximo 120 caracteres. Los versos se leen antes de sumarse al poema.</p>
+                <button type="submit">Enviar verso</button>
+              </form>
+              <div id="mensaje" role="status"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -73,127 +66,140 @@ import '@fontsource/crimson-pro/600.css';
       </div>
     </section>
 
-    <p class="acrostico__volver"><a class="boton" href="/poesia/">Volver a Poesía</a></p>
+    <div class="acrostico__texto">
+      <p class="etiqueta"><a href="/poesia/">Poesía</a> · Obra participativa</p>
+      <p class="acrostico__bajada">
+        Un poema colectivo que se escribe con las iniciales <strong>U</strong>, <strong>P</strong> y <strong>M</strong>.
+        Cada persona suma un verso de tres palabras; los versos se reúnen en tiempo real en este libro, hasta llegar
+        a la última página: <em>Uruguay Puede Movilizarse</em>.
+      </p>
+      <p>
+        Pasá las páginas con los botones o con las flechas del teclado cuando el libro tiene el foco.
+        La última página es el formulario para sumar tu verso.
+      </p>
+      <p><a class="boton" href="/poesia/">Volver a Poesía</a></p>
+    </div>
   </article>
 
   <script>
     import '../../scripts/acrostico-libro.ts';
+    import '../../scripts/acrostico-tapa.ts';
   </script>
 </Base>
 
 <style>
-  .acrostico__cabecera {
-    max-width: 44rem;
-    margin-inline: auto;
-    padding: var(--espacio) var(--espacio) 0;
+  .acrostico { --tinta-libro: #14284a; --papel-libro: #f4f2ea; }
+  /* Fondo de estudio: gris parejo, con la luz arriba a la derecha */
+  .mesa {
+    padding: clamp(2rem, 7vh, 4.5rem) 1rem 2rem;
+    background: radial-gradient(120% 90% at 70% 15%, #c9c8c6 0%, #b7b6b5 45%, #a3a2a2 100%);
   }
-  .acrostico__seccion { font-size: 0.875rem; letter-spacing: 0.06em; color: var(--texto-suave); }
-  .acrostico__seccion a { color: var(--texto-suave); }
-  .acrostico h1 {
-    font-family: var(--fuente-titulo);
-    font-weight: 400;
-    font-size: clamp(2rem, 7vw, 3rem);
-    line-height: 1.15;
-    color: var(--tinta);
-    margin-block: 0.25rem 1rem;
-  }
-  .acrostico__subtitulo { display: block; font-size: 0.5em; color: var(--texto-suave); }
-  .acrostico__cabecera p + p { margin-top: 0.75rem; }
-  .acrostico__ayuda { font-size: 0.9375rem; color: var(--texto-suave); }
-
   .libro {
-    max-width: 44rem;
-    margin: 1.5rem auto 0;
-    padding-inline: var(--espacio);
-    font-family: 'Crimson Pro', Georgia, serif;
-  }
-  .pages {
     position: relative;
-    min-height: 26rem;
-    background: #fdfcf7;
-    border: 1px solid #e0dfd7;
-    border-radius: var(--radio);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    display: grid;
+    grid-template: auto / 17% minmax(0, 1fr);
+    width: min(100%, 23.5rem, calc((100svh - var(--alto-cabecera) - 9rem) * 0.72));
+    min-width: min(100%, 18rem);
+    margin-inline: auto;
+    border-radius: 1px 2px 2px 1px;
+    box-shadow: -1px 0 0 #d8d5ca, -8px 6px 14px -4px rgb(20 20 24 / 0.45), -26px 26px 46px -8px rgb(20 20 24 / 0.42), -4px 50px 70px -20px rgb(20 20 24 / 0.35);
   }
-  .pages :global(.page) {
-    display: none;
-    min-height: 26rem;
-    padding: 2rem 1.25rem;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-  }
-  .pages :global(.page.active) { display: flex; }
-  .pages :global(.page-content) {
-    width: 100%;
-    text-align: center;
+  /* La proporción sale de acá: si el formulario no entra (320 px, letra grande), el libro crece */
+  .libro::before { content: ''; grid-area: 1 / 2; aspect-ratio: 196 / 332; }
+  .lomo {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0;
+    background: linear-gradient(to right, #dedbd0 0, #eeece3 14%, #f1efe7 80%, #e3e0d6 100%);
+    color: #17181b;
+    border-radius: 1px 0 0 1px;
   }
-  .pages :global(.page-content p) {
-    font-size: 1.25rem;
-    margin: 1rem 0;
-    line-height: 1.6;
-    color: #2d2d2d;
-  }
-  .pages :global(.page-number) { margin-top: 1rem; font-size: 1rem; color: #6b604a; }
-  .libro__titulo { font-family: var(--fuente-titulo); font-size: 2.25rem !important; color: var(--tinta) !important; }
-  .libro__subtitulo { font-style: italic; color: #6b604a !important; }
-  .final-verse { font-weight: 600; color: #7a5a35 !important; font-size: 1.4rem !important; }
+  /* El texto del lomo se lee de abajo hacia arriba */
+  .lomo__titulo, .lomo__voces { writing-mode: vertical-rl; transform: rotate(180deg); text-align: right; }
+  .lomo__titulo { font-size: clamp(0.95rem, 4.4vw, 1.125rem); font-weight: 400; letter-spacing: 0.03em; line-height: 1.3; text-transform: uppercase; color: inherit; }
+  .lomo__titulo strong { display: block; font-size: 0.72em; font-weight: 600; letter-spacing: 0.04em; }
+  .lomo__voces { font-size: 0.75rem; line-height: 1.35; margin-block: auto; }
+  .lomo__sello { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border: 1.5px solid; border-radius: 50%; font-size: 0.8rem; font-weight: 600; line-height: 1; }
 
-  .form-page h2 { font-size: 1.4rem; color: #7a5a35; margin-bottom: 1rem; }
-  form { width: 100%; max-width: 26rem; text-align: left; }
-  .verse-inputs { display: flex; flex-direction: column; gap: 1rem; }
-  .input-group label { display: block; font-weight: 600; margin-bottom: 0.25rem; color: #2d2d2d; }
+  .tapa, .pages { grid-area: 1 / 2; min-width: 0; }
+  .tapa {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0 2px 2px 0;
+    background: linear-gradient(150deg, #0c1f3f, #2f6ca3 45%, #12355f 60%, #5c93bf);
+    transform-origin: left;
+    z-index: 1;
+    transition: transform 900ms cubic-bezier(0.6, 0.05, 0.25, 1), visibility 0s 900ms;
+    backface-visibility: hidden;
+  }
+  .libro { perspective: 1400px; }
+  .libro:not(:has(#page-0.active)) .tapa { transform: rotateY(-105deg); visibility: hidden; pointer-events: none; }
+  .libro:has(#page-0.active) .tapa { transition: transform 900ms cubic-bezier(0.6, 0.05, 0.25, 1); }
+
+  .pages {
+    display: grid;
+    background: linear-gradient(to right, #dcd9cd 0, var(--papel-libro) 7%);
+    border-radius: 0 2px 2px 0;
+  }
+  .pages:focus-visible { z-index: 2; background: none; outline-offset: 5px; }
+  .pages :global(.page) { display: none; padding: 1.5rem clamp(0.9rem, 4vw, 1.5rem); align-items: center; justify-content: center; flex-direction: column; }
+  .pages :global(.page.active) { display: flex; animation: hoja 500ms ease both; }
+  @keyframes hoja { from { opacity: 0; } }
+  .pages :global(.page-content) { width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; margin-block: auto; }
+  .pages :global(.page-content p) { margin: 0.9rem 0; font-size: 1.1875rem; line-height: 1.45; color: var(--tinta-libro); overflow-wrap: anywhere; }
+  .pages :global(.page-number) { font-size: 0.8125rem; letter-spacing: 0.1em; color: #4b5566; }
+  .pages .final-verse { font-weight: 600; font-size: 1.375rem; }
+
+  .form-page h2 { margin-bottom: 0.75rem; font-size: 1.25rem; color: var(--tinta-libro); }
+  form { width: 100%; text-align: left; }
+  .verse-inputs { display: grid; gap: 0.6rem; }
+  .input-group label { display: block; margin-bottom: 0.1rem; font-size: 0.9375rem; font-weight: 500; color: var(--tinta-libro); }
   .input-group input {
     width: 100%;
     min-height: var(--tactil);
+    padding: 0.4rem 0.7rem;
     font: inherit;
-    font-size: 1.1rem;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid #8a8576;
-    border-radius: var(--radio);
+    color: var(--tinta-libro);
     background: #fff;
-    color: #2d2d2d;
+    border: 1px solid #6d7c92;
+    border-radius: 2px;
   }
-  .libro__ayuda { font-size: 0.95rem !important; margin: 0.75rem 0 !important; color: #4a4a4a !important; text-align: left; }
+  .pages .libro__ayuda { margin: 0.6rem 0; font-size: 0.875rem; line-height: 1.4; text-align: left; color: #3d485a; }
   form button[type='submit'] {
+    width: 100%;
     min-height: var(--tactil);
-    padding: 0.5rem 1.5rem;
     border: 0;
-    border-radius: var(--radio);
-    background: #7a5a35;
+    border-radius: 2px;
+    background: #14406f;
     color: #fff;
     font: inherit;
-    font-size: 1.1rem;
+    font-weight: 500;
     cursor: pointer;
   }
-  form button[type='submit']:hover { background: #5f4528; }
+  form button[type='submit']:hover { background: #0d2e52; }
   form button[type='submit']:disabled { opacity: 0.6; cursor: wait; }
-  #mensaje { min-height: 1.5em; margin-top: 1rem; font-weight: 600; color: #7a5a35; }
+  #mensaje { font-size: 0.9375rem; font-weight: 500; line-height: 1.4; color: #1d5a45; }
+  #mensaje:not(:empty) { margin-top: 0.75rem; }
   #mensaje:global(.error) { color: #a1261f; }
 
-  .libro__barra {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 1rem;
-  }
+  .libro__barra { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin-top: 2.75rem; }
   .page-nav {
     width: var(--tactil);
     height: var(--tactil);
-    border: 1px solid #8a8576;
+    border: 1px solid #17181b;
     border-radius: 50%;
-    background: #fdfcf7;
-    color: #7a5a35;
-    font-size: 1.75rem;
+    background: transparent;
+    color: #17181b;
+    font-size: 1.6rem;
     line-height: 1;
     cursor: pointer;
   }
-  .page-nav:disabled { opacity: 0.4; cursor: not-allowed; }
-  .page-indicator { color: #4a4a4a; }
-  .acrostico__volver { max-width: 44rem; margin: 2rem auto; padding-inline: var(--espacio); }
-  .acrostico__volver .boton { display: inline-flex; }
+  .page-nav:hover:not(:disabled) { background: #17181b; color: #fff; }
+  .page-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+  .page-indicator { min-width: 9rem; text-align: center; font-size: var(--t-chico); font-variant-numeric: tabular-nums; color: #17181b; }
+
+  .acrostico__texto { display: grid; gap: 1rem; max-width: 44rem; margin-inline: auto; padding: clamp(2.5rem, 8vw, 4.5rem) var(--espacio); }
+  .acrostico__bajada { font-size: 1.25rem; line-height: 1.55; color: var(--tinta); }
 </style>

@@ -1,0 +1,282 @@
+---
+/**
+ * «La última vez que alguien dijo»: poema que se escribe con publicaciones reales de Bluesky.
+ * Textos en src/content/piezas/la-ultima-vez-que-alguien-dijo.md. La escucha está en escucha/ y netlify/functions/. Ver docs/ultima-vez.md.
+ * La página se compila sin ningún verso: los pide a /api/poesia al abrirse. Si no hay datos, lo dice.
+ */
+import Base from '../../layouts/Base.astro';
+import { getEntry, render } from 'astro:content';
+import diccionario from '../../../escucha/diccionario.json';
+
+const pieza = await getEntry('piezas', 'la-ultima-vez-que-alguien-dijo');
+if (!pieza) throw new Error('Falta src/content/piezas/la-ultima-vez-que-alguien-dijo.md');
+const { titulo, resumen } = pieza.data;
+const { Content } = await render(pieza);
+const { familias } = diccionario;
+const VISTAS = [['poema', 'Poema'], ['sedimentos', 'Sedimentos'], ['deriva', 'Deriva'], ['silencio', 'Silencio'], ['lexico', 'Léxico']] as const;
+const alfabeto = [...familias].sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es'));
+---
+<Base titulo={titulo} descripcion={resumen ?? titulo} conPausa>
+  <article class="ultima">
+    <section class="portada portada--completa sobre-oscuro" aria-label="Portada">
+      <div class="portada__lienzo campo" role="img" aria-label="Las ciento dos palabras del vocabulario, en blanco sobre negro. Las que alguien dijo hace poco se ven nítidas; las demás, apagadas.">
+        <p class="campo__palabras" data-campo aria-hidden="true">{familias.map((f) => <><span data-palabra={f.id}>{f.etiqueta.toLowerCase()}</span>{' '}</>)}</p>
+      </div>
+      <div class="portada__texto">
+        <header class="encabezado">
+          <p class="etiqueta"><a class="volver" href="/posdata/">Posdata</a></p>
+          <h1 class="ultima__titulo">{titulo}</h1>
+          <span class="filete" aria-hidden="true"></span>
+          <p class="bajada">Poema perpetuo escrito por desconocidos</p>
+          <p class="escucha"><span class="escucha__punto" data-punto aria-hidden="true"></span><span role="status" data-estado>Conectando con el archivo…</span></p>
+        </header>
+      </div>
+    </section>
+
+    <section class="lectura" id="lectura" aria-label="La obra">
+      <noscript><p>El poema se arma en el momento con lo que se publicó hace un rato: para leerlo hace falta JavaScript. Más abajo están el vocabulario y los textos de la obra.</p></noscript>
+      <div class="vistas" role="tablist" aria-label="Formas de leer" data-vistas>
+        {VISTAS.map(([id, nombre], i) => (
+          <button type="button" role="tab" id={`tab-${id}`} aria-controls={`vista-${id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-vista={id}>{nombre}</button>
+        ))}
+      </div>
+
+      <div role="tabpanel" id="vista-poema" aria-labelledby="tab-poema">
+        <h2 class="sr-only">Poema perpetuo</h2>
+        <div class="controles">
+          <label>Versos
+            <select data-cantidad><option>12</option><option selected>24</option><option>48</option><option value="102">Todas</option></select>
+          </label>
+          <button type="button" class="enlace" data-otra>Otra selección</button>
+          <button type="button" class="enlace" data-pausar aria-pressed="false">Pausar</button>
+        </div>
+        <ol class="poema" data-poema></ol>
+        <p class="vacio" data-vacio-poema hidden></p>
+      </div>
+
+      <div role="tabpanel" id="vista-sedimentos" aria-labelledby="tab-sedimentos" hidden>
+        <h2 class="sr-only">Sedimentos</h2>
+        <details class="filtros">
+          <summary>Buscar en el archivo</summary>
+          <form data-filtros>
+            <label>Palabra
+              <select name="familia" multiple size="5" aria-describedby="ayuda-familia">{alfabeto.map((f) => <option value={f.id}>{f.etiqueta}</option>)}</select>
+            </label>
+            <p id="ayuda-familia" class="nota">Con Ctrl o ⌘ elegís varias. En el celular, tocá cada una.</p>
+            <label>Cómo aparece
+              <select name="tipo"><option value="">De cualquier modo</option><option value="exacta">Tal cual</option><option value="flexiva">En otro género, número o tiempo</option><option value="derivativa">En una palabra de su familia</option></select>
+            </label>
+            <label>De dónde viene
+              <select name="origen"><option value="">Todo el archivo</option><option value="vivo">De la escucha</option><option value="busqueda">De la búsqueda hacia atrás</option></select>
+            </label>
+            <label>Desde <input type="date" name="desde" /></label>
+            <label>Hasta <input type="date" name="hasta" /></label>
+            <label>Orden
+              <select name="orden"><option value="desc">De lo más nuevo a lo más viejo</option><option value="asc">De lo más viejo a lo más nuevo</option></select>
+            </label>
+            <div class="filtros__pie"><button type="submit" class="boton">Buscar</button><button type="reset" class="boton boton--claro">Ver todo</button></div>
+          </form>
+        </details>
+        <p class="nuevas" role="status"><button type="button" class="boton boton--claro" data-nuevas hidden></button></p>
+        <div class="sedimentos" data-sedimentos></div>
+        <p class="sedimentos__fin" role="status" data-fin></p>
+        <p><button type="button" class="boton boton--claro" data-mas hidden>Cargar más</button></p>
+      </div>
+
+      <div role="tabpanel" id="vista-deriva" aria-labelledby="tab-deriva" hidden>
+        <h2 class="sr-only">Deriva</h2>
+        <div class="controles">
+          <label>Versos
+            <select data-cantidad-deriva><option selected>12</option><option>24</option><option>48</option></select>
+          </label>
+          <label>Con
+            <select data-fuente-deriva><option value="presente">El presente</option><option value="archivo">El archivo</option></select>
+          </label>
+          <button type="button" class="enlace" data-derivar>Otra composición</button>
+        </div>
+        <ol class="poema poema--corrido" data-deriva></ol>
+        <p class="nota" data-semilla></p>
+        <p class="vacio" data-vacio-deriva hidden></p>
+      </div>
+
+      <div role="tabpanel" id="vista-silencio" aria-labelledby="tab-silencio" hidden>
+        <h2 class="sr-only">La frecuencia del silencio</h2>
+        <p class="nota nota--guia">Cuanto más a la derecha y más fina, más tiempo pasó desde la última vez que alguien la dijo en Bluesky, hasta donde esta obra pudo escuchar.</p>
+        <ol class="silencio" data-silencio></ol>
+        <div data-nunca></div>
+        <div data-huecos></div>
+      </div>
+
+      <div role="tabpanel" id="vista-lexico" aria-labelledby="tab-lexico" hidden>
+        <h2 class="sr-only">Léxico</h2>
+        <dl class="cobertura" data-cobertura></dl>
+        <p class="controles"><button type="button" class="enlace" data-csv>Descargar las cuentas (CSV)</button><button type="button" class="enlace" data-json>Descargar las cuentas (JSON)</button></p>
+        <ol class="lexico">
+          {familias.map((f) => (
+            <li id={`palabra-${f.id}`}>
+              <details data-familia={f.id}>
+                <summary><span class="lexico__palabra">{f.etiqueta}</span> <span class="lexico__cuenta" data-cuenta></span></summary>
+                <div class="lexico__datos" data-datos></div>
+                {f.flexivas.length > 0 && <p><strong>Otras formas que escucha:</strong> {f.flexivas.slice(0, 40).join(', ')}{f.flexivas.length > 40 && ` y ${f.flexivas.length - 40} formas más del mismo verbo`}.</p>}
+                {f.derivativas.length > 0 && <p><strong>De su familia:</strong> {f.derivativas.slice(0, 24).join(', ')}{f.derivativas.length > 24 && ` y ${f.derivativas.length - 24} más`}.</p>}
+                {f.dudosas.length > 0 && <p><strong>No escucha:</strong> {f.dudosas.join(', ')}.</p>}
+                <p><button type="button" class="enlace" data-ver={f.id}>Ver sus versos en Sedimentos</button></p>
+              </details>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <dialog class="procedencia" data-procedencia aria-labelledby="titulo-procedencia">
+      <h2 id="titulo-procedencia" class="etiqueta">Procedencia</h2>
+      <blockquote data-cita></blockquote>
+      <dl data-ficha></dl>
+      <div class="procedencia__acciones">
+        <a class="boton" data-fuente rel="noopener noreferrer nofollow" target="_blank">Ver la publicación<span class="sr-only"> en Bluesky (se abre en otra pestaña)</span></a>
+        <button type="button" class="boton boton--claro" data-copiar>Copiar con su referencia</button>
+        <button type="button" class="boton boton--claro" data-compartir>Copiar enlace al verso</button>
+        <button type="button" class="enlace" data-senalar>Señalar este verso</button>
+      </div>
+      <p class="nota">Lo escribió una persona en su cuenta de Bluesky, no Martín Maguna. Si es tuyo y no querés que esté acá, mirá <a href="#salir" data-ir-salir>cómo sacarlo</a>. Señalarlo lo oculta hasta que alguien lo revise.</p>
+      <p role="status" class="procedencia__aviso" data-aviso></p>
+      <button type="button" class="procedencia__cerrar" data-cerrar aria-label="Cerrar">×</button>
+    </dialog>
+
+    <div class="texto">
+      <Content />
+
+      <h2>Cómo escucha</h2>
+      <p>
+        Cada media hora un programa retoma el flujo público de Bluesky donde lo había dejado y lee todo lo que se publicó desde entonces. Se queda con lo que está en español
+        y tiene alguna de las {familias.length} palabras o una forma de su familia, de una lista escrita a mano. De cada publicación toma un solo tramo seguido, sin cambiarle una letra.
+      </p>
+      <p>
+        No entra todo. Quedan afuera los textos con insultos, violencia o datos personales, los que nombran a alguien con nombre y apellido, la publicidad y las cuentas que pidieron no mostrarse
+        a quien no inició sesión. Para que el poema no empezara vacío, también se buscaron publicaciones anteriores al comienzo de la escucha: esas llevan su propia marca y se cuentan aparte.
+      </p>
+      <p>Cuando el programa no puede recuperar un período, queda anotado como escucha interrumpida. Eso no significa que nadie haya dicho nada.</p>
+
+      <h2 id="salir" tabindex="-1">Si un verso es tuyo</h2>
+      <p>Tus palabras siguen siendo tuyas. Podés sacarlas de tres maneras:</p>
+      <ul>
+        <li><strong>Borrá la publicación</strong> en Bluesky. El verso sale de la obra en la tanda siguiente, por lo general en menos de una hora.</li>
+        <li><strong>Publicá <code>#fueradelpoema</code></strong> desde tu cuenta. Sale todo lo tuyo y no vuelve a entrar, aunque después borres ese mensaje.</li>
+        <li><strong>Señalá el verso</strong> desde su procedencia. Se oculta hasta que lo revise quien modera la obra.</li>
+      </ul>
+      <p>La obra no guarda perfiles, nombres ni publicaciones enteras. De quien pidió salir conserva solo una huella que no permite saber quién es, para no volver a incluirlo.</p>
+    </div>
+  </article>
+
+  <script>
+    import '../../scripts/ultima-vez/index.ts';
+  </script>
+</Base>
+
+<style>
+  .ultima :global([hidden]) { display: none !important; } /* .boton y otros fijan su display */
+  .ultima { --verso: clamp(1.1875rem, 0.9rem + 1.5vw, 1.6875rem); }
+  .ultima__titulo { font-size: clamp(2.25rem, 8.5vw, 4rem); font-weight: 600; line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance; }
+  .volver { color: inherit; }
+  .escucha { display: flex; gap: 0.6rem; align-items: baseline; font-size: var(--t-chico); color: var(--sobre-oscuro-suave); max-width: 30rem; }
+  .escucha__punto { flex: none; width: 0.55rem; height: 0.55rem; border: 1.5px solid currentColor; border-radius: 50%; }
+  .escucha__punto[data-vivo] { background: var(--sobre-oscuro); border-color: var(--sobre-oscuro); }
+
+  .campo { display: flex; align-items: center; }
+  .campo__palabras { width: 100%; padding: 1rem var(--espacio); font-size: clamp(0.8125rem, 3.6vw, 1.125rem); font-weight: 400; line-height: 1.5; text-align: justify; text-align-last: justify; color: #fff; user-select: none; }
+  .campo__palabras span { opacity: 0.5; transition: opacity 1600ms ease; }
+  .campo__palabras :global(span[data-luz='3']) { opacity: 1; }
+  .campo__palabras :global(span[data-luz='2']) { opacity: 0.8; }
+  .campo__palabras :global(span[data-luz='1']) { opacity: 0.64; }
+  @media (max-width: 61.99rem) { .portada--completa .campo { height: auto; padding-top: 1rem; } }
+  @media (min-width: 62rem) {
+    .portada--completa .campo { left: calc(var(--margen) + var(--columna) + 2rem); right: max(var(--espacio), var(--margen)); }
+    .campo__palabras { padding: 0; font-size: clamp(1.0625rem, 1.55vw, 1.4375rem); line-height: 1.62; }
+  }
+
+  .lectura { max-width: 60rem; min-height: 80svh; margin-inline: auto; padding: clamp(2rem, 6vw, 4rem) var(--espacio) var(--espacio-seccion); }
+  .vistas { display: flex; flex-wrap: wrap; gap: 0 clamp(0.9rem, 4vw, 1.5rem); margin-bottom: clamp(1.5rem, 5vw, 3rem); border-bottom: 1px solid var(--linea); }
+  .vistas button { min-height: var(--tactil); padding: 0; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; font: inherit; color: var(--texto-suave); cursor: pointer; }
+  .vistas button[aria-selected='true'] { color: var(--tinta); font-weight: 600; border-color: var(--tinta); }
+
+  .controles { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; align-items: center; margin-bottom: clamp(1.5rem, 5vw, 2.75rem); font-size: var(--t-chico); color: var(--texto-suave); }
+  .controles select { margin-left: 0.4rem; }
+  .ultima :global(select), .ultima :global(input) { min-height: var(--tactil); padding: 0.3rem 0.6rem; border: 1px solid #80807d; border-radius: var(--radio); background: var(--superficie); color: var(--tinta); font: inherit; font-size: 1rem; }
+  .ultima :global(.enlace) { min-height: var(--tactil); padding: 0; border: 0; background: none; font: inherit; color: var(--tinta); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; cursor: pointer; }
+  .ultima :global(.enlace:hover) { text-decoration-thickness: 2px; }
+
+  /* ---------- Versos ---------- */
+  .poema { list-style: none; padding: 0; display: grid; gap: clamp(0.6rem, 2vw, 0.9rem); }
+  .ultima :global(.verso) { display: block; width: fit-content; max-width: 100%; min-height: 2rem; padding: 0; border: 0; background: none; font: inherit; font-size: var(--verso); font-weight: 350; line-height: 1.4; text-align: left; text-wrap: pretty; color: var(--tinta); overflow-wrap: anywhere; cursor: pointer; transition: opacity 700ms ease; }
+  .ultima :global(.verso em) { font-style: normal; font-weight: 600; }
+  .ultima :global(.verso:hover em) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  .ultima :global(.verso[data-cambia]) { opacity: 0; }
+  .ultima :global(.espera) { font-size: var(--verso); font-weight: 350; line-height: 1.4; color: var(--texto-suave); }
+  /* Cada verso entra a la página en otro lugar, como quien toma la palabra */
+  @media (min-width: 48rem) {
+    .poema:not(.poema--corrido) > :global(li) { padding-left: calc(var(--sangria, 0) * 1%); max-width: 100%; }
+    .poema:not(.poema--corrido) > :global(li .verso) { max-width: 34rem; }
+  }
+  .poema--corrido { gap: 0.35rem; max-width: 42rem; }
+
+  .sedimentos { display: grid; gap: 0.35rem; margin-top: 1.5rem; }
+  .sedimentos :global(h3) { margin: 2.25rem 0 0.5rem; font-size: var(--t-chico); font-weight: 500; color: var(--texto-suave); }
+  .sedimentos :global(h3:first-child) { margin-top: 0; }
+  .sedimentos :global(.verso) { font-size: clamp(1.125rem, 0.95rem + 0.8vw, 1.375rem); padding-block: 0.3rem; content-visibility: auto; contain-intrinsic-size: auto 3.2rem; }
+  .sedimentos :global(.verso[data-elegido]) { background: var(--superficie); box-shadow: 0 0 0 0.6rem var(--superficie); }
+  .sedimentos__fin { margin-block: 2rem 1rem; color: var(--texto-suave); }
+  .nuevas { position: sticky; top: calc(var(--alto-cabecera) + 0.5rem); z-index: 5; }
+  .nuevas .boton { background: var(--superficie); }
+  .nuevas .boton:hover { background: var(--tinta); }
+
+  .filtros summary { min-height: var(--tactil); display: inline-flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+  .filtros form { display: grid; gap: 0.75rem; max-width: 30rem; padding-block: 0.75rem 1rem; }
+  .filtros label { display: grid; gap: 0.25rem; font-size: var(--t-chico); font-weight: 500; }
+  .filtros select[multiple] { height: 10rem; }
+  .filtros__pie { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  .nota { font-size: var(--t-chico); color: var(--texto-suave); }
+  .nota--guia { max-width: 38rem; margin-bottom: 2rem; }
+  .vacio { max-width: 34rem; font-size: 1.25rem; color: var(--texto-suave); }
+
+  /* ---------- Silencio: el lugar y el peso de la palabra dicen el tiempo; al lado, en letras ---------- */
+  .silencio { list-style: none; padding: 0; }
+  .silencio :global(li) { padding-left: calc(var(--lejos) * 0.3%); line-height: 1.3; }
+  .silencio :global(button) { min-height: 2rem; padding: 0; border: 0; background: none; font: inherit; font-size: calc(1.0625rem + (100 - var(--lejos)) * 0.009rem); font-variation-settings: 'wght' var(--peso); text-align: left; color: var(--tinta); cursor: pointer; }
+  .silencio :global(small) { margin-left: 0.6rem; font-size: 0.8125rem; font-variation-settings: normal; color: var(--texto-suave); }
+  @media (min-width: 48rem) { .silencio :global(li) { padding-left: calc(var(--lejos) * 0.72%); } }
+  #vista-silencio :global(h3) { margin: 2.5rem 0 0.5rem; font-size: 1.125rem; }
+
+  .cobertura { display: grid; gap: 0.75rem 2rem; margin-bottom: 1.5rem; }
+  @media (min-width: 40rem) { .cobertura { grid-template-columns: repeat(2, 1fr); } }
+  .cobertura :global(div) { padding-top: 0.5rem; border-top: 1px solid var(--linea); }
+  .cobertura :global(dt) { font-size: var(--t-chico); color: var(--texto-suave); }
+  .cobertura :global(dd) { margin: 0; font-size: 1.125rem; color: var(--tinta); font-variant-numeric: tabular-nums; }
+  .lexico { list-style: none; padding: 0; }
+  .lexico li { border-top: 1px solid var(--linea); scroll-margin-top: calc(var(--alto-cabecera) + 1rem); }
+  .lexico summary { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; min-height: var(--tactil); padding-block: 0.5rem; cursor: pointer; }
+  .lexico__palabra { font-size: 1.25rem; font-weight: 500; color: var(--tinta); }
+  .lexico__cuenta { font-size: var(--t-chico); color: var(--texto-suave); text-align: right; }
+  .lexico details > :not(summary) { max-width: 42rem; margin-bottom: 0.75rem; font-size: var(--t-chico); }
+
+  /* ---------- Procedencia ---------- */
+  .procedencia { width: min(100% - 2rem, 36rem); max-height: calc(100dvh - 2rem); margin: auto; padding: clamp(1.25rem, 5vw, 2.25rem); border: 0; border-radius: var(--radio); background: var(--superficie); color: var(--texto); box-shadow: var(--sombra); overflow-y: auto; }
+  .procedencia::backdrop { background: rgb(17 17 17 / 0.55); }
+  .procedencia blockquote { margin: 1rem 0 1.25rem; font-size: 1.375rem; line-height: 1.4; color: var(--tinta); overflow-wrap: anywhere; }
+  .procedencia blockquote :global(em) { font-style: normal; font-weight: 600; }
+  .procedencia dl { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1rem; margin-bottom: 1.25rem; font-size: var(--t-chico); }
+  .procedencia :global(dt) { color: var(--texto-suave); }
+  .procedencia :global(dd) { margin: 0; }
+  .procedencia__acciones { display: flex; flex-wrap: wrap; gap: 0.6rem 0.75rem; margin-bottom: 1rem; }
+  .procedencia__aviso { min-height: 1.5em; font-weight: 500; }
+  .procedencia__cerrar { position: absolute; top: 0.5rem; right: 0.5rem; width: var(--tactil); height: var(--tactil); border: 0; background: none; font-size: 1.75rem; line-height: 1; color: var(--tinta); cursor: pointer; }
+
+  .texto { max-width: 44rem; margin-inline: auto; padding: 0 var(--espacio) var(--espacio-seccion); border-top: 1px solid var(--linea); overflow-wrap: anywhere; }
+  .texto :global(h2) { margin-block: 3rem 1rem; font-size: 1.75rem; }
+  .texto :global(p), .texto :global(ul) { margin-bottom: 1.1rem; }
+  .texto :global(ul) { padding-left: 1.25rem; }
+  .texto :global(li) { margin-bottom: 0.4rem; }
+  .texto :global(table) { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
+  .texto :global(th), .texto :global(td) { padding: 0.5rem 1rem 0.5rem 0; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: top; }
+  .texto :global(td:first-child) { color: var(--texto-suave); }
+</style>

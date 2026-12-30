@@ -74,6 +74,11 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
   Los fotogramas de Contrapikado son contenido (pieza `contrapikado`): solo de dominio público o autorizados, con crédito y fuente.
 - El inicio muestra en cada sección la misma obra de su portada (`Recorrido.astro` + `src/lib/portadas.ts`), cargada al acercarse.
 
+- Posdata: «La última vez que alguien dijo» (`/posdata/la-ultima-vez-que-alguien-dijo/`): versos reales de Bluesky. Escucha en `escucha/` y `netlify/functions/`
+  (programada, solo producción; datos en Netlify Blobs), página en `src/scripts/ultima-vez/`. Nunca mostrar versos inventados ni decir que escucha si no escucha.
+  Las formas dudosas del diccionario no se activan sin el OK de Martín. Ver `docs/ultima-vez.md`.
+- Acróstico: el libro lleva tapa jaspeada en WebGL 2 que va del azul al verde (`src/scripts/acrostico-tapa.ts`).
+
 ## Hacia dónde va
 - Firestore solo para la participación del público, con configuración única en `src/lib/firebase.ts` y reglas en `firestore.rules`.
 - Medios pesados (video, audio, 3D) en Cloudinary, fuera del repositorio.
