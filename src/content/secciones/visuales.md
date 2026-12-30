@@ -1,7 +1,7 @@
 ---
 titulo: Visuales
 resumen: Obras visuales del laboratorio. Imagen generativa, modelos tridimensionales y experiencias interactivas.
-orden: 4
+orden: 5
 en_menu: true
 en_inicio: true
 imagen: ''

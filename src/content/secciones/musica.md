@@ -2,7 +2,7 @@
 titulo: Música
 titulo_visual: ''
 resumen: Composiciones del laboratorio.
-orden: 3
+orden: 4
 en_menu: true
 en_inicio: true
 imagen: ''

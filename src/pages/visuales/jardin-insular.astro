@@ -1,0 +1,303 @@
+---
+/** Jardín Insular: jardín generativo que vive de un poema por día. Textos en src/content/piezas/jardin-insular.md. Ver docs/jardin-insular.md. */
+import Base from '../../layouts/Base.astro';
+import { getEntry, render } from 'astro:content';
+
+const pieza = await getEntry('piezas', 'jardin-insular');
+if (!pieza) throw new Error('Falta src/content/piezas/jardin-insular.md');
+const { titulo, resumen } = pieza.data;
+const { Content } = await render(pieza);
+---
+<Base titulo={titulo} descripcion={resumen ?? titulo} conP5>
+  <article>
+    <header class="encabezado">
+      <p class="etiqueta"><a class="volver" href="/visuales/">Visuales</a></p>
+      <h1 class="titulo">{titulo}</h1>
+      <span class="filete" aria-hidden="true"></span>
+      <p class="bajada">{resumen}</p>
+    </header>
+
+    <section class="obra" aria-label="Obra generativa">
+      <div
+        class="obra__lienzo"
+        id="jardin-obra"
+        role="img"
+        aria-label="Una isla con plantas, impresas en verde sobre papel crema como en un herbario. Sin poemas, los tallos se doblan y las hojas están secas y caídas; con cada poema se levantan, se llenan de hojas verdes y florecen."
+      ></div>
+    </section>
+
+    <section class="estado" aria-labelledby="titulo-estado">
+      <h2 id="titulo-estado" class="etiqueta" data-titulo-estado>Tu jardín hoy</h2>
+      <p class="estado__nombre" data-nombre>Marchito</p>
+      <p class="estado__texto" data-texto>Los tallos están doblados y las hojas, secas.</p>
+      <div class="estado__prueba">
+        <label for="prueba">Ver el jardín con otra energía</label>
+        <input id="prueba" type="range" min="0" max="100" step="5" value="0" />
+        <button type="button" class="boton boton--claro" data-real hidden>Volver a mi jardín</button>
+      </div>
+      <p class="sr-only" role="status" data-aviso></p>
+    </section>
+
+    <section class="poema" aria-labelledby="titulo-poema">
+      <h2 id="titulo-poema" data-titulo-poema>El poema de hoy</h2>
+      <p class="poema__fecha numero" data-fecha></p>
+      <noscript><p>Para escribir el poema hace falta JavaScript.</p></noscript>
+
+      <form data-form novalidate hidden>
+        <p>Ocho líneas, una por cada cifra de la fecha. El número dice cuántas palabras lleva.</p>
+        <ol class="versos" data-versos></ol>
+        <p class="poema__error" role="alert" data-error></p>
+        <button type="submit" class="boton">Darle el poema al jardín</button>
+        <p class="nota">Tus poemas se guardan solo en este navegador. Nadie más los ve y no se envían a ningún lado.</p>
+      </form>
+
+      <div data-escrito hidden>
+        <p class="hoja" tabindex="-1" data-hoja></p>
+        <p>El jardín ya tiene su poema de hoy.</p>
+        <p data-manana></p>
+      </div>
+
+      <details class="cuaderno" data-cuaderno hidden>
+        <summary data-cuantos></summary>
+        <ul data-lista></ul>
+        <p class="cuaderno__acciones">
+          <button type="button" class="boton boton--claro" data-bajar>Descargar mis poemas</button>
+          <button type="button" class="boton boton--claro" data-vaciar>Borrar todo</button>
+        </p>
+      </details>
+    </section>
+
+    <div class="texto">
+      <Content />
+      <p class="acciones"><a class="boton" href="/visuales/">Volver a Visuales</a></p>
+    </div>
+  </article>
+  <script is:inline src="/js/obras/jardin-insular.js" defer></script>
+</Base>
+
+<script>
+  import { comoSeLee, cumple, energia, estadoDelJardin, hoy, medida, palabras, sumarDias, type Poema } from '../../lib/jardin';
+
+  type Obra = { mostrar(energia: number, poemas?: { fecha: string; medida: number[] }[]): void };
+  const obra = () => (window as unknown as { JardinInsular?: Obra }).JardinInsular;
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const CLAVE = 'arteria-jardin-insular';
+  const plural = (n: number) => `${n} ${n === 1 ? 'palabra' : 'palabras'}`;
+
+  function leer(): Poema[] {
+    try {
+      const d = JSON.parse(localStorage.getItem(CLAVE) ?? '[]');
+      return Array.isArray(d)
+        ? d.filter((p) => /^\d{4}-\d{2}-\d{2}$/.test(p?.fecha) && Array.isArray(p.versos) && p.versos.every((v: unknown) => typeof v === 'string') && cumple(p))
+        : [];
+    } catch { return []; }
+  }
+  function guardar() {
+    try { localStorage.setItem(CLAVE, JSON.stringify(poemas)); return true; } catch { return false; }
+  }
+
+  let poemas = leer();
+  let dia = hoy(); // fecha del poema que se está escribiendo
+  let probando = false;
+  const form = $<HTMLFormElement>('[data-form]'), prueba = $<HTMLInputElement>('#prueba'), real = $<HTMLButtonElement>('[data-real]');
+  const error = $('[data-error]'), aviso = $('[data-aviso]'), vaciar = $<HTMLButtonElement>('[data-vaciar]');
+
+  // ---------- Estado del jardín ----------
+  function pintar(e: number, conPoemas = false) {
+    const s = estadoDelJardin(e);
+    $('[data-titulo-estado]').textContent = probando ? 'Una prueba' : 'Tu jardín hoy';
+    $('[data-nombre]').textContent = s.nombre;
+    $('[data-texto]').textContent = s.texto;
+    prueba.value = String(Math.round(e * 100));
+    prueba.setAttribute('aria-valuetext', s.nombre);
+    real.hidden = !probando;
+    obra()?.mostrar(e, conPoemas ? poemas.map((p) => ({ fecha: p.fecha, medida: medida(p.fecha) })) : undefined);
+  }
+  function regar() {
+    probando = false;
+    pintar(energia(poemas, hoy()), true);
+  }
+  prueba.addEventListener('input', () => { probando = true; pintar(+prueba.value / 100); });
+  real.addEventListener('click', () => { regar(); prueba.focus(); });
+
+  // ---------- El poema ----------
+  function armarFormulario() {
+    $('[data-versos]').replaceChildren(...medida(dia).map((n, i) => {
+      const li = document.createElement('li');
+      if (!n) {
+        li.className = 'verso verso--blanco';
+        li.innerHTML = '<span class="verso__cifra" aria-hidden="true">0</span><span class="verso__campo">Línea en blanco</span>';
+        return li;
+      }
+      li.className = 'verso';
+      li.innerHTML = `<span class="verso__cifra" aria-hidden="true">${n}</span>
+        <span class="verso__campo"><label for="verso-${i}">Línea ${i + 1}: ${plural(n)}</label>
+        <input id="verso-${i}" data-verso="${i}" type="text" maxlength="240" autocomplete="off" aria-describedby="cuenta-${i}" />
+        <span class="verso__cuenta" id="cuenta-${i}"></span></span>`;
+      contar(li.querySelector('input')!);
+      return li;
+    }));
+  }
+  function contar(campo: HTMLInputElement) {
+    const n = medida(dia)[+campo.dataset.verso!], van = palabras(campo.value), bien = van === n;
+    const cuenta = campo.parentElement!.querySelector<HTMLElement>('.verso__cuenta')!;
+    cuenta.textContent = bien ? '✓ Completa' : van > n ? `Sobran ${van - n}` : van ? `${n - van === 1 ? 'Falta' : 'Faltan'} ${n - van}` : '';
+    cuenta.classList.toggle('verso__cuenta--sobra', van > n);
+    if (bien) campo.removeAttribute('aria-invalid');
+    return bien;
+  }
+  const campos = () => [...form.querySelectorAll<HTMLInputElement>('[data-verso]')];
+  form.addEventListener('input', (e) => { contar(e.target as HTMLInputElement); error.textContent = ''; });
+  // Enter pasa a la línea siguiente; en la última, entrega el poema
+  form.addEventListener('keydown', (e) => {
+    const lista = campos(), i = lista.indexOf(e.target as HTMLInputElement);
+    if (e.key !== 'Enter' || e.isComposing || i < 0 || i === lista.length - 1) return;
+    e.preventDefault();
+    lista[i + 1].focus();
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const mal = campos().filter((c) => !contar(c));
+    if (mal.length) {
+      mal.forEach((c) => c.setAttribute('aria-invalid', 'true'));
+      const i = +mal[0].dataset.verso!;
+      error.textContent = `La línea ${i + 1} lleva ${plural(medida(dia)[i])} y tiene ${palabras(mal[0].value)}.`;
+      mal[0].focus();
+      return;
+    }
+    const versos = medida(dia).map(() => '');
+    campos().forEach((c) => { versos[+c.dataset.verso!] = c.value.trim().replace(/\s+/g, ' '); });
+    // Otra pestaña pudo haber guardado algo mientras tanto
+    poemas = [...leer().filter((p) => p.fecha !== dia), { fecha: dia, versos }].sort((a, b) => a.fecha.localeCompare(b.fecha));
+    const guardado = guardar();
+    const escrito = dia;
+    dia = hoy();
+    mostrar();
+    regar();
+    aviso.textContent = `El jardín recibió tu poema. Ahora está: ${$('[data-nombre]').textContent}.`;
+    if (!guardado) {
+      $('[data-manana]').textContent = 'Este navegador no permite guardar: el jardín va a volver a secarse cuando cierres la página.';
+    }
+    if (escrito === dia) $('[data-hoja]').focus({ preventScroll: true });
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('.obra').scrollIntoView({ block: 'start', behavior: quieto ? 'auto' : 'smooth' });
+  });
+
+  const texto = (p: Poema) => p.versos.join('\n');
+  function mostrar() {
+    const deHoy = poemas.find((p) => p.fecha === dia);
+    $('[data-titulo-poema]').textContent = deHoy ? 'Tu poema de hoy' : 'El poema de hoy';
+    $('[data-fecha]').textContent = comoSeLee(dia);
+    form.hidden = !!deHoy;
+    $('[data-escrito]').hidden = !deHoy;
+    if (deHoy) {
+      const m = sumarDias(dia, 1);
+      $('[data-hoja]').textContent = texto(deHoy);
+      $('[data-manana]').textContent = `Mañana, ${comoSeLee(m)}, el poema lleva ${medida(m).join(', ').replace(/, (\d)$/, ' y $1')} palabras.`;
+    } else armarFormulario();
+
+    $('[data-cuaderno]').hidden = !poemas.length;
+    $('[data-cuantos]').textContent = poemas.length === 1 ? 'Tu cuaderno: 1 poema' : `Tu cuaderno: ${poemas.length} poemas`;
+    $('[data-lista]').replaceChildren(...[...poemas].reverse().map((p) => {
+      const li = document.createElement('li'), fecha = document.createElement('p'), hoja = document.createElement('p');
+      fecha.className = 'etiqueta numero';
+      fecha.textContent = comoSeLee(p.fecha);
+      hoja.className = 'hoja';
+      hoja.textContent = texto(p);
+      li.append(fecha, hoja);
+      return li;
+    }));
+    sinConfirmar();
+  }
+
+  $('[data-bajar]').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([poemas.map((p) => `${comoSeLee(p.fecha)}\n\n${texto(p)}`).join('\n\n———\n\n') + '\n'], { type: 'text/plain;charset=utf-8' }));
+    Object.assign(document.createElement('a'), { href: url, download: 'jardin-insular.txt' }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  // Borrar pide un segundo clic
+  function sinConfirmar() { delete vaciar.dataset.seguro; vaciar.textContent = 'Borrar todo'; }
+  vaciar.addEventListener('blur', sinConfirmar);
+  vaciar.addEventListener('click', () => {
+    if (!vaciar.dataset.seguro) {
+      vaciar.dataset.seguro = 'si';
+      vaciar.textContent = 'Sí, borrar mis poemas';
+      aviso.textContent = 'Se van a borrar todos tus poemas de este navegador. Apretá otra vez para confirmar.';
+      return;
+    }
+    poemas = [];
+    try { localStorage.removeItem(CLAVE); } catch { /* sin almacenamiento */ }
+    mostrar();
+    regar();
+    aviso.textContent = 'Poemas borrados. El jardín volvió a empezar.';
+    const titulo = $('[data-titulo-poema]');
+    titulo.tabIndex = -1;
+    titulo.focus();
+  });
+
+  // A medianoche cambia la fecha. Si hay algo a medio escribir, se respeta la de ese poema.
+  setInterval(() => {
+    if (dia === hoy() || (!form.hidden && campos().some((c) => c.value.trim()))) return;
+    dia = hoy();
+    mostrar();
+    regar();
+  }, 30_000);
+
+  mostrar();
+  // La obra es un script con defer: puede llegar antes o después que este módulo
+  if (obra()) regar(); else { pintar(energia(poemas, hoy())); window.addEventListener('load', regar); }
+</script>
+
+<style>
+  .volver { display: inline-flex; align-items: center; min-height: var(--tactil); }
+  .titulo { font-size: var(--t-h1); line-height: 1.05; }
+  .obra { position: relative; height: min(76dvh, 140vw); min-height: 22rem; background: #fdf1e3; overflow: hidden; }
+  @media (min-width: 62rem) { .obra { height: calc(100dvh - var(--alto-cabecera) - 6rem); } }
+  .obra__lienzo { position: absolute; inset: 0; touch-action: pan-y; }
+
+  .estado, .poema, .texto { max-width: calc(var(--ancho-texto) + 2 * var(--espacio)); margin-inline: auto; padding-inline: var(--espacio); }
+  .estado { padding-top: 2rem; }
+  .estado__nombre { font-size: var(--t-h2); font-weight: 600; line-height: 1.2; color: var(--tinta); }
+  .estado__prueba { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: 1rem; font-size: var(--t-chico); }
+  .estado__prueba input { flex: 1 1 12rem; min-height: var(--tactil); accent-color: var(--tinta); }
+  .estado__prueba .boton[hidden] { display: none; }
+
+  .poema { padding-top: 3rem; }
+  .poema h2 { font-size: var(--t-h2); line-height: 1.2; }
+  .poema__fecha { font-size: clamp(1.75rem, 8vw, 3rem); letter-spacing: 0.08em; color: var(--texto-suave); }
+  .poema form:not([hidden]) { display: grid; gap: 1.25rem; justify-items: start; }
+  .versos { list-style: none; padding: 0; width: 100%; display: grid; gap: 1rem; }
+  .versos :global(.verso) { display: grid; grid-template-columns: 2.5rem 1fr; align-items: center; }
+  .versos :global(.verso__cifra) { font-size: 1.75rem; font-weight: 600; line-height: 1; color: var(--tinta); }
+  .versos :global(.verso--blanco) { min-height: var(--tactil); color: var(--texto-suave); font-size: var(--t-chico); }
+  .versos :global(.verso--blanco .verso__cifra) { color: var(--texto-suave); font-weight: 400; }
+  .versos :global(.verso__campo) { display: grid; min-width: 0; }
+  .versos :global(label) { font-size: var(--t-chico); color: var(--texto-suave); }
+  .versos :global(input) {
+    width: 100%;
+    min-height: var(--tactil);
+    padding: 0.35rem 0.75rem;
+    font: inherit;
+    color: var(--tinta);
+    background: var(--superficie);
+    border: 1px solid var(--texto-suave);
+    border-radius: var(--radio);
+  }
+  .versos :global(input[aria-invalid]) { border: 2px solid #a3261b; }
+  .versos :global(.verso__cuenta) { min-height: 1.5rem; font-size: var(--t-chico); line-height: 1.5rem; color: var(--texto-suave); }
+  .versos :global(.verso__cuenta--sobra), .poema__error { color: #a3261b; font-weight: 500; }
+  .poema__error:empty { display: none; }
+  .nota { font-size: var(--t-chico); color: var(--texto-suave); }
+
+  .poema :global(.hoja) { white-space: pre-wrap; overflow-wrap: anywhere; margin-block: 1rem; font-size: 1.25rem; line-height: 1.6; color: var(--tinta); }
+  .cuaderno { margin-top: 1.5rem; }
+  .cuaderno summary { min-height: var(--tactil); display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+  .cuaderno ul { list-style: none; padding: 0; }
+  .cuaderno :global(li) { padding-block: 1rem; border-top: 1px solid var(--linea); }
+  .cuaderno__acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+  .texto { padding-block: 1.5rem var(--espacio-seccion); }
+  .texto :global(h2) { font-size: var(--t-h2); margin-block: 2.5rem 1rem; }
+  .texto :global(p + p) { margin-top: 1.25rem; }
+  .acciones { margin-top: 2.5rem; }
+</style>

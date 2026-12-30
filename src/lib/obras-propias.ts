@@ -7,5 +7,6 @@ export const OBRAS_PROPIAS: Record<string, { contenedor: string; script?: string
   'chispa-de-mar': { contenedor: 'chispa-tarjeta' }, // la pone en marcha src/components/ChispaTarjeta.astro
   contrapikado: { contenedor: 'contrapikado-tarjeta', script: '/js/obras/contrapikado.js' },
   intersticios: { contenedor: 'intersticios-tarjeta', script: '/js/obras/intersticios.js' },
+  'jardin-insular': { contenedor: 'jardin-tarjeta' }, // la tarjeta lleva su imagen; la obra corre en la página
   ritornelo: { contenedor: 'ritornelo-tarjeta', script: '/js/obras/ritornelo.js' },
 };
