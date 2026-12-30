@@ -31,14 +31,15 @@ export interface PortadaDeSeccion {
 export const PORTADAS: Record<'ensayos' | 'poesia' | 'posdata' | 'pulso', PortadaDeSeccion> = {
   ensayos: {
     id: 'sketchPortadaEnsayos',
-    sketch: '/pages/sketch-portadasss-ensayos.js',
-    descripcion: 'La palabra ENSAYOS codificada como 3N54Y05, en blanco sobre negro. Cada tanto, o al pasar el cursor, una franja blanca de bordes rasgados la atraviesa y la descifra.',
+    sketch: '/js/portadas/ensayos-franja.js',
+    datos: { 'data-sin-velo': '' },
+    descripcion: 'Una franja de papel blanco, de bordes rasgados, atraviesa el fondo negro. Encima, en letra de máquina de escribir, la palabra ENSAYOS escrita en clave: 3N54Y05.',
   },
   poesia: {
     id: 'sketchPortadaPoesia',
     sketch: '/js/portadas/poesia-pi.js',
     datos: { 'data-sin-velo': '' },
-    descripcion: 'Los decimales del número pi, en marfil sobre negro, caminan por la pantalla y vuelan hasta formar veinte renglones. Entre las cifras aparecen palabras en inglés (day, data, sky, shadow, line, song) y en el centro, en grande, se descifra P0ES1A: poesía escrita con un cero y un uno. Después se desarma y vuelve a empezar.',
+    descripcion: 'Lámina en blanco sobre negro: los decimales del número pi en veinte renglones. Entre las cifras aparecen palabras en inglés (day, data, sky, shadow, line, song) y en el centro, en grande, P0ES1A: poesía escrita con un cero y un uno.',
   },
   posdata: {
     id: 'cartografias',

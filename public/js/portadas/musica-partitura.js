@@ -2,8 +2,8 @@
  * ARTERIA · Música · «Partitura para máquina»
  * Portada generativa (p5.js, modo instancia). Una hoja de notación gráfica en franjas horizontales,
  * en homenaje a las partituras de la primera música hecha con computadoras (Londres, 1968): escaleras
- * de registro, cuñas, haces de rectas, barras de duración, tramas y diagonales que cruzan los sistemas.
- * Cada franja se corre muy despacio, a su velocidad. No reacciona al cursor.
+ * de registro, cuñas, haces de rectas, barras de duración y tramas.
+ * Cada franja se corre muy despacio, a su velocidad. No reacciona al cursor. Con data-quieta (el inicio) es una lámina fija.
  *
  * Las franjas se dibujan una vez y después solo se desplazan. La pausa y el movimiento reducido los
  * maneja /js/obras.js; fuera de pantalla no dibuja.
@@ -11,10 +11,11 @@
 (function () {
   var lienzo = document.querySelector('[data-portada="musica-partitura"]') || document.querySelector('.portada__lienzo');
   if (!lienzo || !window.p5) return;
+  var quieta = 'quieta' in lienzo.dataset;
   var TINTA = '#ececec', PAPEL = '#0b0b0d';
 
   new p5(function (p) {
-    var franjas = [], cruces = [];
+    var franjas = [];
     var visible = true, listo = false;
     var densidad = 1;
 
@@ -32,8 +33,9 @@
     };
     p.windowResized = function () {
       if (!listo) return;
-      p.resizeCanvas(lienzo.offsetWidth, lienzo.offsetHeight);
+      p.resizeCanvas(lienzo.offsetWidth, lienzo.offsetHeight, true);
       componer();
+      p.redraw();
     };
 
     // ---------- Vocabulario gráfico: cada motivo ocupa de x a x + w dentro de una franja de alto h ----------
@@ -163,11 +165,6 @@
         franjas.push({ g: g, y: y, h: h, ancho: ancho, x: p.random(ancho), v: p.random(0.12, 0.38), doble: i % 3 === 0 });
         y += h;
       });
-      // Diagonales finas que atraviesan varios sistemas
-      cruces = [];
-      for (var k = 0; k < 7; k++) {
-        cruces.push([p.random(-0.1, 0.6) * p.width, p.random(0.1, 0.9) * p.height, p.random(0.5, 1.1) * p.width, p.random(0.1, 0.9) * p.height]);
-      }
     }
 
     p.draw = function () {
@@ -176,21 +173,14 @@
       p.background(PAPEL);
 
       franjas.forEach(function (f) {
-        f.x = (f.x + f.v) % f.ancho;
+        f.x = quieta ? Math.round(f.x) : (f.x + f.v) % f.ancho;
         c.drawImage(f.g, -f.x, f.y, f.ancho, f.h);
         if (f.ancho - f.x < p.width) c.drawImage(f.g, f.ancho - f.x, f.y, f.ancho, f.h);
         c.fillStyle = TINTA;
         c.fillRect(0, f.y, p.width, 1);
         if (f.doble) c.fillRect(0, f.y + 4, p.width, 2.5);
       });
-      c.strokeStyle = 'rgba(236,236,236,0.55)';
-      c.lineWidth = 0.8;
-      c.beginPath();
-      cruces.forEach(function (d) { c.moveTo(d[0], d[1]); c.lineTo(d[2], d[3]); });
-      // La hoja está hecha de dos páginas pegadas
-      c.moveTo(p.width / 2, p.height * 0.06);
-      c.lineTo(p.width / 2, p.height * 0.97);
-      c.stroke();
+      if (quieta) p.noLoop();
     };
   });
 })();
