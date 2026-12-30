@@ -7,6 +7,7 @@ export const OBRAS_PORTADA = {
   'musica-estocastica': '/js/portadas/musica-estocastica.js',
   'visuales-cordillera': '/js/portadas/visuales-cordillera.js',
   'visuales-cristal': '/js/portadas/visuales-cristal.js',
+  'narrativa-combinatoria': '/js/portadas/narrativa-combinatoria.js',
 } as const;
 
 export type ObraPortada = keyof typeof OBRAS_PORTADA;

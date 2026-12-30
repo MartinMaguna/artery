@@ -67,12 +67,18 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - Visuales: Jardín Insular (`/visuales/jardin-insular/`): jardín p5 que vive de un poema por día. La regla y la energía están en `src/lib/jardin.ts`;
   los poemas quedan solo en el navegador de quien escribe. Ver `docs/jardin-insular.md`.
 - Portadas fijas (pedido de Martín): Poesía y Ensayos son láminas en canvas, sin animación ni p5. La partitura de Música es fija en el inicio (`data-quieta`) y se mueve en su sección.
+- Portada de Narrativa: relatos combinatorios (`public/js/portadas/narrativa-combinatoria.js`, canvas 2D). Cada fragmento tiene que combinar con cualquiera del renglón siguiente.
 - Temas del álbum Subtropical: todos menos «Subtropical» tienen un audio provisorio (el mismo archivo), a reemplazar desde el gestor.
 - Visuales: Fungarium y Contrapikado tienen página propia en `src/pages/visuales/` y su obra p5 en la tarjeta (`src/lib/obras-propias.ts`).
   Contrapikado abre con un globo (WebGL 2, `src/scripts/contrapikado/`) con un punto por película y una barra de años; los datos salen de
   `datos/contrapikado_peliculas.csv` al compilar (`src/lib/peliculas.ts`). Los años que faltaban están en `datos/contrapikado_anios.csv` y los errores corregidos en `datos/contrapikado_correcciones.csv`, con su fuente. No inventar ni completar datos sin fuente. Ver `docs/contrapikado.md`.
   Los fotogramas de Contrapikado son contenido (pieza `contrapikado`): solo de dominio público o autorizados, con crédito y fuente.
 - El inicio muestra en cada sección la misma obra de su portada (`Recorrido.astro` + `src/lib/portadas.ts`), cargada al acercarse.
+
+- Posdata: «La última vez que alguien dijo» (`/posdata/la-ultima-vez-que-alguien-dijo/`): versos reales de Bluesky. Escucha en `escucha/` y `netlify/functions/`
+  (programada, solo producción; datos en Netlify Blobs), página en `src/scripts/ultima-vez/`. Nunca mostrar versos inventados ni decir que escucha si no escucha.
+  Las formas dudosas del diccionario no se activan sin el OK de Martín. Ver `docs/ultima-vez.md`.
+- Acróstico: el libro lleva tapa jaspeada en WebGL 2 que va del azul al verde (`src/scripts/acrostico-tapa.ts`).
 
 ## Hacia dónde va
 - Firestore solo para la participación del público, con configuración única en `src/lib/firebase.ts` y reglas en `firestore.rules`.

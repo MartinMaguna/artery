@@ -9,4 +9,5 @@ export const OBRAS_PROPIAS: Record<string, { contenedor: string; script?: string
   intersticios: { contenedor: 'intersticios-tarjeta', script: '/js/obras/intersticios.js' },
   'jardin-insular': { contenedor: 'jardin-tarjeta' }, // la tarjeta lleva su imagen; la obra corre en la página
   ritornelo: { contenedor: 'ritornelo-tarjeta', script: '/js/obras/ritornelo.js' },
+  'la-ultima-vez-que-alguien-dijo': { contenedor: 'ultima-vez-tarjeta' }, // la tarjeta lleva su imagen; la obra vive en su página
 };

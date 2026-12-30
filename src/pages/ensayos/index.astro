@@ -34,5 +34,7 @@ const ensayos = (await getCollection('ensayos', ({ data }) => data.estado !== 'b
       ))}
     </ul>
   </div>
+  {/* Obras de las tarjetas: las tres primeras están en el primer archivo; las demás, en el segundo */}
+  <script is:inline src="/pages/sketch-portadasss-ensayos.js" defer></script>
   <script is:inline src="/js/tarjetas/ensayos.js" defer></script>
 </Base>
