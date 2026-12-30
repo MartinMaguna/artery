@@ -67,6 +67,7 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - Visuales: Jardín Insular (`/visuales/jardin-insular/`): jardín p5 que vive de un poema por día. La regla y la energía están en `src/lib/jardin.ts`;
   los poemas quedan solo en el navegador de quien escribe. Ver `docs/jardin-insular.md`.
 - Portadas fijas (pedido de Martín): Poesía y Ensayos son láminas en canvas, sin animación ni p5. La partitura de Música es fija en el inicio (`data-quieta`) y se mueve en su sección.
+- Portada de Narrativa: relatos combinatorios (`public/js/portadas/narrativa-combinatoria.js`, canvas 2D). Cada fragmento tiene que combinar con cualquiera del renglón siguiente.
 - Temas del álbum Subtropical: todos menos «Subtropical» tienen un audio provisorio (el mismo archivo), a reemplazar desde el gestor.
 - Visuales: Fungarium y Contrapikado tienen página propia en `src/pages/visuales/` y su obra p5 en la tarjeta (`src/lib/obras-propias.ts`).
   Contrapikado abre con un globo (WebGL 2, `src/scripts/contrapikado/`) con un punto por película y una barra de años; los datos salen de
