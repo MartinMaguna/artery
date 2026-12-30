@@ -324,3 +324,11 @@ test('eventos malformados no rompen la tanda', () => {
   for (const d of ['', '{', '{"kind":"commit"}', '{"did":"x","kind":"commit"}', '{"did":"did:plc:a","kind":"commit","commit":{"collection":"app.bsky.feed.post","operation":"create","rkey":"a","record":{"text":5}}}']) assert.doesNotThrow(() => interpretar(d));
   assert.equal(fechaDeRkey('hola'), null);
 });
+
+test('la vista previa dice que es una muestra, y al vencer no muestra versos', async () => {
+  const a = enMemoria();
+  await a.escribir('publico', { actualizado: 1000, caduca: 5000, dias: {}, familias: {} });
+  const estado = async (ahora) => (await responder(a, 'presente', new URLSearchParams(), ahora))[1].estado;
+  assert.equal(await estado(2000), 'muestra');
+  assert.equal(await estado(6000), 'interrumpida');
+});

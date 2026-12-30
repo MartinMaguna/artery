@@ -54,6 +54,7 @@ function decirEstado() {
   const texto = !d ? 'No se pudo abrir el archivo. Probá de nuevo en un rato.'
     : d.estado === 'sin-datos' ? 'La escucha todavía no empezó: no hay versos.'
     : d.estado === 'iniciando' ? 'Empezando a escuchar.'
+    : d.estado === 'muestra' ? `Vista previa: versos reales, encontrados ${hace(d.actualizado!)}. Acá no se sigue escuchando.`
     : d.estado === 'interrumpida' ? `Escucha interrumpida${d.actualizado ? `. La última fue ${hace(d.actualizado)}` : ''}.`
     : `Escuchando. La última escucha fue ${hace(d.actualizado!)}; vuelve cada ${d.cadencia} minutos.`;
   if (n.textContent !== texto) n.textContent = texto;

@@ -4,7 +4,7 @@ export interface Fragmento { id: string; texto: string; publicado: number; captu
 export interface Familia { id: string; etiqueta: string; vivo: number; busqueda: number; niveles: Record<'e' | 'f' | 'd', number>; formas: Record<string, number>; meses: Record<string, number>; primera: number | null; ultima: number | null; verso: Fragmento | null }
 export interface Metricas { publicaciones: number; espanol: number; coincidentes: number; ocurrencias: number; fragmentos: number; noElegibles: number; retirados: number; segundos: number }
 export interface Presente {
-  estado: 'sin-datos' | 'iniciando' | 'escuchando' | 'interrumpida';
+  estado: 'sin-datos' | 'iniciando' | 'escuchando' | 'interrumpida' | 'muestra'; // muestra: vista previa de Netlify
   diccionario: string; actualizado: number | null; ultimaCaptura: number | null; inicio: number | null; cadencia: number;
   metricas: Metricas | null; historico: { coincidentes: number; fragmentos: number; familias: number } | null;
   huecos: [number, number][]; tandas: [number, number][]; total: number; diaInicial: string | null; familias: Familia[];

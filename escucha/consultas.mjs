@@ -52,7 +52,7 @@ async function presente(almacen, ahora) {
   const [p, fuera] = await Promise.all([almacen.leer('publico'), ocultos(almacen)]);
   const vencida = p?.caduca && ahora > p.caduca; // vista previa vieja: nadie comprobó si esos textos siguen publicados
   return {
-    estado: CONFIG.activa && !vencida ? estadoDe(p, ahora) : 'interrumpida', diccionario: VERSION, actualizado: p?.actualizado ?? null, ultimaCaptura: p?.ultimaCaptura ?? null,
+    estado: !CONFIG.activa || vencida ? 'interrumpida' : p?.caduca ? 'muestra' : estadoDe(p, ahora), diccionario: VERSION, actualizado: p?.actualizado ?? null, ultimaCaptura: p?.ultimaCaptura ?? null,
     inicio: p?.inicio ?? null, cadencia: CONFIG.cadencia, metricas: p?.metricas ?? null, historico: p?.historico ?? null, huecos: p?.huecos ?? [], tandas: p?.tandas ?? [],
     total: Object.values(p?.dias ?? {}).reduce((n, [c]) => n + c, 0), diaInicial: Object.keys(p?.dias ?? {}).sort()[0] ?? null,
     familias: FAMILIAS.map((f) => {
