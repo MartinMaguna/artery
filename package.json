@@ -8,11 +8,15 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "verificar:enlaces": "node scripts/verificar-enlaces.mjs"
+    "verificar:enlaces": "node scripts/verificar-enlaces.mjs",
+    "probar:escucha": "node --test pruebas/escucha.test.mjs",
+    "escucha": "node escucha/local.mjs",
+    "escucha:diccionario": "node escucha/diccionario.mjs"
   },
   "dependencies": {
     "@fontsource-variable/jost": "^5.3.1",
     "@fontsource/crimson-pro": "^5.3.1",
+    "@netlify/blobs": "^11.1.15",
     "astro": "^7.5.1",
     "d3-delaunay": "^6.0.6",
     "d3-geo": "^3.1.2",

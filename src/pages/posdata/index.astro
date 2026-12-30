@@ -3,9 +3,10 @@ import Base from '../../layouts/Base.astro';
 import PortadaPosdata from '../../components/PortadaPosdata.astro';
 import Tarjeta from '../../components/Tarjeta.astro';
 import { PORTADAS } from '../../lib/portadas';
+import { OBRAS_PROPIAS } from '../../lib/obras-propias';
 import { getCollection } from 'astro:content';
 
-// Obras de Posdata: piezas de la sección «posdata» (gestor → Piezas). Enlazan a su obra (campo «enlace»).
+// Obras de Posdata: piezas de la sección «posdata» (gestor → Piezas). Enlazan a su página, si la tienen (src/lib/obras-propias.ts), o a su campo «enlace».
 const obras = (await getCollection('piezas', ({ data }) => data.estado !== 'borrador' && data.seccion.id === 'posdata'))
   .sort((a, b) => a.data.orden - b.data.orden);
 ---
@@ -26,7 +27,7 @@ const obras = (await getCollection('piezas', ({ data }) => data.estado !== 'borr
               resumen={data.resumen}
               imagen={data.imagen}
               alt={data.alt}
-              href={data.estado === 'publicado' ? (data.enlace) : undefined}
+              href={data.estado === 'publicado' ? (id in OBRAS_PROPIAS ? `/posdata/${id}/` : data.enlace) : undefined}
             />
           </li>
         ))}

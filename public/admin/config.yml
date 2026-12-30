@@ -395,6 +395,7 @@ collections:
           - { label: Música · Partitura estocástica, value: musica-estocastica }
           - { label: Cordillera de hilos (Visuales), value: visuales-cordillera }
           - { label: Visuales · Mineral (color líquido al pasar el cursor), value: visuales-cristal }
+          - { label: Narrativa · Relatos combinatorios, value: narrativa-combinatoria }
       - name: portada_descripcion
         label: Descripción de la obra de portada
         widget: text

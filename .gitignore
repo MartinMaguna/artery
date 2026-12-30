@@ -5,3 +5,7 @@ dist/
 .astro/
 lighthouse/
 .lighthouseci/
+
+# Datos locales de la escucha (textos de terceros: nunca al repositorio)
+.escucha/
+.netlify/
