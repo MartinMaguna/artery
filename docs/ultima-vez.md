@@ -40,7 +40,11 @@ Netlify no dispara funciones programadas en las vistas previas. Al compilarlas, 
 
 ## Costo
 
-Sin servicios nuevos. En el plan por créditos de Netlify, estimado: unos 10 segundos por tanda, 48 tandas por día y 1 GB de memoria dan cerca de 4 GB-hora por mes, **unos 40 créditos**, más las visitas. El plan gratuito trae 300 por mes y, si se agotan, Netlify pausa todos los sitios de la cuenta. Cada publicación en producción gasta 15. Conviene mirar el consumo la primera semana. Para gastar la mitad: cambiar `schedule` a una vez por hora y `cadencia` a 60 (y `interrumpida` a 185).
+Sin servicios nuevos. En producción, la primera tanda completa (30/12/2026) tardó unos 20 segundos. A 48 tandas por día y 1 GB de memoria son unos 8 GB-hora por mes: **cerca de 80 créditos** en el plan por créditos de Netlify, más las visitas. Es una estimación: el dato cierto está en el panel de uso. El plan gratuito trae 300 por mes y, si se agotan, Netlify pausa todos los sitios de la cuenta. Cada publicación en producción gasta 15.
+
+Netlify corta la función a los 30 segundos y la repite. Por eso los días del archivo se leen y guardan en paralelo, y una tanda que llega a menos de diez minutos de la anterior no hace nada.
+
+Escuchar una vez por hora ahorra poco: casi todo el tiempo se va en leer el flujo, y habría que leer el doble en cada tanda. Para gastar menos hay que escuchar solo una parte del día (el resto queda como período no observado) o correr la escucha en una máquina propia.
 
 ## Personas
 

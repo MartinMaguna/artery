@@ -64,6 +64,8 @@ export class Registro {
     if (!this.dias.has(d)) this.dias.set(d, (await this.almacen.leer('dia/' + d)) ?? []);
     return this.dias.get(d);
   }
+  /** Trae varios días a la vez: de a uno, contra Netlify, no entra en los 30 segundos de la función. */
+  async traer(dias) { await enParalelo([...new Set(dias)].filter((d) => d && !this.dias.has(d)), (d) => this.dia(d)); }
   familia(id) { return (this.indice.familias[id] ??= familiaVacia()); }
 
   /** Motivo por el que una publicación no entra, o null. `labels` = etiquetas de la publicación y de la cuenta. */
@@ -187,14 +189,14 @@ export class Registro {
   async guardar(ahora = Date.now()) {
     await this.aplicarModeracion();
     await this.rehacerVigentes();
-    for (const dia of this.tocados) {
+    await enParalelo([...this.tocados], async (dia) => {
       const lista = await this.dia(dia), ver = lista.filter((f) => !f.s), d = this.indice.dias[dia];
-      if (!lista.length) { await this.almacen.borrar('dia/' + dia); delete this.indice.dias[dia]; continue; }
+      if (!lista.length) { await this.almacen.borrar('dia/' + dia); delete this.indice.dias[dia]; return; }
       d.n = ver.length;
       d.conRetiros = ver.length < lista.length || undefined;
       d.fams = [...new Set(ver.flatMap((f) => f.h.map((h) => POSICION.get(h.f))))].sort((a, b) => a - b);
       await this.almacen.escribir('dia/' + dia, lista);
-    }
+    });
     const i = this.indice;
     if (this.nuevos) { i.ultimaCaptura = ahora; }
     i.tandas = [...i.tandas, [ahora, this.nuevos]].filter(([t]) => t > ahora - 3 * DIA);
@@ -204,6 +206,12 @@ export class Registro {
     this.tocados.clear();
     this.nuevos = 0;
   }
+}
+
+/** Hace `tarea` con cada elemento, hasta doce a la vez. */
+export async function enParalelo(lista, tarea, ancho = 12) {
+  let k = 0;
+  await Promise.all(Array.from({ length: Math.min(ancho, lista.length) }, async () => { while (k < lista.length) await tarea(lista[k++]); }));
 }
 
 /** Lo que puede leer cualquiera, sin claves de cuentas. */
