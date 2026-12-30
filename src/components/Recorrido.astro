@@ -3,6 +3,7 @@
  * Recorrido de la página de inicio: un bloque negro (el de Pulso, blanco) numerado por sección (01, 02…) con su texto y la misma
  * obra que tiene de portada (src/lib/portadas.ts). Cada obra se carga recién cuando su bloque está por verse.
  * Celular: la obra arriba y el texto debajo. Escritorio: el texto a la izquierda y la obra a la derecha.
+ * La partitura de Música acá es una lámina fija (data-quieta); se mueve recién en su sección.
  * El título y «Entrar» llevan a la sección.
  */
 import { getCollection } from 'astro:content';
@@ -25,7 +26,7 @@ const vacia = (id: string, ruta?: string) => !ruta && !piezas.some((p) => p.data
         data-sketch={obra?.sketch}
       >
         {obra ? (
-          <div class="portada__lienzo bloque__obra" id={obra.id} role="img" aria-label={obra.descripcion} {...obra.datos}></div>
+          <div class="portada__lienzo bloque__obra" id={obra.id} role="img" aria-label={obra.descripcion} {...obra.datos} data-quieta={s.data.portada === 'musica-partitura' ? '' : undefined}></div>
         ) : s.data.imagen ? (
           <div class="portada__lienzo bloque__obra"><img src={s.data.imagen} alt={s.data.alt} loading="lazy" decoding="async" /></div>
         ) : (

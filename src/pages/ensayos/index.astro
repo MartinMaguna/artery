@@ -14,7 +14,7 @@ const ensayos = (await getCollection('ensayos', ({ data }) => data.estado !== 'b
   descripcion="Ensayos de ARTERIA: pensamiento crítico e investigación sobre arte electrónico-digital, literatura electrónica y prácticas de apropiación."
   conP5
 >
-  <Portada id={PORTADAS.ensayos.id} sketch={PORTADAS.ensayos.sketch} descripcion={PORTADAS.ensayos.descripcion}>
+  <Portada id={PORTADAS.ensayos.id} sketch={PORTADAS.ensayos.sketch} descripcion={PORTADAS.ensayos.descripcion} {...PORTADAS.ensayos.datos}>
     <EncabezadoSeccion seccion="ensayos" />
   </Portada>
   <div class="contenedor">

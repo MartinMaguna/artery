@@ -7,6 +7,7 @@ ARTERIA (arteria.uy) es un laboratorio de arte electrónico-digital de Uruguay: 
 laboratorio de humanidades digitales, periodismo de datos y creación computacional.
 
 - **Ensayos**: pensamiento crítico e investigación (literatura electrónica, arte electrónico, estética del dato, apropiación).
+- **Narrativa** (sección automática, `/narrativa/`): Volver a Martes, Tratado Universal de Historia Familiar y La fonda.
 - **Poesía**: creación literaria y poesía expandida, interactiva y participativa (Poéticas Transfronterizas, Acróstico, Poesía sin Tierra).
 - **Posdata**: poesía basada en datos. Una pata racional (ciencia de datos, estadística, periodismo de datos,
   visualización, datos abiertos) y otra sensible (poesía, arte generativo, sonificación, narrativas experimentales).
@@ -63,6 +64,10 @@ laboratorio de humanidades digitales, periodismo de datos y creación computacio
 - Visuales: Ritornelo, Intersticios y Chispa de mar tienen página propia y guía en `docs/` (`ritornelo.md`, `intersticios.md`, `chispa-de-mar.md`).
   Las grabaciones de aves no se publican (sin licencia). El mapa de Intersticios se recalcula a mano con `scripts/intersticios.mjs`; nunca inventar
   definiciones ni versos del corpus. En Chispa de mar la imagen de la cámara no sale del navegador: no quitar el corte de red de `chispa-vision.js`.
+- Visuales: Jardín Insular (`/visuales/jardin-insular/`): jardín p5 que vive de un poema por día. La regla y la energía están en `src/lib/jardin.ts`;
+  los poemas quedan solo en el navegador de quien escribe. Ver `docs/jardin-insular.md`.
+- Portadas fijas (pedido de Martín): Poesía y Ensayos son láminas en canvas, sin animación ni p5. La partitura de Música es fija en el inicio (`data-quieta`) y se mueve en su sección.
+- Temas del álbum Subtropical: todos menos «Subtropical» tienen un audio provisorio (el mismo archivo), a reemplazar desde el gestor.
 - Visuales: Fungarium y Contrapikado tienen página propia en `src/pages/visuales/` y su obra p5 en la tarjeta (`src/lib/obras-propias.ts`).
   Contrapikado abre con un globo (WebGL 2, `src/scripts/contrapikado/`) con un punto por película y una barra de años; los datos salen de
   `datos/contrapikado_peliculas.csv` al compilar (`src/lib/peliculas.ts`). Los años que faltaban están en `datos/contrapikado_anios.csv` y los errores corregidos en `datos/contrapikado_correcciones.csv`, con su fuente. No inventar ni completar datos sin fuente. Ver `docs/contrapikado.md`.
