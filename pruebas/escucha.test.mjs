@@ -332,3 +332,26 @@ test('la vista previa dice que es una muestra, y al vencer no muestra versos', a
   assert.equal(await estado(2000), 'muestra');
   assert.equal(await estado(6000), 'interrumpida');
 });
+
+test('con un almacén lento, la tanda lee y guarda los días en paralelo', async () => {
+  const lento = (m, ms) => Object.fromEntries(['leer', 'escribir', 'borrar', 'listar'].map((k) => [k, async (...x) => { await new Promise((r) => setTimeout(r, ms)); return m[k](...x); }]));
+  const a = enMemoria(), red = new Red(), viejos = Array.from({ length: 60 }, (_, k) => post('entre el fulgor y la calma elegí el silencio', T0 - (k + 2) * 864e5));
+  viejos.forEach((p) => red.posts.set(p.uri, p));
+  const buscar = async (q) => viejos.filter((_, k) => FAMILIAS.findIndex((f) => f.etiqueta === q) === Math.floor(k / 8));
+  const antes = Date.now();
+  await tanda(lento(a, 50), red.opciones(T0, { familiasPorTanda: 8, buscar }));
+  await tanda(lento(a, 50), red.opciones(T0 + 30 * MIN, { familiasPorTanda: 8, buscar }));
+  const dias = [...a.m.keys()].filter((k) => k.startsWith('dia/')).length;
+  assert.equal(dias, 60);
+  assert.ok(Date.now() - antes < 3000, `tardó ${Date.now() - antes} ms`); // de a uno serían más de 9 segundos
+});
+
+test('un reintento justo después de una tanda no la repite', async () => {
+  const a = enMemoria(), red = new Red();
+  red.publicar(post('con la zozobra de esperar una carta', T0 - MIN));
+  await tanda(a, red.opciones(T0, { pausa: 10 * MIN }));
+  const guardado = a.m.get('indice');
+  assert.deepEqual(await tanda(a, red.opciones(T0 + MIN / 2, { pausa: 10 * MIN })), { repetida: true });
+  assert.equal(a.m.get('indice'), guardado);
+  assert.ok((await tanda(a, red.opciones(T0 + 30 * MIN, { pausa: 10 * MIN }))).eventos);
+});

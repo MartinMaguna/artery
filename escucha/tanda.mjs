@@ -5,7 +5,7 @@
  */
 import { FAMILIAS } from './morfologia.mjs';
 import { coincidencias, esEspanol } from './texto.mjs';
-import { Registro, DIA, fechaDeRkey, partirUri } from './registro.mjs';
+import { Registro, DIA, diaDe, fechaDeRkey, partirUri } from './registro.mjs';
 import { buscar as buscarRed, consultar as consultarRed, leerFlujo } from './red.mjs';
 import { CONFIG } from './config.mjs';
 
@@ -32,9 +32,11 @@ export function interpretar(dato) {
   return { tipo: c.operation === 'update' ? 'edicion' : 'alta', uri, did: e.did, texto: r.text, langs: Array.isArray(r.langs) ? r.langs : [], creada: r.createdAt };
 }
 
-export async function tanda(almacen, { limite = 18000, ahora = Date.now, leer = leerFlujo, consultar = consultarRed, buscar = buscarRed, familiasPorTanda = CONFIG.familiasPorTanda, atras = 0, registrar = () => {} } = {}) {
+export async function tanda(almacen, { limite = 18000, ahora = Date.now, leer = leerFlujo, consultar = consultarRed, buscar = buscarRed, familiasPorTanda = CONFIG.familiasPorTanda, atras = 0, pausa = 0, registrar = () => {} } = {}) {
   if (!CONFIG.activa) return { activa: false };
   const comienzo = ahora(), r = await Registro.abrir(almacen, comienzo), i = r.indice, m = i.metricas;
+  // Netlify repite una función que se pasó de tiempo: si la tanda anterior alcanzó a guardar, no hay nada que rehacer
+  if (pausa && i.ultimaTanda && comienzo - i.ultimaTanda < pausa) return { repetida: true };
 
   // 1. Flujo en vivo
   const candidatas = new Map(), bajas = new Set(), cuentasFuera = new Set(), salidas = new Set();
@@ -92,6 +94,7 @@ export async function tanda(almacen, { limite = 18000, ahora = Date.now, leer = 
     const halladas = await Promise.all(pendientes.map(async (fam) => {
       try { return await buscar(fam.etiqueta, 25); } catch (e) { registrar(`Búsqueda de ${fam.etiqueta}: ${e.message}`); return null; }
     }));
+    await r.traer(halladas.flatMap((posts) => (posts ?? []).map((p) => diaDe(fechaDeRkey(partirUri(p.uri).rkey) ?? 0))));
     for (const [k, posts] of halladas.entries()) {
       if (!posts) break; // se reintenta desde esta familia en la próxima tanda
       let n = 0;
@@ -121,6 +124,7 @@ export async function revisar(r, consultar, registrar = () => {}, cantidad = CON
   const desde = r.indice.revision ? todas.findIndex((c) => c > r.indice.revision) : 0;
   const turno = (desde < 0 ? todas : todas.slice(desde)).slice(0, cantidad);
   const lista = [...new Set([...(r.indice.tandas.length % 6 === 0 ? vigentes : []), ...turno])].filter((c) => r.claves.has(c));
+  await r.traer(lista.map((c) => r.claves.get(c)));
   let retiradas = 0;
   for (const lote of lotes(lista.map((c) => `at://${c.slice(14)}/app.bsky.feed.post/${c.slice(0, 13)}`), 25)) {
     let estado;
